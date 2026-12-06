@@ -1,6 +1,7 @@
-// The icons of macOS Big Sur, édition MMC, redrawn for the site in the manner of 2020: a squircle lit from above,
-// a soft shadow under it, one bold symbol. Each one is a small SVG served as a data URI, so gradient ids never collide.
-// Nothing here comes from Apple: every shape is drawn by hand.
+// The icons of macOS Big Sur, édition MMC. The core app icons (Finder, Mail, Photos, TV, Contacts, Preview,
+// System Preferences, Time Machine, Mission Control, Trash, Terminal) are Apple's originals, extracted from macOS
+// and served as WebP files. The rest (Launchpad, Calendar, folders, disks, Parallels, Remote Play, the console
+// and the preference panes) are drawn for the site in the manner of 2020.
 
 /** A superellipse (n = 5), the squircle of Big Sur's icons: 104 px wide in a 128 px box. */
 function squircle(o = 12, s = 104, n = 5) {
@@ -30,40 +31,20 @@ const folderWith = (glyph = '') => svg(`<g filter="url(#sh)"><path d="M10 32a8 8
 const disk = (face: string, defs = '') => svg(`<g filter="url(#sh)"><rect x="14" y="34" width="100" height="64" rx="10" fill="url(#dk)"/><rect x="14" y="34" width="100" height="30" rx="10" fill="#fff" opacity=".35"/></g><rect x="14.5" y="34.5" width="99" height="63" rx="9.5" fill="none" stroke="#5b6066" stroke-opacity=".45"/>${face}`, lin('dk', '#eceef1', '#a9afb7') + defs);
 
 export const MICONS: Record<string, string> = {
-  // the Finder: the two faces, blue in profile and pale, the eyes, the smile
-  finder: svg(`${plate('url(#a)')}<clipPath id="c"><path d="${SQ}"/></clipPath><g clip-path="url(#c)"><path d="M72 0C70 18 66 34 61 48C59 54 56 60 52 66L60 69C59 72 60 74 62 75C60 77 60 79 62 81C60 84 61 88 64 92C66 100 66 112 64 128H128V0Z" fill="url(#b)"/></g><rect x="39" y="40" width="7" height="20" rx="3.5" fill="#123866"/><rect x="83" y="40" width="7" height="20" rx="3.5" fill="#123866"/><path d="M34 84c18 14 42 14 60 0" stroke="#123866" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-    lin('a', '#47a8ff', '#0f5fd6') + lin('b', '#f5f9ff', '#c7daf3')),
+  finder: '/media/mac/finder.webp',
   // Launchpad: a silver plate, nine coloured tiles
   launchpad: svg(`${plate('url(#a)')}${['#ff5f57', '#ffbd2e', '#28c840', '#22b7f0', '#5b6cff', '#bf5af2', '#ff6fb0', '#ff9f0a', '#64d2a5'].map((c, i) => `<rect x="${33 + (i % 3) * 22}" y="${33 + Math.floor(i / 3) * 22}" width="18" height="18" rx="5" fill="${c}"/>`).join('')}`,
     lin('a', '#f5f6f8', '#b9bcc4')),
-  // Mail: a blue plate, a white envelope
-  mail: svg(`${plate('url(#a)')}<rect x="28" y="38" width="72" height="52" rx="6" fill="url(#e)"/><path d="M29 41l35 27 35-27" fill="none" stroke="#8fb4dd" stroke-width="3" stroke-linejoin="round"/>`,
-    lin('a', '#5ec2ff', '#1468e0') + lin('e', '#ffffff', '#dfe9f5')),
-  // Photos: a white plate, a flower of eight translucent petals
-  photos: svg(`${plate('url(#a)', '#000')}${['#ff9f0a', '#ffd60a', '#a4d65e', '#2fc6a6', '#3a9bff', '#8e6cff', '#ff5fa8', '#ff453a'].map((c, i) => `<ellipse cx="64" cy="43" rx="11" ry="21" fill="${c}" opacity=".82" style="mix-blend-mode:multiply" transform="rotate(${i * 45} 64 64)"/>`).join('')}`,
-    lin('a', '#ffffff', '#ececec')),
-  // TV: a black plate, the apple and « tv »
-  tv: svg(`${plate('url(#a)')}<g transform="translate(36 47) scale(.22)"><path d="${APPLE}" fill="#fff"/></g><text x="83" y="70" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="600" fill="#fff" text-anchor="middle">tv</text>`,
-    lin('a', '#3a3a3e', '#0b0b0d')),
-  // Contacts: a tan book, a page, a silhouette
-  contacts: svg(`${plate('url(#a)')}<rect x="32" y="26" width="66" height="78" rx="6" fill="url(#p)"/><circle cx="65" cy="54" r="12" fill="#a8835a"/><path d="M43 92c2-14 12-20 22-20s20 6 22 20Z" fill="#a8835a"/>${[0, 1, 2, 3].map((i) => `<rect x="24" y="${34 + i * 18}" width="14" height="6" rx="3" fill="#8a6a46"/>`).join('')}`,
-    lin('a', '#d8b48a', '#a27b52') + lin('p', '#fbf3e7', '#eadbc5')),
-  // Preview: two photos and a loupe
-  preview: svg(`<g filter="url(#sh)"><rect x="16" y="22" width="72" height="58" rx="4" fill="#fff" transform="rotate(-8 52 51)"/><rect x="40" y="34" width="72" height="58" rx="4" fill="#fff" transform="rotate(6 76 63)"/></g><rect x="22" y="28" width="60" height="44" rx="2" fill="url(#s)" transform="rotate(-8 52 51)"/><rect x="46" y="40" width="60" height="44" rx="2" fill="url(#o)" transform="rotate(6 76 63)"/><path d="M48 82l16-18 12 12 8-8 22 18Z" fill="#2f6d45" opacity=".75" transform="rotate(6 76 63)"/><circle cx="84" cy="80" r="18" fill="#fff" fill-opacity=".35" stroke="#3c4148" stroke-width="6"/><path d="M97 93l15 15" stroke="#3c4148" stroke-width="10" stroke-linecap="round"/>`,
-    lin('s', '#7fc4ff', '#3d8de0') + lin('o', '#ffd07a', '#f07a3a')),
-  // System Preferences: a graphite plate, a silver gear
-  prefs: svg(`${plate('url(#a)')}<g transform="translate(64 64)"><g fill="url(#g)">${[...Array(12)].map((_, i) => `<rect x="-6" y="-40" width="12" height="15" rx="3" transform="rotate(${i * 30})"/>`).join('')}<circle r="29"/></g><circle r="20" fill="#5d6068"/><circle r="11" fill="url(#g)"/><circle r="5" fill="#5d6068"/></g>`,
-    lin('a', '#9c9ea6', '#4d5058') + lin('g', '#f6f7f9', '#b5b9c0')),
-  // Time Machine: a dark plate, a clock, the green arrow turning back
-  timemachine: svg(`${plate('url(#a)')}<circle cx="64" cy="64" r="30" fill="url(#f)"/><path d="M64 64V44M64 64l13 8" stroke="#2a2d33" stroke-width="5" stroke-linecap="round"/><circle cx="64" cy="64" r="3.5" fill="#2a2d33"/><path d="M27 52a39 39 0 1 0 13-17" fill="none" stroke="#30d158" stroke-width="7" stroke-linecap="round"/><path d="M29 26l15 6-11 11Z" fill="#30d158"/>`,
-    lin('a', '#3c4047', '#121418') + lin('f', '#ffffff', '#d7dbe0')),
-  // Mission Control: a black plate, three windows spread out
-  missioncontrol: svg(`${plate('url(#a)')}<g><rect x="26" y="34" width="34" height="26" rx="4" fill="#e9eef5"/><rect x="26" y="34" width="34" height="7" rx="3" fill="#0a84ff"/><rect x="68" y="34" width="34" height="26" rx="4" fill="#e9eef5"/><rect x="68" y="34" width="34" height="7" rx="3" fill="#30d158"/><rect x="40" y="68" width="48" height="30" rx="4" fill="#e9eef5"/><rect x="40" y="68" width="48" height="7" rx="3" fill="#ff9f0a"/></g>`,
-    lin('a', '#40434a', '#0d0e10')),
+  mail: '/media/mac/mail.webp',
+  photos: '/media/mac/photos.webp',
+  tv: '/media/mac/tv.webp',
+  contacts: '/media/mac/contacts.webp',
+  preview: '/media/mac/preview.webp',
+  prefs: '/media/mac/prefs.webp',
+  timemachine: '/media/mac/timemachine.webp',
+  missioncontrol: '/media/mac/missioncontrol.webp',
   // Calendar (the icon of the date, drawn with today's day by calIcon)
-  // the Trash, empty: a pale bin with its ribs
-  trash: svg(`<g filter="url(#sh)"><path d="M30 30h68l-6 78a8 8 0 0 1-8 7H44a8 8 0 0 1-8-7Z" fill="url(#a)"/></g>${[0, 1, 2, 3, 4].map((i) => `<path d="M${46 + i * 9} 40l${-0.6 + i * 0.3} 64" stroke="#9aa1aa" stroke-width="2.4" stroke-linecap="round"/>`).join('')}<rect x="24" y="22" width="80" height="12" rx="6" fill="url(#l)"/><rect x="24.5" y="22.5" width="79" height="11" rx="5.5" fill="none" stroke="#8d939b" stroke-opacity=".6"/>`,
-    lin('a', '#fbfcfd', '#cdd2d8') + lin('l', '#ffffff', '#c5cad1')),
+  trash: '/media/mac/trash.webp',
   // a document: a white page, the corner folded, a red band
   pdf: svg(`<g filter="url(#sh)"><path d="M30 10h48l24 24v80a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z" fill="#fff"/></g><path d="M78 10v20a4 4 0 0 0 4 4h20" fill="#e4e6ea"/>${[...Array(6)].map((_, i) => `<rect x="38" y="${44 + i * 9}" width="${i === 5 ? 30 : 52}" height="3" rx="1.5" fill="#d3d6db"/>`).join('')}<rect x="38" y="98" width="52" height="14" rx="4" fill="#e5383b"/><text x="64" y="109" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">PDF</text>`),
   folder: folderWith(),
@@ -83,9 +64,7 @@ export const MICONS: Record<string, string> = {
   // bars of « parallels » standing beside it
   parallels: svg(`${plate('url(#a)', '#000')}<rect x="24" y="36" width="64" height="48" rx="6" fill="#2b2f38"/><rect x="28" y="40" width="56" height="40" rx="3" fill="url(#s)"/><path d="M28 70l14-9 12 6 14-11 16 10v11a3 3 0 0 1-3 3H31a3 3 0 0 1-3-3Z" fill="#3f8f4a" opacity=".85"/><rect x="28" y="76" width="56" height="4" fill="#1f4fb8"/><rect x="20" y="86" width="72" height="5" rx="2.5" fill="#9aa1ab"/><rect x="94" y="28" width="7" height="72" rx="2" fill="url(#r)"/><rect x="104" y="28" width="7" height="72" rx="2" fill="url(#r)"/>`,
     lin('a', '#ffffff', '#dfe2e7') + lin('s', '#7cc0ff', '#3a86e8') + lin('r', '#ff5a4f', '#d81f26')),
-  // Terminal: a graphite plate, a black screen, the prompt
-  terminal: svg(`${plate('url(#a)')}<rect x="22" y="26" width="84" height="76" rx="9" fill="#0c0d0f"/><rect x="22.5" y="26.5" width="83" height="75" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".12"/><path d="M34 44l12 9-12 9" fill="none" stroke="#f2f2f2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="52" y="60" width="18" height="5" rx="1.5" fill="#f2f2f2"/>`,
-    lin('a', '#8b8f97', '#3c3f45')),
+  terminal: '/media/mac/terminal.webp',
   // PS Remote Play (an homage): a deep blue plate, a white gamepad
   remoteplay: svg(`${plate('url(#a)')}<path d="M40 50h48c10 0 16 8 18 20l3 16c1 8-8 12-14 6l-9-9H42l-9 9c-6 6-15 2-14-6l3-16c2-12 8-20 18-20Z" fill="#fff"/><path d="M42 62v12M36 68h12" stroke="#1d4fc4" stroke-width="4" stroke-linecap="round"/><circle cx="82" cy="62" r="3.2" fill="#1d4fc4"/><circle cx="90" cy="69" r="3.2" fill="#1d4fc4"/><circle cx="74" cy="69" r="3.2" fill="#1d4fc4"/><circle cx="82" cy="76" r="3.2" fill="#1d4fc4"/>`,
     lin('a', '#3d86ff', '#0b2f9e')),
