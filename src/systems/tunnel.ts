@@ -1,19 +1,27 @@
 // The time tunnel, shared by every system. The screen opens into a tunnel and flies through the eras of the
-// portfolio's systems (1995, 2005 Windows XP, 2007 Mac, 2013, 2020, 2026 the console), forwards or backwards in time,
+// portfolio's systems (1995, 2005 XP, 2007 Vista, 2009 Windows 7, 2013, 2021 Windows 11 and the Mac, 2026 the console),
+// forwards or backwards in time,
 // with the project's icon waiting at the end. Polygons and big pixels in the past, glowing circles in the future.
 // The first trip plays in full, the next ones are shorter; a click or a key skips to the arrival; in calm mode it is a
 // plain fade. It resolves on a black screen, and the caller boots the system of the arrival year.
 import './tunnel.css';
 import { noise, tone } from '../scripts/sound';
 
+/** `lv`: the look of the era (0 big pixels and polygons … 5 the console's glowing circles), `sides`: its rings (0: a circle). */
 export const ERAS = [
-  { year: 1995, res: '240p', h: 240, sides: 6 },
-  { year: 2005, res: '480p', h: 480, sides: 10 },
-  { year: 2007, res: '720p', h: 720, sides: 20 },
-  { year: 2013, res: '1080p', h: 1080, sides: 48 },
-  { year: 2020, res: '4K', h: 2160, sides: 0 },
-  { year: 2026, res: 'MMC', h: 2160, sides: 0 },
+  { year: 1995, res: '240p', h: 240, sides: 6, lv: 0 },
+  { year: 2005, res: '480p', h: 480, sides: 10, lv: 1 },
+  { year: 2007, res: '720p', h: 720, sides: 20, lv: 2 },
+  { year: 2009, res: '720p', h: 720, sides: 28, lv: 2 },
+  { year: 2013, res: '1080p', h: 1080, sides: 48, lv: 3 },
+  { year: 2021, res: '4K', h: 2160, sides: 0, lv: 4 },
+  { year: 2026, res: 'MMC', h: 2160, sides: 0, lv: 5 },
 ];
+/** The era a year falls in (the last one that had begun). */
+const eraOf = (y: number) => [...ERAS].reverse().find((e) => e.year <= y) ?? ERAS[0];
+
+/** The colour of each system's arrival light: the Mac's violet, Vista's aurora, 7's sky, 11's bloom. */
+export const TINTS: Record<string, string> = { mac: '178,120,255', vista: '120,220,200', seven: '120,190,255', eleven: '90,150,255' };
 
 export type TunnelOpts = {
   from: number;
@@ -27,7 +35,7 @@ export type TunnelOpts = {
   sound?: boolean;
   /** Accessible name of the overlay. */
   label?: string;
-  /** The colour of the arrival's light, as "r,g,b" (by default violet for 2007, the Mac's Aurora, else white). */
+  /** The colour of the arrival's light, as "r,g,b" (TINTS has one per system; by default white). */
   tint?: string;
 };
 
@@ -53,7 +61,10 @@ export function timeTunnel(o: TunnelOpts): Promise<void> {
 
     const back = o.to < o.from;
     const lo = Math.min(o.from, o.to), hi = Math.max(o.from, o.to);
-    const stops = ERAS.map((e, level) => ({ ...e, level })).filter((e) => e.year >= lo && e.year <= hi);
+    const stops = ERAS.filter((e) => e.year >= lo && e.year <= hi);
+    // the trip always starts and ends on its own years (a clock set to 2015 lands on 2015, in the look of its era)
+    if (!stops.some((e) => e.year === lo)) stops.unshift({ ...eraOf(lo), year: lo });
+    if (!stops.some((e) => e.year === hi)) stops.push({ ...eraOf(hi), year: hi });
     if (back) stops.reverse();
     let full = true;
     try { full = localStorage.getItem(SEEN) !== '1'; localStorage.setItem(SEEN, '1'); } catch {}
@@ -61,7 +72,7 @@ export function timeTunnel(o: TunnelOpts): Promise<void> {
     const LIGHT = full ? 0.5 : 0.3, DARK = full ? 0.45 : 0.3;
     const END = stops.length * ERA_S;
     const sound = o.sound !== false;
-    const tint = o.tint ?? (o.to === 2007 ? '178,120,255' : '255,255,255');
+    const tint = o.tint ?? '255,255,255';
 
     const cv = el.querySelector('canvas') as HTMLCanvasElement;
     const g = cv.getContext('2d')!;
@@ -102,11 +113,13 @@ export function timeTunnel(o: TunnelOpts): Promise<void> {
     let t0 = performance.now();
     let era = -1;
     let level = 0;
+    let sides = 6;
     const dpr = Math.min(2, devicePixelRatio || 1);
     const setEra = (k: number) => {
       era = k;
       const e = stops[k];
-      level = e.level;
+      level = e.lv;
+      sides = e.sides;
       const h = Math.min(e.h, Math.round(H * dpr));
       cv.height = h;
       cv.width = Math.round((h * W) / H);
@@ -170,7 +183,6 @@ export function timeTunnel(o: TunnelOpts): Promise<void> {
         }
       }
       // the rings of the tunnel: polygons in the past, perfect circles in the future
-      const sides = ERAS[level].sides;
       for (const ring of rings) {
         ring.z -= dt * speed * 0.55 * dir;
         if (ring.z <= 0.12) ring.z += 3.5;

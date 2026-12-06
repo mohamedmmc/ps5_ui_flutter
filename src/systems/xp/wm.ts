@@ -1,9 +1,13 @@
-// Window manager: Luna frames that move, resize, minimize to their taskbar button, maximize and stack.
-// On small screens every window opens maximized and stays put, like a phone app.
+// Window manager: frames that move, resize, minimize to their taskbar button, maximize and stack (XP's Luna, Vista's
+// and 7's glass, 11's Mica: the stylesheets draw them). Windows 7 and 11 snap a window dragged to an edge (half the
+// screen, the whole of it from the top, a quarter from a corner on 11); 7 shakes the others away (Aero Shake); 11
+// shows its snap layouts over the Maximize button. On small screens every window opens maximized and stays put.
 import { iconImg } from './icons';
+import { closeMenus, popup } from './menu';
 import { zoom } from './settings';
 import { xsnd } from './sounds';
 import type { Strings } from './strings';
+import { V } from './win';
 
 /** Toolbar buttons keep a name for screen readers even when a narrow window hides their caption. */
 const NAV: Record<string, [string, string]> = { back: ['Précédente', 'Back'], fwd: ['Suivante', 'Forward'], up: ['Dossier parent', 'Up'], stop: ['Arrêter', 'Stop'], refresh: ['Actualiser', 'Refresh'], home: ['Démarrage', 'Home'], search: ['Rechercher', 'Search'], msn: ['Messenger', 'Messenger'] };
@@ -48,6 +52,8 @@ export type Win = {
   body: HTMLElement;
   minimized: boolean;
   maximized: boolean;
+  /** Snapped to a part of the screen (7, 11): which one. */
+  snapped: string | null;
   setTitle: (t: string) => void;
   close: () => void;
   focus: () => void;
@@ -63,6 +69,24 @@ const readPos = (): Record<string, Pos> => { try { return JSON.parse(localStorag
 const remembers = (o: WinOpts) => !o.dialog && !o.id.includes(':') && !o.id.startsWith('msgbox');
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');
 
+/** The parts of the screen a window snaps to (fractions of the desktop): halves, quarters, thirds (11's layouts). */
+type Zone = { x: number; y: number; w: number; h: number };
+const ZONES: Record<string, Zone> = {
+  left: { x: 0, y: 0, w: 0.5, h: 1 }, right: { x: 0.5, y: 0, w: 0.5, h: 1 },
+  tl: { x: 0, y: 0, w: 0.5, h: 0.5 }, tr: { x: 0.5, y: 0, w: 0.5, h: 0.5 }, bl: { x: 0, y: 0.5, w: 0.5, h: 0.5 }, br: { x: 0.5, y: 0.5, w: 0.5, h: 0.5 },
+  big: { x: 0, y: 0, w: 2 / 3, h: 1 }, side: { x: 2 / 3, y: 0, w: 1 / 3, h: 1 },
+  t1: { x: 0, y: 0, w: 1 / 3, h: 1 }, t2: { x: 1 / 3, y: 0, w: 1 / 3, h: 1 }, t3: { x: 2 / 3, y: 0, w: 1 / 3, h: 1 },
+};
+/** 11's snap layouts, as in its flyout: each a row of zones. */
+const LAYOUTS: string[][] = [['left', 'right'], ['big', 'side'], ['t1', 't2', 't3'], ['tl', 'tr', 'bl', 'br']];
+/** The window opening and closing, each version its own way (Vista and 7 tilt in, 11 grows a little). */
+const OPEN_FX: Keyframe[] = V.aero
+  ? [{ opacity: 0, transform: 'perspective(1000px) rotateX(9deg) scale(.86)' }, { opacity: 1, transform: 'none' }]
+  : V.eleven ? [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }];
+const CLOSE_FX: Keyframe[] = V.aero
+  ? [{ opacity: 1 }, { opacity: 0, transform: 'perspective(1000px) rotateX(-6deg) scale(.9)' }]
+  : [{ opacity: 1 }, { opacity: 0, transform: V.eleven ? 'scale(.95)' : 'scale(.97)' }];
+
 export class WM {
   private wins = new Map<string, Win>();
   private order: Win[] = [];
@@ -77,11 +101,16 @@ export class WM {
     private taskRect: (id: string) => DOMRect | null,
   ) {
     addEventListener('resize', () => {
-      for (const w of this.wins.values()) if (small() && !w.opts.dialog) this.setMax(w, true, false);
+      for (const w of this.wins.values()) {
+        if (small() && !w.opts.dialog) this.setMax(w, true, false);
+        else if (w.snapped) { const r = this.zoneRect(w.snapped); Object.assign(w.el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` }); }
+      }
     });
   }
 
   list() { return [...this.wins.values()]; }
+  /** The windows from the front one back (Alt+Tab, Flip 3D, Task View). */
+  stack() { return [...this.order].reverse(); }
   get(id: string) { return this.wins.get(id); }
 
   open(opts: WinOpts): Win {
@@ -130,7 +159,7 @@ export class WM {
     if (opts.minWidth) el.style.minWidth = `${opts.minWidth}px`;
 
     const win: Win = {
-      id: opts.id, opts, el, body, minimized: false, maximized: false,
+      id: opts.id, opts, el, body, minimized: false, maximized: false, snapped: null,
       setTitle: (t) => { opts.title = t; tt.textContent = t; el.setAttribute('aria-label', t); this.onChange(); },
       close: () => this.close(win),
       focus: () => this.focus(win),
@@ -156,12 +185,17 @@ export class WM {
     el.querySelector('.xw-max')?.addEventListener('click', () => this.setMax(win, !win.maximized));
     const bar = el.querySelector('.xw-tb') as HTMLElement | null;
     if (bar) {
-      bar.addEventListener('dblclick', (e) => { if (!(e.target as HTMLElement).closest('.xw-b') && resizable) this.setMax(win, !win.maximized); });
+      bar.addEventListener('dblclick', (e) => { if (!(e.target as HTMLElement).closest('.xw-b') && resizable) { if (win.snapped) this.unsnap(win); else this.setMax(win, !win.maximized); } });
       this.dragging(win, bar);
+      // the window's menu (right-click on the title bar, or a click on its icon)
+      const menu = (x: number, y: number) => this.sysMenu(win, x, y, resizable);
+      bar.addEventListener('contextmenu', (e) => { if ((e.target as HTMLElement).closest('.xw-b')) return; e.preventDefault(); menu(e.clientX, e.clientY); });
+      bar.querySelector('.xw-ico')?.addEventListener('click', (e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); menu(r.left, r.bottom + 2); });
     }
     if (resizable) this.resizing(win);
+    if (V.eleven && resizable) this.layouts(win);
 
-    if (!calm()) el.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 140, easing: 'ease-out' });
+    if (!calm()) el.animate(OPEN_FX, { duration: V.aero ? 230 : V.eleven ? 180 : 140, easing: V.modern ? 'cubic-bezier(.1,.9,.2,1)' : 'ease-out' });
     this.focus(win);
     (el.querySelector('[autofocus]') as HTMLElement | null)?.focus({ preventScroll: true });
     return win;
@@ -191,7 +225,7 @@ export class WM {
     this.order = this.order.filter((w) => w !== win);
     const done = () => win.el.remove();
     if (calm()) done();
-    else win.el.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.97)' }], { duration: 110 }).finished.then(done, done);
+    else win.el.animate(CLOSE_FX, { duration: V.aero ? 170 : 110, easing: 'ease-in' }).finished.then(done, done);
     win.opts.onClose?.();
     if (this.active === win) {
       this.active = null;
@@ -293,7 +327,9 @@ export class WM {
     if (win.opts.dialog || on === win.maximized) return;
     if (!on && small()) return;
     const s = win.el.style;
-    if (on) this.saved.set(win, { left: s.left, top: s.top, width: s.width, height: s.height });
+    // a snapped window remembers the size it had before the snap, not the snapped one
+    if (on && win.snapped) { this.saved.set(win, this.snapSaved.get(win) ?? { left: s.left, top: s.top, width: s.width, height: s.height }); win.snapped = null; win.el.classList.remove('snapped'); }
+    else if (on) this.saved.set(win, { left: s.left, top: s.top, width: s.width, height: s.height });
     const from = win.el.getBoundingClientRect();
     win.maximized = on;
     win.el.classList.toggle('max', on);
@@ -323,25 +359,166 @@ export class WM {
 
   private dragging(win: Win, bar: HTMLElement) {
     bar.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || (e.target as HTMLElement).closest('.xw-b, button, input, [data-nodrag]') || win.maximized || (small() && !win.opts.bare)) return;
+      if (e.button !== 0 || (e.target as HTMLElement).closest('.xw-b, button, input, [data-nodrag]') || (small() && !win.opts.bare)) return;
+      // XP and Vista: a maximized window stays put; 7 and 11 pull it back to its size when dragged away
+      if ((win.maximized || win.snapped) && !V.snap) { if (win.maximized) return; }
       e.preventDefault();
-      const sx = e.clientX, sy = e.clientY;
-      const ox = win.el.offsetLeft, oy = win.el.offsetTop;
-      const W = this.layer.clientWidth, H = this.layer.clientHeight, w = win.el.offsetWidth;
-      bar.setPointerCapture(e.pointerId);
       const z = zoom();
+      const sx = e.clientX, sy = e.clientY;
+      let ox = win.el.offsetLeft, oy = win.el.offsetTop;
+      const W = this.layer.clientWidth, H = this.layer.clientHeight;
+      let w = win.el.offsetWidth;
+      let pending = win.maximized || !!win.snapped;
+      let zone: string | null = null;
+      // Aero Shake (7): the direction flips quickly, several times
+      let lastX = sx, dir = 0, flips: number[] = [], shook = false;
+      bar.setPointerCapture(e.pointerId);
+      const lr = this.layer.getBoundingClientRect();
       const move = (ev: PointerEvent) => {
+        if (pending) {
+          if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+          // back to its size under the cursor, at the same place along the title bar
+          const k = (sx - win.el.getBoundingClientRect().left) / win.el.getBoundingClientRect().width;
+          if (win.maximized) this.setMax(win, false, false); else this.unsnap(win, false);
+          w = win.el.offsetWidth;
+          ox = (sx - lr.left) / z - k * w;
+          oy = 0;
+          pending = false;
+        }
         const x = Math.min(Math.max(ox + (ev.clientX - sx) / z, 60 - w), W - 60);
         const y = Math.min(Math.max(oy + (ev.clientY - sy) / z, 0), H - 26);
         if (this.hungUntil > performance.now()) this.trail(win);
         win.el.style.left = `${x}px`;
         win.el.style.top = `${y}px`;
+        if (V.snap) {
+          const px = (ev.clientX - lr.left) / z, py = (ev.clientY - lr.top) / z;
+          const edge = 6, corner = 40;
+          const atL = px <= edge, atR = px >= W - edge, atT = py <= edge;
+          zone = atT && !atL && !atR ? 'max'
+            : atL ? (V.eleven && py < corner ? 'tl' : V.eleven && py > H - corner ? 'bl' : 'left')
+            : atR ? (V.eleven && py < corner ? 'tr' : V.eleven && py > H - corner ? 'br' : 'right')
+            : null;
+          this.preview(zone);
+        }
+        if (V.seven && !shook) {
+          const d = Math.sign(ev.clientX - lastX);
+          if (d && Math.abs(ev.clientX - lastX) > 2) {
+            if (dir && d !== dir) { const t = performance.now(); flips = flips.filter((f) => t - f < 700); flips.push(t); if (flips.length >= 4) { shook = true; this.shake(win); } }
+            dir = d;
+            lastX = ev.clientX;
+          }
+        }
       };
-      const up = () => { bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); this.remember(win); };
+      const up = () => {
+        bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up);
+        this.preview(null);
+        if (zone === 'max') this.setMax(win, true);
+        else if (zone) this.snap(win, zone);
+        else this.remember(win);
+      };
       bar.addEventListener('pointermove', move);
       bar.addEventListener('pointerup', up);
       bar.addEventListener('pointercancel', up);
     });
+  }
+
+  // ---------- Snap (7, 11), Shake (7), snap layouts (11), the window's menu ----------
+  private pv: HTMLElement | null = null;
+  /** The outline where the window will land (7: a glass sheet, 11: a translucent rounded one). */
+  private preview(zone: string | null) {
+    if (!zone) { this.pv?.classList.remove('on'); return; }
+    if (!this.pv) { this.pv = document.createElement('div'); this.pv.className = 'wsnap-pv'; this.layer.appendChild(this.pv); }
+    const r = this.zoneRect(zone);
+    Object.assign(this.pv.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, zIndex: String(this.z + 1) });
+    requestAnimationFrame(() => this.pv?.classList.add('on'));
+  }
+  private zoneRect(zone: string) {
+    const W = this.layer.clientWidth, H = this.layer.clientHeight;
+    if (zone === 'max') return { x: 0, y: 0, w: W, h: H };
+    const q = ZONES[zone];
+    return { x: Math.round(q.x * W), y: Math.round(q.y * H), w: Math.round(q.w * W), h: Math.round(q.h * H) };
+  }
+  private snapSaved = new WeakMap<Win, { left: string; top: string; width: string; height: string }>();
+  /** Snap a window to a part of the screen (it remembers its size, for when it is dragged away). */
+  snap(win: Win, zone: string) {
+    if (win.opts.dialog || win.opts.bare || small()) return;
+    if (win.maximized) this.setMax(win, false, false);
+    const s = win.el.style;
+    if (!win.snapped) this.snapSaved.set(win, { left: s.left, top: s.top, width: s.width, height: s.height });
+    const from = win.el.getBoundingClientRect();
+    const r = this.zoneRect(zone);
+    win.snapped = zone;
+    win.el.classList.add('snapped');
+    Object.assign(s, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+    if (!calm()) {
+      const to = win.el.getBoundingClientRect();
+      const z = zoom();
+      win.el.style.transformOrigin = 'top left';
+      win.el.animate([{ transform: `translate(${(from.left - to.left) / z}px, ${(from.top - to.top) / z}px) scale(${from.width / to.width}, ${from.height / to.height})` }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });
+    }
+    this.focus(win);
+  }
+  unsnap(win: Win, animate = true) {
+    if (!win.snapped) return;
+    win.snapped = null;
+    win.el.classList.remove('snapped');
+    Object.assign(win.el.style, this.snapSaved.get(win) ?? {});
+    if (animate && !calm()) win.el.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 120 });
+  }
+  /** Windows key + arrows: up maximizes, down restores then minimizes, left and right snap (and come back). */
+  snapKey(win: Win, key: string) {
+    if (win.opts.dialog) return;
+    if (key === 'ArrowUp') { if (win.snapped) this.unsnap(win); this.setMax(win, true); return; }
+    if (key === 'ArrowDown') { if (win.maximized) this.setMax(win, false); else if (win.snapped) this.unsnap(win); else this.minimize(win); return; }
+    const side = key === 'ArrowLeft' ? 'left' : 'right';
+    if (win.snapped === side || (win.snapped && win.snapped !== side && ['left', 'right'].includes(win.snapped))) { this.unsnap(win); return; }
+    this.snap(win, side);
+  }
+  /** Aero Shake: the other windows go down to the taskbar; shaking again brings them back. */
+  private shaken: Win[] = [];
+  private shake(win: Win) {
+    const others = this.list().filter((w) => w !== win && !w.opts.dialog);
+    const open = others.filter((w) => !w.minimized);
+    if (open.length) { this.shaken = open; open.forEach((w) => this.minimize(w)); }
+    else { this.shaken.filter((w) => this.wins.has(w.id)).forEach((w) => this.restore(w)); this.shaken = []; this.focus(win); }
+  }
+  /** 11's snap layouts: the Maximize button, hovered, shows the four arrangements; a zone snaps the window there. */
+  private layouts(win: Win) {
+    const btn = win.el.querySelector('.xw-max') as HTMLElement | null;
+    if (!btn) return;
+    let timer = 0, fly: HTMLElement | null = null;
+    const hide = () => { clearTimeout(timer); fly?.remove(); fly = null; };
+    const show = () => {
+      if (fly || small() || !matchMedia('(hover: hover)').matches) return;
+      fly = document.createElement('div');
+      fly.className = 'w11-snapfly';
+      fly.setAttribute('role', 'menu');
+      fly.innerHTML = LAYOUTS.map((l, i) => `<div class="w11-lay w11-lay-${i}">${l.map((z) => `<button type="button" role="menuitem" data-z="${z}" aria-label="${z}"></button>`).join('')}</div>`).join('');
+      const r = btn.getBoundingClientRect(), lr = this.layer.getBoundingClientRect(), z = zoom();
+      Object.assign(fly.style, { left: `${Math.min((r.right - lr.left) / z - 230, this.layer.clientWidth - 248)}px`, top: `${(r.bottom - lr.top) / z + 4}px`, zIndex: String(this.z + 5) });
+      this.layer.appendChild(fly);
+      fly.addEventListener('pointerleave', () => { timer = window.setTimeout(hide, 300); });
+      fly.addEventListener('pointerenter', () => clearTimeout(timer));
+      fly.addEventListener('click', (e) => { const z2 = (e.target as HTMLElement).closest<HTMLElement>('[data-z]')?.dataset.z; if (z2) { hide(); this.snap(win, z2); } });
+    };
+    btn.addEventListener('pointerenter', () => { clearTimeout(timer); timer = window.setTimeout(show, 450); });
+    btn.addEventListener('pointerleave', () => { clearTimeout(timer); timer = window.setTimeout(hide, 300); });
+    btn.addEventListener('click', hide);
+  }
+  /** Restore, Move, Size, Minimize, Maximize, Close (Alt+F4). */
+  private sysMenu(win: Win, x: number, y: number, resizable: boolean) {
+    closeMenus();
+    const fr = document.documentElement.lang.startsWith('fr');
+    const host = this.layer.closest('#xp') as HTMLElement;
+    popup([
+      { label: fr ? 'Restaurer' : 'Restore', disabled: !(win.maximized || win.snapped), action: () => (win.snapped ? this.unsnap(win) : this.setMax(win, false)) },
+      { label: fr ? 'Déplacer' : 'Move', disabled: true },
+      { label: fr ? 'Taille' : 'Size', disabled: true },
+      { label: fr ? 'Réduire' : 'Minimize', disabled: !!win.opts.dialog, action: () => this.minimize(win) },
+      { label: fr ? 'Agrandir' : 'Maximize', disabled: !resizable || win.maximized, action: () => this.setMax(win, true) },
+      { sep: true },
+      { label: fr ? 'Fermer' : 'Close', bold: true, action: () => this.close(win) },
+    ], x, y, host, { cls: 'xm-sys' });
   }
 
   private resizing(win: Win) {

@@ -107,6 +107,8 @@ export function popup(items: MenuItem[], x: number, y: number, host: HTMLElement
     const r = m.getBoundingClientRect();
     const hr = host.getBoundingClientRect();
     let left = px, top = py;
+    // « xm-up »: a menu of the taskbar or of the Start menu's foot opens above the point it was asked from
+    if (depth === 0 && opts.cls?.split(' ').includes('xm-up')) top = Math.max(hr.top + 2, py - r.height);
     if (left + r.width > hr.right - 2) left = leftOf !== undefined ? leftOf - r.width : hr.right - r.width - 2;
     if (top + r.height > hr.bottom - 2) top = Math.max(hr.top + 2, hr.bottom - r.height - 2);
     const z = zoom();

@@ -64,4 +64,12 @@ export const WALLPAPERS: Record<string, { css: string; label: Record<'fr' | 'en'
   bleu: { css: '#3a6ea5', label: { fr: 'Bleu (classique)', en: 'Blue (classic)' } },
 };
 
-export const wallpaperCss = (id: string | null) => (WALLPAPERS[id ?? ''] ?? WALLPAPERS.colline).css;
+let DEFAULT = 'colline';
+/** Vista, 7 and 11 paint their own wallpapers (themes/*.ts): they replace XP's in Display and on the desktop. */
+export function useWallpapers(walls: typeof WALLPAPERS, def: string) {
+  for (const k of Object.keys(WALLPAPERS)) delete WALLPAPERS[k];
+  Object.assign(WALLPAPERS, walls);
+  DEFAULT = def;
+}
+export const defaultWall = () => DEFAULT;
+export const wallpaperCss = (id: string | null) => (WALLPAPERS[id ?? ''] ?? WALLPAPERS[DEFAULT]).css;

@@ -7,6 +7,7 @@ import { popup, type MenuItem } from './menu';
 import { getSet, onSet, zoom } from './settings';
 import { xsnd } from './sounds';
 import { wallpaperCss } from './wallpaper';
+import { upgradeLabel, V, WALL_KEY } from './win';
 import type { Ctx } from './types';
 
 export type DeskIcon = { id: string; label: string; icon: string; target: string; shortcut?: boolean; system?: boolean; ghost?: boolean };
@@ -36,11 +37,16 @@ export function desktopIcons(ctx: Ctx): DeskIcon[] {
     { id: 'winamp', label: S.winamp, icon: 'winamp', target: 'winamp', shortcut: true },
     { id: 'limewire', label: 'LimeWire', icon: 'limewire', target: 'p2p', shortcut: true },
     { id: 'emu', label: 'ePS5e', icon: 'emu', target: 'emu:auto', shortcut: true },
-    { id: 'leopard', label: fr ? 'Pack Leopard' : 'Leopard Pack', icon: 'leopard', target: 'leopard' },
-  ];
+    // the doors: Boot Camp restarts into macOS, the upgrade boots the next Windows (Windows Update, Anytime Upgrade)
+    { id: 'bootcamp', label: fr ? 'Redémarrer sous macOS' : 'Restart in macOS', icon: 'bootcamp', target: 'bootcamp' },
+    { id: 'upgrade', label: upgradeLabel(fr), icon: V.aero ? 'anytime' : 'update', target: 'upgrade' },
+  ].filter((d) => !(ERA_ONLY[d.id] && !ERA_ONLY[d.id].includes(V.id)));
   if (getSet().hidden || ctx.profile === 'admin') list.push({ id: 'secret', label: fr ? 'Dossier secret' : 'Secret folder', icon: 'folder', target: 'folder:secret', ghost: true });
   return list;
 }
+
+/** Shortcuts of an era: LimeWire and Winamp left the desktops after Vista (they stay in Start › All Programs). */
+const ERA_ONLY: Record<string, string[]> = { limewire: ['xp', 'vista'], winamp: ['xp', 'vista', 'seven'] };
 
 const touch = () => matchMedia('(hover: none)').matches;
 const STEP_X = 84, STEP_Y = 84, X0 = 4, Y0 = 6;
@@ -53,15 +59,15 @@ export function createDesktop(root: HTMLElement, ctx: Ctx, hooks: { onBackground
   const desk = document.createElement('div');
   desk.className = 'xp-desk';
   let wallId: string | null = null;
-  try { wallId = localStorage.getItem('mmc-xp-wall'); } catch {}
+  try { wallId = localStorage.getItem(WALL_KEY); } catch {}
   desk.innerHTML = `<div class="xp-wall"></div><div class="xp-icons" role="listbox" aria-multiselectable="true" aria-label="${S.desktop}"></div><div class="xp-windows"></div>`;
   (desk.querySelector('.xp-wall') as HTMLElement).style.background = wallpaperCss(wallId);
   const grid = desk.querySelector('.xp-icons') as HTMLElement;
   const layer = desk.querySelector('.xp-windows') as HTMLElement;
   root.appendChild(desk);
 
-  const posKey = `mmc-xp-pos4-${ctx.profile}`;
-  const delKey = `mmc-xp-del4-${ctx.profile}`;
+  const posKey = V.xp ? `mmc-xp-pos5-${ctx.profile}` : `mmc-${V.id}-pos-${ctx.profile}`;
+  const delKey = V.xp ? `mmc-xp-del4-${ctx.profile}` : `mmc-${V.id}-del-${ctx.profile}`;
   let positions: Record<string, [number, number]> = store(posKey, {});
   let deleted: string[] = store(delKey, []);
   const names: Record<string, string> = store('mmc-xp-names', {});
@@ -89,8 +95,9 @@ export function createDesktop(root: HTMLElement, ctx: Ctx, hooks: { onBackground
   };
 
   // ---------- layout: free grid positions (desktop) or a plain grid (phones) ----------
-  const cols = () => Math.max(1, Math.floor((desk.clientWidth - X0 * 2) / STEP_X));
-  const rows = () => Math.max(1, Math.floor((desk.clientHeight - Y0 * 2) / STEP_Y));
+  // the grid's own box (Vista's Sidebar narrows it)
+  const cols = () => Math.max(1, Math.floor(((grid.clientWidth || desk.clientWidth) - X0 * 2) / STEP_X));
+  const rows = () => Math.max(1, Math.floor(((grid.clientHeight || desk.clientHeight) - Y0 * 2) / STEP_Y));
   const place = (b: HTMLElement, c: number, r: number) => { b.style.left = `${X0 + c * STEP_X}px`; b.style.top = `${Y0 + r * STEP_Y}px`; b.dataset.c = String(c); b.dataset.r = String(r); };
   function layout() {
     const isFree = free();
@@ -107,7 +114,7 @@ export function createDesktop(root: HTMLElement, ctx: Ctx, hooks: { onBackground
       let p = positions[id];
       // ePS5e starts exactly in the middle of the screen (it snaps to the grid once moved)
       if (!p && id === 'emu') {
-        const x = Math.round((desk.clientWidth - b.offsetWidth) / 2), y = Math.round((desk.clientHeight - b.offsetHeight) / 2 - 20);
+        const x = Math.round(((grid.clientWidth || desk.clientWidth) - b.offsetWidth) / 2), y = Math.round(((grid.clientHeight || desk.clientHeight) - b.offsetHeight) / 2 - 20);
         const c = Math.round((x - X0) / STEP_X), r = Math.round((y - Y0) / STEP_Y);
         taken.add(k(c, r));
         b.style.left = `${x}px`; b.style.top = `${y}px`; b.dataset.c = String(c); b.dataset.r = String(r);

@@ -1756,42 +1756,11 @@ html.calm #xp *, html.calm #xp *::before, html.calm #xp *::after { animation-dur
 .xm-sheet .xm-back::before { content: '‹'; margin-right: 8px; font-size: 24px; line-height: 1; }
 .xm-sheet .xm-sep { margin: 4px 16px; }
 
-/* ======================================================================== Pack Leopard (InstallShield) and System Restore */
-.xw-is .xw-body, .xw-sr .xw-body { background: #ece9d8; }
-.xis { flex: 1; min-height: 0; display: flex; flex-direction: column; font: 11px/1.4 Tahoma, 'Segoe UI', sans-serif; color: #000; }
-.xis-page { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; overflow: auto; }
-.xis-page.s0, .xis-page.s4 { flex-direction: row; }
-.xis-art {
-  flex: none; width: 164px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 14px; box-sizing: border-box; overflow: hidden; color: #fff;
-  background: radial-gradient(ellipse 90% 30% at 30% 62%, rgba(255, 118, 214, 0.6), transparent 70%), radial-gradient(ellipse 80% 30% at 70% 42%, rgba(150, 96, 255, 0.7), transparent 70%), linear-gradient(170deg, #070a24, #1c0f4a 50%, #3a1670 75%, #0b0520);
-}
-.xis-art b { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); font: 700 108px/1 'Trebuchet MS', 'Helvetica Neue', sans-serif; background: linear-gradient(#ffffff, #c4cbd6 50%, #7d8796); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 10px rgba(170, 130, 255, 0.6)); }
-.xis-art span { font: 700 20px/1.1 'Trebuchet MS', sans-serif; letter-spacing: 0.02em; }
-.xis-art small { opacity: 0.75; }
-.xis-main { flex: 1; padding: 18px 20px; overflow: auto; }
-.xis-main h3 { margin: 0 0 12px; font: 700 15px/1.3 Verdana, Tahoma, sans-serif; color: #0a246a; }
-.xis-main p { margin: 0 0 10px; }
-.xis-main label, .xis-body label { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
-.xis-head { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #aca899; box-shadow: 0 1px #fff; background: #fff; }
-.xis-head > div { flex: 1; display: grid; gap: 3px; }
-.xis-head b { font-size: 11.5px; }
-.xis-head span { padding-left: 14px; }
-.xis-body { flex: 1; padding: 12px 18px; background: #ece9d8; }
-.xis-body p { margin: 0 0 8px; }
-.xis-lic { height: 132px; overflow: auto; padding: 6px 8px; margin-bottom: 8px; border: 1px solid #7f9db9; background: #fff; user-select: text; -webkit-user-select: text; }
-.xis-lic p { margin: 0 0 6px; }
-.xis-dest { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid #7f9db9; background: #fff; margin-bottom: 10px; }
-.xis-dest > div { flex: 1; display: grid; }
-.xis-dest small { color: #555; }
-.xis-meta { color: #333; }
-.xis-st { font-weight: 700; }
-.xis-p, .xsr-p { display: block; height: 16px; }
-.xis-p i, .xsr-p i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #3fae2a 0 8px, transparent 8px 10px); }
-.xis-file { color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Lucida Console', monospace; font-size: 10.5px; }
-.xis-foot { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid #aca899; box-shadow: inset 0 1px #fff; }
-.xis-foot > span { flex: 1; color: #8a8778; font-style: italic; letter-spacing: 0.02em; }
-.xis-foot > span::after { content: ''; display: inline-block; vertical-align: middle; width: calc(100% - 92px); height: 0; margin-left: 6px; border-top: 1px solid #aca899; border-bottom: 1px solid #fff; }
-.xis-foot > div, .xsr-foot { display: flex; gap: 6px; }
+/* ======================================================================== System Restore, Boot Camp */
+.xw-sr .xw-body { background: #ece9d8; }
+.xsr-p { display: block; height: 16px; }
+.xsr-p i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #3fae2a 0 8px, transparent 8px 10px); }
+.xsr-foot { display: flex; gap: 6px; }
 #xp .xbtn:disabled, #xp .xbtn:disabled:hover { color: #aca899; border-color: #c4c2b6; box-shadow: none; cursor: default; }
 
 .xsr { flex: 1; min-height: 0; display: flex; flex-direction: column; font: 11px/1.45 Tahoma, 'Segoe UI', sans-serif; color: #000; }
@@ -1820,25 +1789,155 @@ html.calm #xp *, html.calm #xp *::before, html.calm #xp *::after { animation-dur
 .xsr-st { font-weight: 700; }
 .xsr-foot { flex: none; justify-content: flex-end; padding: 10px 12px; border-top: 1px solid #aca899; box-shadow: inset 0 1px #fff; }
 
-/* the XP desktop turning into Leopard's */
-.xlp { position: absolute; inset: 0; z-index: 100000; overflow: hidden; pointer-events: auto; }
-.xlp-sky {
-  position: absolute; inset: 0;
-  background: radial-gradient(ellipse 55% 30% at 32% 62%, rgba(255, 118, 214, 0.55), transparent 70%), radial-gradient(ellipse 45% 28% at 64% 44%, rgba(150, 96, 255, 0.6), transparent 70%), radial-gradient(ellipse 85% 42% at 50% 74%, rgba(70, 40, 190, 0.7), transparent 72%), linear-gradient(160deg, #04051a 0%, #120a38 42%, #2b1058 68%, #08041a 100%);
-}
-.xlp-bar { position: absolute; left: 0; right: 0; top: 0; height: 22px; display: flex; align-items: center; gap: 18px; padding: 0 12px; background: linear-gradient(rgba(250, 250, 250, 0.88), rgba(222, 222, 222, 0.85)); border-bottom: 1px solid rgba(0, 0, 0, 0.3); font: 14px 'Lucida Grande', 'Helvetica Neue', sans-serif; color: #111; }
-.xlp-bar i { width: 15px; height: 15px; }
-.xlp-bar i svg { width: 100%; height: 100%; display: block; }
-.xlp-dock { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 6px; padding: 0 22px 8px; }
-.xlp-shelf { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(190, 200, 215, 0.35)); border-top: 1px solid rgba(255, 255, 255, 0.95); transform: perspective(240px) rotateX(48deg); transform-origin: 50% 100%; }
-.xlp-dock img { position: relative; width: 56px; height: 56px; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); }
 @media (max-width: 699px) {
-  .xis-art { width: 110px; padding: 10px; }
-  .xis-art b { font-size: 76px; }
-  .xis-art span { font-size: 16px; }
   .xsr-2 { grid-template-columns: 1fr; gap: 12px; }
   .xsr-pick { grid-template-columns: 72px 1fr; }
   .xsr-list li { grid-template-columns: 16px 1fr; }
   .xsr-list li span:nth-of-type(1) { display: none; }
-  .xlp-dock img { width: 40px; height: 40px; }
+}
+/* Boot Camp Control Panel: the two disks, Restart */
+.xbc { display: grid; gap: 10px; align-content: start; }
+.xbc p { margin: 0; }
+.xbc-disks { display: flex; gap: 10px; margin: 0; padding: 10px; list-style: none; border: 1px solid #7f9db9; background: #fff; }
+.xbc-disks li { flex: 1; display: grid; justify-items: center; gap: 3px; padding: 8px 6px; border: 1px solid transparent; border-radius: 3px; text-align: center; cursor: pointer; }
+.xbc-disks li small { color: #555; }
+.xbc-disks li.on { background: #dfe9f9; border-color: #7da2ce; }
+.xbc-disks li:focus-visible { outline: 1px dotted #000; outline-offset: -3px; }
+.xbc-row { display: flex; justify-content: flex-end; }
+.xbc-note { color: #555; }
+.xbc-about { grid-template-columns: 48px 1fr; gap: 14px; white-space: pre-line; }
+
+/* ======================================================================
+   The family (XP, Vista, 7, 11): what any version can show. The spinners, Alt+Tab, Flip 3D, Task View,
+   the upgrade screens. Each version's own look is in aero.css, vista.css, seven.css, eleven.css.
+   ====================================================================== */
+/* 11's five dots, circling (boot, sign-in, updates) */
+.w-dots { position: relative; display: inline-block; width: 38px; height: 38px; flex: none; color: #fff; vertical-align: middle; }
+.w-dots i { position: absolute; inset: 0; opacity: 0; animation: wDots 5.4s infinite; }
+.w-dots i::after { content: ''; position: absolute; left: 50%; top: 0; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
+.w-dots i:nth-child(2) { animation-delay: 0.24s; }
+.w-dots i:nth-child(3) { animation-delay: 0.48s; }
+.w-dots i:nth-child(4) { animation-delay: 0.72s; }
+.w-dots i:nth-child(5) { animation-delay: 0.96s; }
+@keyframes wDots {
+  0% { transform: rotate(225deg); opacity: 1; animation-timing-function: ease-out; }
+  7% { transform: rotate(345deg); animation-timing-function: linear; }
+  30% { transform: rotate(455deg); animation-timing-function: ease-in-out; }
+  39% { transform: rotate(690deg); animation-timing-function: linear; }
+  70% { transform: rotate(815deg); opacity: 1; animation-timing-function: ease-out; }
+  75% { transform: rotate(945deg); animation-timing-function: ease-out; }
+  76%, 100% { transform: rotate(945deg); opacity: 0; }
+}
+/* Vista's and 7's busy ring: a blue-green glow running round */
+.w-ring { display: inline-block; width: 24px; height: 24px; flex: none; border-radius: 50%; vertical-align: middle;
+  background: conic-gradient(from 0deg, rgba(90, 200, 255, 0) 0, rgba(90, 200, 255, 0.15) 35%, #8be0ff 70%, #2f9bff 88%, rgba(47, 155, 255, 0) 100%);
+  -webkit-mask: radial-gradient(circle, transparent 6.5px, #000 7.5px); mask: radial-gradient(circle, transparent 6.5px, #000 7.5px);
+  filter: drop-shadow(0 0 3px rgba(120, 210, 255, 0.8)); animation: wRing 0.9s linear infinite; }
+@keyframes wRing { to { transform: rotate(360deg); } }
+
+/* ---------- Alt+Tab ---------- */
+.wsw { position: absolute; inset: 0; z-index: 9700; display: grid; place-items: center; padding: 20px; animation: xpFade 0.12s; }
+.wsw-panel { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: min(92vw, 1100px); }
+.wsw-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.wsw-i { position: relative; display: grid; place-items: center; padding: 4px; border: 2px solid transparent; background: none; cursor: pointer; }
+.wsw-t { margin: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wsw-th { position: relative; overflow: hidden; flex: none; pointer-events: none; }
+.wsw-th .wsw-copy { position: absolute !important; margin: 0; animation: none !important; transition: none !important; }
+.wsw-desk .xp-icons { pointer-events: none; }
+/* XP: the blue box, 32-pixel icons, the name of the window in a sunken strip */
+.wsw-xp .wsw-panel { padding: 12px 14px 10px; border: 1px solid #0b2a8a; border-radius: 5px; background: linear-gradient(180deg, #3d77de, #2457c8); box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.45); color: #fff; }
+.wsw-xp .wsw-i { width: 44px; height: 44px; border-radius: 3px; }
+.wsw-xp .wsw-i.on { border-color: #fff; background: rgba(255, 255, 255, 0.18); }
+.wsw-xp .wsw-t { order: 2; width: 100%; padding: 3px 8px; border: 1px solid; border-color: #163e9c #7fa6ee #7fa6ee #163e9c; background: #1d4bb4; font-weight: 700; text-align: center; }
+
+/* ---------- Flip 3D (Vista, 7): the windows in a stack, turned ---------- */
+#xp.w-flip .xp-windows, #xp.w-flip .xp-icons, #xp.w-flip .wsb { visibility: hidden; }
+.wsw-flip { place-items: stretch; padding: 0; background: rgba(0, 0, 0, 0.3); perspective: 1400px; perspective-origin: 50% 35%; }
+.wsw-stage { position: absolute; inset: 0; transform-style: preserve-3d; }
+.wsw-card { position: absolute; left: 50%; top: 50%; padding: 0; border: 0; background: none; transform-style: preserve-3d; transition: transform 0.38s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.38s, filter 0.38s; cursor: pointer; }
+.wsw-card .wsw-th { box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55); border-radius: 8px; overflow: hidden; }
+.wsw-card:not(.on) { filter: brightness(0.9); }
+.wsw-flip .wsw-t { position: absolute; left: 0; right: 0; top: 7%; color: #fff; font: 400 20px 'Segoe UI', system-ui, sans-serif; text-align: center; text-shadow: 0 0 12px rgba(0, 0, 0, 0.9), 0 1px 2px #000; }
+.wsw-flip .wsw-help { position: absolute; left: 0; right: 0; bottom: 64px; margin: 0; color: rgba(255, 255, 255, 0.8); font: 12px 'Segoe UI', system-ui, sans-serif; text-align: center; text-shadow: 0 1px 3px #000; }
+.wsw-flip.out { opacity: 0; transition: opacity 0.25s; }
+.wsw-flip.still .wsw-card { transition: none; }
+
+/* ---------- Task View (11): the open windows in a grid, the desktops below ---------- */
+.wsw-tv { place-items: stretch; display: flex; flex-direction: column; padding: 48px 32px 64px; background: rgba(24, 24, 28, 0.55); -webkit-backdrop-filter: blur(28px) saturate(1.2); backdrop-filter: blur(28px) saturate(1.2); opacity: 0; transition: opacity 0.2s; }
+.wsw-tv.in { opacity: 1; }
+.wsw-grid { flex: 1; min-height: 0; overflow: auto; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 28px 22px; }
+.wsw-tv .wsw-i { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 0; border: 0; cursor: default; }
+.wsw-tv .wsw-cap { display: flex; align-items: center; gap: 8px; height: 24px; color: #fff; font: 12px 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; }
+.wsw-tv .wsw-cap span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wsw-x { width: 24px; height: 24px; flex: none; border: 0; border-radius: 4px; background: none; position: relative; opacity: 0; cursor: pointer; }
+.wsw-x::before, .wsw-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 11px; height: 1.3px; margin: -0.65px 0 0 -5.5px; background: #fff; transform: rotate(45deg); }
+.wsw-x::after { transform: rotate(-45deg); }
+.wsw-tv .wsw-i:hover .wsw-x, .wsw-x:focus-visible { opacity: 1; }
+.wsw-x:hover { background: #c42b1c; }
+.wsw-tv .wsw-th { pointer-events: auto; border-radius: 8px; outline: 2px solid transparent; outline-offset: 3px; cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
+.wsw-tv .wsw-th:hover, .wsw-tv .wsw-th:focus-visible { outline-color: rgba(255, 255, 255, 0.75); }
+.wsw-none { margin: 0; color: rgba(255, 255, 255, 0.85); font: 300 20px 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif; }
+.wsw-desks { flex: none; display: flex; justify-content: center; gap: 14px; padding-top: 22px; }
+.wsw-dk, .wsw-new { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; font: 12px 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
+.wsw-dk .wsw-th { order: 2; border-radius: 6px; outline: 2px solid rgba(255, 255, 255, 0.85); outline-offset: 2px; }
+.wsw-new { justify-content: center; width: 150px; height: 112px; padding: 0; border: 1px dashed rgba(255, 255, 255, 0.4); border-radius: 6px; background: rgba(255, 255, 255, 0.06); opacity: 0.7; }
+.wsw-new b { font: 300 28px/1 'Segoe UI', system-ui, sans-serif; }
+
+/* ---------- the upgrade: the setup of Vista and 7, the blue « Mise à jour en cours » of 11 ---------- */
+.wup { position: absolute; inset: 0; z-index: 9990; display: grid; place-items: center; padding: 16px; opacity: 0; transition: opacity 0.6s; cursor: var(--cur-busy, progress); font-family: 'Segoe UI', 'MMC Segoe', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+.wup.in { opacity: 1; }
+.wup.out { opacity: 0; }
+.wup-m { background: #0063b1; color: #fff; }
+.wup-to-console { background: #000; }
+.wup-m-c { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; font: 300 clamp(16px, 2.1vw, 22px)/1.4 'Segoe UI Light', 'Segoe UI', system-ui, sans-serif; }
+.wup-m-c .w-dots { width: 54px; height: 54px; margin-bottom: 30px; }
+.wup-m-c .w-dots i::after { width: 6px; height: 6px; margin-left: -3px; }
+.wup-m-c p { margin: 0; }
+.wup-pc { font-size: 1.15em; }
+.wup-setup { background: radial-gradient(ellipse at 20% 110%, rgba(70, 200, 170, 0.55), transparent 55%), radial-gradient(ellipse at 90% -10%, rgba(60, 140, 255, 0.45), transparent 50%), linear-gradient(160deg, #0a2a4c, #0c3d66 45%, #06192e); }
+.wup-to-seven { background: radial-gradient(ellipse at 50% 45%, #4f97e0 0, #1d62b0 40%, #0b3a74 75%, #072755); }
+.wup-win { width: min(640px, 100%); border: 1px solid rgba(0, 0, 0, 0.6); border-radius: 8px; padding: 0 7px 7px; background: linear-gradient(180deg, rgba(190, 220, 245, 0.6), rgba(120, 170, 215, 0.55)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 10px 40px rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.wup-tb { height: 30px; display: flex; align-items: center; padding: 0 4px; color: #000; font-size: 12px; text-shadow: 0 0 8px #fff, 0 0 3px #fff; }
+.wup-body { padding: 22px 28px 18px; border: 1px solid rgba(0, 0, 0, 0.4); background: #fff; color: #000; font-size: 12px; }
+.wup-body h2 { margin: 0 0 10px; color: #1e3287; font: 400 19px 'Segoe UI', system-ui, sans-serif; }
+.wup-body p { margin: 0 0 16px; color: #333; }
+.wup-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+.wup-steps li { display: flex; align-items: center; gap: 8px; padding-left: 22px; position: relative; color: #8a8a8a; }
+.wup-steps li.done { color: #000; }
+.wup-steps li.done::before { content: ''; position: absolute; left: 3px; top: 50%; width: 5px; height: 10px; margin-top: -7px; border: solid #2c9a2c; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.wup-steps li.now { color: #000; font-weight: 600; }
+.wup-steps li em { font-style: normal; font-weight: 400; }
+.wup-foot { display: flex; align-items: center; gap: 22px; margin-top: 7px; padding: 8px 12px; border-radius: 0 0 4px 4px; color: rgba(255, 255, 255, 0.7); font-size: 12px; }
+.wup-foot span.on { color: #fff; font-weight: 600; text-shadow: 0 0 6px rgba(0, 0, 0, 0.5); }
+.wup-bar { flex: 1; height: 8px; border-radius: 4px; overflow: hidden; background: rgba(0, 0, 0, 0.35); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
+.wup-bar b { display: block; width: 0; height: 100%; border-radius: 4px; background: linear-gradient(180deg, #b5f59a, #3fbf35 50%, #2a9a22); }
+/* the boxes of the next versions, drawn (Windows Update, Anytime Upgrade, 11's Settings) */
+.wup-art { position: relative; width: 112px; height: 140px; flex: none; border-radius: 6px; overflow: hidden; box-shadow: 4px 6px 14px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.wup-art::before { content: ''; position: absolute; left: 50%; top: 38%; width: 58px; height: 58px; transform: translate(-50%, -50%); border-radius: 50%; }
+.wup-art::after { position: absolute; left: 0; right: 0; bottom: 14px; color: #fff; font: 300 15px/1.1 'Segoe UI', system-ui, sans-serif; text-align: center; letter-spacing: 0.02em; }
+.wup-art-vista { background: radial-gradient(ellipse at 30% 115%, rgba(80, 220, 160, 0.6), transparent 60%), linear-gradient(160deg, #13293f, #050a12); }
+.wup-art-vista::before { background: radial-gradient(circle at 50% 70%, #6bd6ff, #135a9c 55%, #04121f 80%); box-shadow: 0 0 18px rgba(120, 220, 255, 0.7), inset 0 6px 8px rgba(255, 255, 255, 0.35); }
+.wup-art-vista::after { content: 'Windows Vista'; }
+.wup-art-seven { background: radial-gradient(ellipse at 50% 40%, #6cb5f4, #1d63b5 55%, #0a356e); }
+.wup-art-seven::before { background: conic-gradient(#f25022 0 25%, #7fba00 0 50%, #ffb900 0 75%, #00a4ef 0); border-radius: 18% 30% 18% 30%; transform: translate(-50%, -50%) skewY(-6deg) scale(0.8); box-shadow: 0 0 22px rgba(255, 255, 255, 0.55); }
+.wup-art-seven::after { content: 'Windows 7'; font-size: 17px; }
+.wup-art-eleven { background: radial-gradient(circle at 50% 42%, #cfe8ff, #4c9bf0 30%, #1453b8 70%, #0a2e72); }
+.wup-art-eleven::before { width: 44px; height: 44px; border-radius: 2px; background: linear-gradient(#4cc2ff, #0f6cbd) 0 0 / 21px 21px no-repeat, linear-gradient(#4cc2ff, #0f6cbd) 23px 0 / 21px 21px no-repeat, linear-gradient(#4cc2ff, #0f6cbd) 0 23px / 21px 21px no-repeat, linear-gradient(#4cc2ff, #0f6cbd) 23px 23px / 21px 21px no-repeat; }
+.wup-art-eleven::after { content: 'Windows 11'; }
+.wup-art-console { background: radial-gradient(ellipse at 50% 30%, #2a3c78, #0b1230 60%, #03050f); }
+.wup-art-console::before { width: 54px; height: 32px; border-radius: 14px 14px 18px 18px; background: linear-gradient(180deg, #fff, #d9dde6); box-shadow: 0 0 20px rgba(140, 170, 255, 0.6); }
+.wup-art-console::after { content: 'Console · 2026'; font-size: 13px; }
+.wup-offer { display: flex; gap: 20px; align-items: flex-start; }
+.wup-offer h1 { margin-top: 0; }
+.wup-offer ul, .wau-hero ul, .s11-feat ul { margin: 4px 0 10px; padding-left: 18px; }
+.wup-size { color: #555; }
+.wup-fan { margin-top: 10px; color: #777; font-size: 10px; }
+/* the window of Properties' modern logo and About's band (Vista, 7, 11 draw their own brand) */
+.xsp-logo-m { color: #1e3287; }
+.xab-band-m { background: linear-gradient(120deg, #0b2348, #1d5a9a 60%, #3d8fd6); }
+.xab-band-m .w-brand { transform: scale(0.62); transform-origin: left center; margin: -14px -80px -14px 0; }
+@media (max-width: 699px) {
+  .wup-offer, .wau-hero { flex-direction: column; }
+  .wup-art { width: 84px; height: 104px; }
+  .wsw-tv { padding: 24px 12px 44px; }
 }

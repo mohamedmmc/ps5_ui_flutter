@@ -1,6 +1,7 @@
 // Invite de commandes: a small cmd.exe. dir / cd / type over the projects, whoami, cv, contact, start <program>,
 // ver, color, tree, ping, cls, exit… and the forbidden ones (format c:, del system32) that end in a blue screen.
 import type { Ctx } from '../types';
+import { cmdBanner, userRoot, verLine } from '../win';
 import { findProject } from '../util';
 import { resolveCommand } from './control';
 import type { WM } from '../wm';
@@ -8,14 +9,16 @@ import type { WM } from '../wm';
 export function openCmd(wm: WM, ctx: Ctx) {
   const { D } = ctx;
   const fr = D.lang === 'fr';
-  const HOME = 'C:\\Documents and Settings\\Mohamed';
+  const HOME = userRoot(fr);
   let cwd = HOME;
   let proj: string | null = null;
   const hist: string[] = [];
   let hpos = 0;
   const T = fr
     ? {
-        banner: 'Microsoft Windows XP [version 5.1.2600] · Édition MMC\n(C) Copyright 1985-2001 Microsoft Corp. · hommage fan-made\n\nTapez HELP pour la liste des commandes.\n',
+        banner: `${cmdBanner(true)}
+
+` + 'Tapez HELP pour la liste des commandes.\n',
         help: `Commandes disponibles :
   HELP       Affiche cette aide
   DIR        Liste les projets (ou le contenu du projet courant)
@@ -41,7 +44,9 @@ export function openCmd(wm: WM, ctx: Ctx) {
         whoami: (s: string) => s,
       }
     : {
-        banner: 'Microsoft Windows XP [Version 5.1.2600] · MMC Edition\n(C) Copyright 1985-2001 Microsoft Corp. · fan-made tribute\n\nType HELP for the list of commands.\n',
+        banner: `${cmdBanner(false)}
+
+` + 'Type HELP for the list of commands.\n',
         help: `Available commands:
   HELP       Shows this help
   DIR        Lists the projects (or the current project)
@@ -105,7 +110,7 @@ export function openCmd(wm: WM, ctx: Ctx) {
           case 'help': case '/?': case 'aide': print(T.help); break;
           case 'cls': out.textContent = ''; break;
           case 'exit': win.close(); break;
-          case 'ver': print(`\nMicrosoft Windows XP [${fr ? 'version' : 'Version'} 5.1.2600] · ${ctx.S.edition}\n`); break;
+          case 'ver': print(`\n${verLine(fr)} · ${ctx.S.edition}\n`); break;
           case 'winver': ctx.open('about'); break;
           case 'whoami': print(`${D.person.name}\n${D.person.role} · ${D.person.location} · ${D.person.available}\n\n${D.profile.bio.join('\n\n')}`); break;
           case 'cv': print(fr ? 'Ouverture du CV…' : 'Opening the résumé…'); ctx.open('cv'); break;

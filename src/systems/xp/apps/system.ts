@@ -1,6 +1,8 @@
 // « Propriétés système »: the profile, as XP's System Properties sheet.
 import { flagSvg, iconImg } from '../icons';
 import type { Ctx } from '../types';
+import { theme } from '../theme';
+import { servicePack, V } from '../win';
 import { esc, tabs, wireTabs } from '../util';
 import type { WM } from '../wm';
 
@@ -8,14 +10,14 @@ export function openSysProps(wm: WM, ctx: Ctx) {
   const { D } = ctx;
   const fr = D.lang === 'fr';
   const T = fr
-    ? { title: 'Propriétés système', tabs: ['Général', 'Nom de l’ordinateur', 'Matériel', 'Avancé'], system: 'Système :', registered: 'Utilisateur enregistré :', computer: 'Ordinateur :', desc: 'Description de l’ordinateur :', full: 'Nom complet de l’ordinateur :', group: 'Groupe de travail :', devices: 'Gestionnaire de périphériques', devHint: 'Le Gestionnaire de périphériques répertorie tous les composants installés sur cet ordinateur.', perf: 'Performances', perfHint: 'Effets visuels, planification du processeur, utilisation de la mémoire et mémoire virtuelle', contact: 'Contacter…', ok: 'OK', cancel: 'Annuler', apply: 'Appliquer', sp: 'Version 2026\nService Pack 3', projects: 'projets' }
-    : { title: 'System Properties', tabs: ['General', 'Computer Name', 'Hardware', 'Advanced'], system: 'System:', registered: 'Registered to:', computer: 'Computer:', desc: 'Computer description:', full: 'Full computer name:', group: 'Workgroup:', devices: 'Device Manager', devHint: 'The Device Manager lists all the hardware devices installed on your computer.', perf: 'Performance', perfHint: 'Visual effects, processor scheduling, memory usage, and virtual memory', contact: 'Contact…', ok: 'OK', cancel: 'Cancel', apply: 'Apply', sp: 'Version 2026\nService Pack 3', projects: 'projects' };
+    ? { title: 'Propriétés système', tabs: ['Général', 'Nom de l’ordinateur', 'Matériel', 'Avancé'], system: 'Système :', registered: 'Utilisateur enregistré :', computer: 'Ordinateur :', desc: 'Description de l’ordinateur :', full: 'Nom complet de l’ordinateur :', group: 'Groupe de travail :', devices: 'Gestionnaire de périphériques', devHint: 'Le Gestionnaire de périphériques répertorie tous les composants installés sur cet ordinateur.', perf: 'Performances', perfHint: 'Effets visuels, planification du processeur, utilisation de la mémoire et mémoire virtuelle', contact: 'Contacter…', ok: 'OK', cancel: 'Annuler', apply: 'Appliquer', sp: `Version 2026\n${servicePack}`, projects: 'projets' }
+    : { title: 'System Properties', tabs: ['General', 'Computer Name', 'Hardware', 'Advanced'], system: 'System:', registered: 'Registered to:', computer: 'Computer:', desc: 'Computer description:', full: 'Full computer name:', group: 'Workgroup:', devices: 'Device Manager', devHint: 'The Device Manager lists all the hardware devices installed on your computer.', perf: 'Performance', perfHint: 'Visual effects, processor scheduling, memory usage, and virtual memory', contact: 'Contact…', ok: 'OK', cancel: 'Cancel', apply: 'Apply', sp: `Version 2026\n${servicePack}`, projects: 'projects' };
   const P = D.person;
   const general = `
     <div class="xsp-gen">
-      <div class="xsp-logo">${flagSvg('sp', 'xsp-flag')}<div class="xsp-w"><small>Microsoft<sup>®</sup></small><b>Windows</b><i>xp</i></div></div>
+      ${V.xp ? `<div class="xsp-logo">${flagSvg('sp', 'xsp-flag')}<div class="xsp-w"><small>Microsoft<sup>®</sup></small><b>Windows</b><i>xp</i></div></div>` : `<div class="xsp-logo xsp-logo-m">${theme()?.brand('sp', ctx.S) ?? ''}</div>`}
       <dl class="xsp-dl">
-        <dt>${esc(T.system)}</dt><dd>Microsoft Windows XP<br>${esc(ctx.S.edition)}<br>${esc(T.sp).replace('\n', '<br>')}</dd>
+        <dt>${esc(T.system)}</dt><dd>Microsoft ${V.name}<br>${esc(ctx.S.edition)}<br>${esc(T.sp).replace('\n', '<br>')}</dd>
         <dt>${esc(T.registered)}</dt><dd>${esc(P.name)}<br>${esc(P.role)}<br><span class="xsp-mono">MMC-2026-146000-OEM</span></dd>
         <dt>${esc(T.computer)}</dt><dd>${esc(P.location)}<br>${esc(P.available)}<br>${D.projects.length} ${T.projects}</dd>
       </dl>

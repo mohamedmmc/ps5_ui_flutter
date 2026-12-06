@@ -4,6 +4,7 @@
 import { iconImg } from '../icons';
 import { xsnd } from '../sounds';
 import type { Ctx } from '../types';
+import { V } from '../win';
 import { esc } from '../util';
 import type { WM } from '../wm';
 
@@ -16,12 +17,12 @@ export function inbox(ctx: Ctx): Mail[] {
   const day = (n: number) => new Date(Date.now() - n * 86400000).toLocaleDateString(D.lang);
   return fr
     ? [
-        { id: 'mmc', from: P.name, subject: 'Merci de ta visite 👋', date: day(0), body: `Salut,\n\nMerci d’être passé sur mon portfolio, version Windows XP.\nJe suis ${P.role}, basé en ${P.location}, et ${P.available.toLowerCase()} pour de nouvelles missions.\n\nLe plus rapide pour me joindre : réponds à ce message (bouton « Créer un message »), ou écris-moi sur MSN.\n\nMon CV est dans « Mes documents ».\n\nÀ bientôt,\nMohamed` },
+        { id: 'mmc', from: P.name, subject: 'Merci de ta visite 👋', date: day(0), body: `Salut,\n\nMerci d’être passé sur mon portfolio, version ${V.name}.\nJe suis ${P.role}, basé en ${P.location}, et ${P.available.toLowerCase()} pour de nouvelles missions.\n\nLe plus rapide pour me joindre : réponds à ce message (bouton « Créer un message »), ou écris-moi sur MSN.\n\nMon CV est dans « Mes documents ».\n\nÀ bientôt,\nMohamed` },
         { id: 'oe', from: 'L’équipe Outlook Express', subject: 'Bienvenue dans Outlook Express 6', date: day(1), body: 'Outlook Express est la solution idéale pour échanger des messages électroniques avec vos contacts.\n\nCette version fait partie de Windows XP Édition MMC, un hommage fan-made, non affilié à Microsoft. Aucun message n’est envoyé depuis ce site : « Envoyer » ouvre votre propre messagerie.' },
         { id: 'chain', from: 'Tonton Gérard', subject: 'Fwd: Fwd: Fwd: TR: Fwd: ENVOIE CA A 10 PERSONNES !!!!!!!', date: '14/03/2004', body: '>>>> -----Message d’origine-----\n>>>> CECI N’EST PAS UNE BLAGUE !!!!\n>>>>\n>>>> Ce message a fait 7 fois le tour du monde. Envoie-le à 10 personnes\n>>>> dans les 10 minutes et ton prochain déploiement passera du premier coup.\n>>>>\n>>>> Ne le renvoie pas et un bug apparaîtra en production\n>>>> un vendredi à 18 h 59.\n>>>>\n>>>> Kevin ne l’a pas renvoyé : son serveur a redémarré tout seul.\n>>>> Sarah l’a renvoyé à 12 personnes : son app a atteint 146 000 utilisateurs.\n>>>>\n>>>>     ¯\\_(ツ)_/¯   C’EST PROUVÉ   ¯\\_(ツ)_/¯\n>>>>\n>>>> PS : Hotmail va devenir payant !!! Transfère pour garder ton compte.' },
       ]
     : [
-        { id: 'mmc', from: P.name, subject: 'Thanks for stopping by 👋', date: day(0), body: `Hi,\n\nThanks for visiting my portfolio, Windows XP edition.\nI’m a ${P.role}, based in ${P.location}, and ${P.available.toLowerCase()} for new work.\n\nThe fastest way to reach me: reply to this message (“Create Mail”), or message me on MSN.\n\nMy résumé is in “My Documents”.\n\nTalk soon,\nMohamed` },
+        { id: 'mmc', from: P.name, subject: 'Thanks for stopping by 👋', date: day(0), body: `Hi,\n\nThanks for visiting my portfolio, ${V.name} edition.\nI’m a ${P.role}, based in ${P.location}, and ${P.available.toLowerCase()} for new work.\n\nThe fastest way to reach me: reply to this message (“Create Mail”), or message me on MSN.\n\nMy résumé is in “My Documents”.\n\nTalk soon,\nMohamed` },
         { id: 'oe', from: 'The Outlook Express Team', subject: 'Welcome to Outlook Express 6', date: day(1), body: 'Outlook Express is the ideal solution for exchanging e-mail with your contacts.\n\nThis version is part of Windows XP MMC Edition, a fan-made tribute, not affiliated with Microsoft. No message is sent from this site: “Send” opens your own mail app.' },
         { id: 'chain', from: 'Uncle Gerald', subject: 'Fwd: Fwd: Fwd: FW: Fwd: SEND THIS TO 10 PEOPLE !!!!!!!', date: '03/14/2004', body: '>>>> -----Original Message-----\n>>>> THIS IS NOT A JOKE !!!!\n>>>>\n>>>> This message has gone around the world 7 times. Send it to 10 people\n>>>> within 10 minutes and your next deploy will pass on the first try.\n>>>>\n>>>> Don’t forward it and a bug will show up in production\n>>>> on a Friday at 6:59 pm.\n>>>>\n>>>> Kevin didn’t forward it: his server rebooted by itself.\n>>>> Sarah forwarded it to 12 people: her app reached 146,000 users.\n>>>>\n>>>>     ¯\\_(ツ)_/¯   IT’S PROVEN   ¯\\_(ツ)_/¯\n>>>>\n>>>> PS: Hotmail is going to charge money!!! Forward to keep your account.' },
       ];

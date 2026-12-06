@@ -1,5 +1,6 @@
 // Windows XP sounds, composed for this site and synthesized live (Web Audio, nothing downloaded, no Microsoft audio).
 // They follow the console's mute switch (html.muted) and XP's sound scheme (« Aucun son » silences them).
+// Vista, 7 and 11 bring their own start-up, log-on, error… (themes/*.ts), over these.
 import { noise, tone } from '../../scripts/sound';
 import { getSet } from './settings';
 
@@ -47,7 +48,10 @@ const raw = {
 };
 
 type Snd = typeof raw;
-/** Every sound, silenced when XP's sound scheme is « Aucun son ». */
+const table: Record<string, (...a: never[]) => void> = { ...raw };
+/** The running version's sounds replace XP's of the same name. */
+export function overrideSounds(map: Record<string, (...a: never[]) => void>) { Object.assign(table, map); }
+/** Every sound, silenced when the sound scheme is « Aucun son ». */
 export const xsnd = Object.fromEntries(
-  Object.entries(raw).map(([k, f]) => [k, (...a: unknown[]) => { if (getSet().sounds !== 'none') (f as (...x: unknown[]) => void)(...a); }]),
+  Object.keys(raw).map((k) => [k, (...a: unknown[]) => { if (getSet().sounds !== 'none') (table[k] as (...x: unknown[]) => void)(...a); }]),
 ) as Snd;

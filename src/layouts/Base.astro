@@ -82,12 +82,14 @@ const osStats = {
         // remembers it. Under XP or the Mac the console stays in the page (crawlers, no-JS) but is never painted: src/scripts/os.ts mounts the system.
         var os = 'console';
         try {
-          var q = (/[?&]os=(console|xp|mac)(?:&|$)/.exec(location.search) || [])[1];
+          var q = (/[?&]os=(console|xp|vista|seven|eleven|mac)(?:&|$)/.exec(location.search) || [])[1];
           if (q) localStorage.setItem('mmc-os', q);
           var m = localStorage.getItem('mmc-os');
-          if (m === 'xp' || m === 'mac') os = m;
+          if (/^(xp|vista|seven|eleven|mac)$/.test(m)) os = m;
         } catch (e) {}
+        // Every Windows version (Vista, 7, 11) is the Windows shell (os-xp) plus its own class.
         if (os !== 'console') d.classList.add('os-' + os);
+        if (/^(vista|seven|eleven)$/.test(os)) d.classList.add('os-xp');
         // Keep the first paint black when the boot intro (home) or the studio splash (project launch) is about to cover it,
         // so the page never flashes underneath. console.ts / project.ts lift it; the timer is a safety net.
         if (os === 'console') try {

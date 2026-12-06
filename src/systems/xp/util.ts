@@ -34,6 +34,7 @@ export function findProject<T extends { slug: string; name: string }>(list: T[],
   return list.find((p) => n(p.slug) === k || n(p.name) === k) ?? list.find((p) => n(p.slug).includes(k) || n(p.name).includes(k));
 }
 
-/** Windows XP lives in 2005: the real day and time, that year (the system's year in registry.ts). */
-export const XP_YEAR = 2005;
-export function xpDate(d = new Date()) { const x = new Date(d); x.setFullYear(XP_YEAR); return x; }
+/** Each Windows lives in its year (XP 2005, Vista 2007, 7 2009, 11 2021, from registry.ts): the real day and time, that year. */
+export { winDate } from './win';
+import { V } from './win';
+export const WIN_YEAR = V.year;

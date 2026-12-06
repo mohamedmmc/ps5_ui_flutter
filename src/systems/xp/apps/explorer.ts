@@ -6,6 +6,8 @@ import { PROFILE_SHELF } from '../desktop';
 import { iconImg } from '../icons';
 import { popup, type MenuItem } from '../menu';
 import { pane, paneLink } from './project';
+import { SYSTEMS, yearOf } from '../../registry';
+import { userRoot, V } from '../win';
 import type { Ctx, XProject } from '../types';
 import type { WM, Win } from '../wm';
 
@@ -29,7 +31,7 @@ const shelfItems = (ctx: Ctx, id: string) => (ctx.D.shelves.find((s) => s.id ===
 
 function folderOf(ctx: Ctx, id: string): Folder | null {
   const { S, D } = ctx;
-  const root = 'C:\\Documents and Settings\\Mohamed';
+  const root = userRoot(D.lang === 'fr');
   if (id === 'projects') {
     // every project at once, grouped by shelf; the shelf of the logon account comes first
     const first = PROFILE_SHELF[ctx.profile];
@@ -46,11 +48,12 @@ function folderOf(ctx: Ctx, id: string): Folder | null {
         { icon: 'addremove', label: fr ? 'Ajouter ou supprimer des programmes' : 'Add or remove programs', target: 'addremove' },
         { icon: 'control', label: fr ? 'Modifier un paramètre' : 'Change a setting', target: 'control' },
         { icon: 'switchOs', label: fr ? 'Changer de système' : 'Switch system', target: 'switchos' },
+        { icon: 'bootcamp', label: fr ? 'Redémarrer sous macOS' : 'Restart in macOS', target: 'bootcamp' },
       ],
       items: [
-        { key: 'c', name: 'Windows XP (C:)', icon: 'drive', type: fr ? 'Disque local' : 'Local Disk', info: `${S.myProjects} · ${D.projects.length}`, target: 'folder:projects', folder: true },
+        { key: 'c', name: `${V.name} (C:)`, icon: 'drive', type: fr ? 'Disque local' : 'Local Disk', info: `${S.myProjects} · ${D.projects.length}`, target: 'folder:projects', folder: true },
         { key: 'p', name: 'MMC Console (P:)', icon: 'driveConsole', type: fr ? 'Disque local · autre système' : 'Local Disk · other system', info: fr ? 'Redémarrer dessus' : 'Restart into it', target: 'drive:p' },
-        { key: 'm', name: 'Macintosh HD (M:)', icon: 'driveMac', type: fr ? 'Disque local · autre système' : 'Local Disk · other system', info: fr ? 'Mac OS étendu (HFS+) · 2007' : 'Mac OS Extended (HFS+) · 2007', target: 'drive:m' },
+        { key: 'm', name: 'Macintosh HD (M:)', icon: 'driveMac', type: fr ? 'Disque local · autre système' : 'Local Disk · other system', info: `APFS · macOS · ${yearOf('mac')}`, target: 'drive:m' },
         { key: 'd', name: fr ? 'Lecteur CD (D:) · Bandes originales' : 'CD Drive (D:) · Soundtracks', icon: 'cd', type: fr ? 'Lecteur CD' : 'CD Drive', info: 'Winamp', target: 'winamp' },
         { key: 'docs', name: S.myDocuments, icon: 'docs', type: S.folderType, info: '', target: 'folder:docs', folder: true },
       ],
@@ -99,6 +102,7 @@ function folderOf(ctx: Ctx, id: string): Folder | null {
   return null;
 }
 
+const macName = (l: 'fr' | 'en') => SYSTEMS.find((x) => x.id === 'mac')?.name[l] ?? 'macOS';
 /** P: holds the console, M: the Mac (restart into either, on the same page). */
 export async function openDrive(wm: WM, ctx: Ctx, id: string) {
   const { msgbox } = await import('../dialogs');
@@ -116,11 +120,11 @@ export async function openDrive(wm: WM, ctx: Ctx, id: string) {
   if (id === 'm') {
     const r = await msgbox(wm, ctx.S, {
       title: 'Macintosh HD (M:)',
-      text: fr ? 'Windows ne peut pas lire ce disque : il est au format Mac OS étendu (HFS+).\nIl contient Mac OS X Leopard Édition MMC (2007). Voulez-vous redémarrer l’ordinateur dessus ? Vous retrouverez la même page.' : 'Windows cannot read this disk: it is in Mac OS Extended (HFS+) format.\nIt holds Mac OS X Leopard MMC Edition (2007). Do you want to restart the computer into it? You will land on the same page.',
+      text: fr ? `Windows ne peut pas lire ce disque : il est au format APFS.\nIl contient ${macName('fr')} (${yearOf('mac')}). Voulez-vous redémarrer l’ordinateur dessus (Boot Camp) ? Vous retrouverez la même page.` : `Windows cannot read this disk: it is in APFS format.\nIt holds ${macName('en')} (${yearOf('mac')}). Do you want to restart the computer into it (Boot Camp)? You will land on the same page.`,
       icon: 'question',
       buttons: [fr ? 'Redémarrer' : 'Restart', fr ? 'Annuler' : 'Cancel'],
     });
-    if (r === 0) (await import('../../registry')).bootInto('mac');
+    if (r === 0) ctx.open('restartto:mac');
   }
 }
 

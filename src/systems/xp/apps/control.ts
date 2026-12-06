@@ -2,6 +2,7 @@
 import { msgbox } from '../dialogs';
 import { flagSvg, iconImg } from '../icons';
 import { pane, paneLink } from './project';
+import { V } from '../win';
 import type { Ctx } from '../types';
 import { esc, findProject, menubar } from '../util';
 import type { WM } from '../wm';
@@ -59,7 +60,7 @@ export function resolveCommand(ctx: Ctx, raw: string): string | null {
     epsxe: 'emu', eps5e: 'emu', psx: 'emu', ps5: 'emu', emulateur: 'emu', emulator: 'emu', drwtsn32: 'explorercrash', limewire: 'p2p', p2p: 'p2p', kazaa: 'p2p', emule: 'p2p',
     tour: 'tour', tourstart: 'tour', visite: 'tour', pinball: 'pinball', flipper: 'pinball',
     'appwiz.cpl': 'addremove', 'nusrmgr.cpl': 'users', 'ncpa.cpl': 'netconn', 'control folders': 'folderopts',
-    rstrui: 'sysrestore', 'restauration du système': 'sysrestore', 'system restore': 'sysrestore', setup: 'leopard', leopard: 'leopard', 'pack leopard': 'leopard',
+    rstrui: 'sysrestore', 'restauration du système': 'sysrestore', 'system restore': 'sysrestore', bootcamp: 'bootcamp', 'boot camp': 'bootcamp', macos: 'bootcamp', mac: 'bootcamp', winver: 'about', gadgets: 'gadgets', sidebar: 'gadgets', 'ms-settings:': 'settings', settings: 'settings', 'ms-settings:windowsupdate': 'settings:update', anytime: 'anytime', wuapp: 'update',
   };
   if (map[q]) return map[q];
   if (/^https?:\/\//.test(q) || /^www\./.test(q) || /\.(com|tn|fr|dev|io|app)(\/|$)/.test(q)) return `ie:${/^https?:/.test(q) ? q : `http://${q}`}`;
@@ -76,14 +77,14 @@ export function openHelp(wm: WM, ctx: Ctx) {
         ['Revenir à la console', 'Démarrer › Arrêter l’ordinateur › Redémarrer, puis choisissez « MMC Console » dans le menu de démarrage.'],
         ['Contacter Mohamed', `Double-cliquez sur MSN Messenger, ou écrivez à ${D.person.email}.`],
         ['Raccourcis', 'Ctrl+Échap : menu Démarrer. Entrée : ouvrir l’icône sélectionnée. Clic droit sur le bureau : propriétés.'],
-        ['Mentions', 'Hommage fan-made, non affilié à Microsoft. Windows, Windows XP, Internet Explorer, Windows Media Player et MSN Messenger sont des marques de Microsoft Corporation ; Winamp appartient à ses propriétaires. Icônes, fonds d’écran et sons recréés pour ce site.'],
+        ['Mentions', `Hommage fan-made, non affilié à Microsoft. Windows, ${V.name}, Internet Explorer, Windows Media Player et MSN Messenger sont des marques de Microsoft Corporation ; Winamp appartient à ses propriétaires. Icônes, fonds d’écran et sons recréés pour ce site.`],
       ]
     : [
         ['What is this site?', `The portfolio of ${D.person.name}, ${D.person.role}. Every program is a real project: open “My Projects” to see them all.`],
         ['Back to the console', 'Start › Turn Off Computer › Restart, then pick “MMC Console” in the boot menu.'],
         ['Contact Mohamed', `Double-click MSN Messenger, or write to ${D.person.email}.`],
         ['Shortcuts', 'Ctrl+Esc: Start menu. Enter: open the selected icon. Right-click the desktop: properties.'],
-        ['Legal', 'Fan-made tribute, not affiliated with Microsoft. Windows, Windows XP, Internet Explorer, Windows Media Player and MSN Messenger are trademarks of Microsoft Corporation; Winamp belongs to its owners. Icons, wallpapers and sounds recreated for this site.'],
+        ['Legal', `Fan-made tribute, not affiliated with Microsoft. Windows, ${V.name}, Internet Explorer, Windows Media Player and MSN Messenger are trademarks of Microsoft Corporation; Winamp belongs to its owners. Icons, wallpapers and sounds recreated for this site.`],
       ];
   return wm.open({
     id: 'help',

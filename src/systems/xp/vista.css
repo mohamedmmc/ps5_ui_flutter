@@ -1,0 +1,91 @@
+/* Windows Vista, édition MMC (fan-made tribute, 2007): black glass, the orb standing out of a 30-pixel taskbar,
+   the Sidebar and its gadgets, the green bar of the boot, the aurora behind the welcome screen. Over aero.css. */
+#xp.w-vista {
+  --g-a: rgba(16, 28, 42, 0.6);
+  --g-i: rgba(118, 136, 158, 0.4);
+  --sm-g: rgba(10, 16, 24, 0.8);
+  --tb-h: 30px;
+}
+
+/* ---------- taskbar: black glass, the orb above it, quick launch, one button per window ---------- */
+#xp.w-vista .xp-taskbar { height: 30px; border-top: 1px solid rgba(255, 255, 255, 0.3); box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0, rgba(255, 255, 255, 0.07) 48%, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.32) 100%), rgba(6, 10, 15, 0.8);
+  -webkit-backdrop-filter: blur(8px) saturate(1.3); backdrop-filter: blur(8px) saturate(1.3); }
+#xp.w-vista .w-orb { top: auto; bottom: -2px; margin-top: 0; width: 46px; height: 46px; }
+#xp.w-vista .xp-ql { padding: 0 6px 0 4px; border-right: 1px solid rgba(0, 0, 0, 0.7); box-shadow: 1px 0 rgba(255, 255, 255, 0.14); }
+#xp.w-vista .xp-ql button { width: 24px; height: 24px; border-radius: 3px; }
+#xp.w-vista .xp-ql button:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.32); }
+#xp.w-vista .xp-tasks { gap: 3px; padding: 0 5px; }
+#xp.w-vista .xp-task { flex: 0 1 160px; height: 24px; gap: 6px; padding: 0 8px; border: 1px solid rgba(0, 0, 0, 0.8); border-radius: 3px; color: #fff; font: 12px var(--w-font);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.07) 50%, rgba(0, 0, 0, 0.06) 51%, rgba(255, 255, 255, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); text-shadow: 0 0 6px rgba(0, 0, 0, 0.9); }
+#xp.w-vista .xp-task:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.12) 50%, rgba(0, 0, 0, 0.02) 51%, rgba(255, 255, 255, 0.22)); }
+#xp.w-vista .xp-task.on { background: linear-gradient(180deg, rgba(170, 215, 255, 0.45), rgba(90, 160, 230, 0.3) 50%, rgba(20, 80, 160, 0.38) 51%, rgba(90, 170, 255, 0.45)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 6px rgba(90, 170, 255, 0.45); }
+#xp.w-vista .xp-tray { gap: 3px; padding: 0 8px; background: none; border-left: 1px solid rgba(0, 0, 0, 0.7); box-shadow: inset 1px 0 rgba(255, 255, 255, 0.14); }
+#xp.w-vista .xp-tray-b:hover { background: rgba(255, 255, 255, 0.15); }
+#xp.w-vista .xp-clock { padding: 0 2px 0 6px; }
+#xp.w-vista.xp-autohide .xp-taskbar { transform: translateY(27px); }
+
+/* ---------- Explorer: the address on the glass, the dark command bar ---------- */
+#xp.w-vista .xw-body:has(> .xw-split > .xe) > .xw-tools { color: #fff; border: 0; background: linear-gradient(180deg, #5b7792 0, #3a5672 48%, #1c344e 52%, #284866 100%); }
+#xp.w-vista .xw-body:has(> .xw-split > .xe) > .xw-tools .xtb { color: #fff; text-shadow: 0 0 4px rgba(0, 0, 0, 0.8); }
+#xp.w-vista .xw-tools { background: linear-gradient(180deg, #f9fbfd, #e3ebf5); border-bottom: 1px solid #b9c9de; }
+#xp.w-vista .xtp { background: linear-gradient(180deg, #f0f5fb, #dfe9f5); }
+
+/* ---------- the Start menu: the sleep button (orange), the padlock, the arrow ---------- */
+.ws-vista .ws-foot { gap: 2px; padding-left: 10px; }
+.ws-vista .ws-pw { display: grid; place-items: center; width: 40px; height: 26px; padding: 0; border: 1px solid rgba(0, 0, 0, 0.7); border-radius: 3px; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); cursor: pointer; }
+.ws-vista .ws-pw svg { width: 15px; height: 15px; filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.8)); }
+.ws-vista .ws-sleep { background: linear-gradient(180deg, #f7c98a, #e58b24 48%, #c25c08 52%, #f3a046); }
+.ws-vista .ws-lock { color: #ffd257; background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.15) 50%, rgba(0, 0, 0, 0.05) 51%, rgba(255, 255, 255, 0.22)); }
+.ws-vista .ws-pw:hover, .ws-vista .ws-pw:focus-visible { filter: brightness(1.15); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 10px rgba(255, 200, 110, 0.85); outline: none; }
+.ws-vista .ws-more { margin-left: 2px; border-radius: 3px; }
+#xp .ws-vista .ws-more { margin-left: 2px; }
+.ws-vista .ws-search input::placeholder { color: #6d6d6d; }
+
+/* ---------- boot: black, the green light running in its bar ---------- */
+.wb-vista .wbv-bar { position: absolute; left: 50%; top: 64%; width: 190px; height: 11px; margin-left: -95px; border-radius: 6px; overflow: hidden; background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.wb-vista .wbv-bar i { position: absolute; top: 1px; bottom: 1px; left: 0; width: 80px; border-radius: 5px; background: linear-gradient(90deg, rgba(40, 190, 80, 0), #2fbf4f 30%, #b6ff9e 50%, #2fbf4f 70%, rgba(40, 190, 80, 0)); animation: wbvRun 2.2s linear infinite; }
+@keyframes wbvRun { from { transform: translateX(-90px); } to { transform: translateX(200px); } }
+
+/* ---------- welcome: the aurora on deep blue ---------- */
+.xl-vista { background: radial-gradient(ellipse 70% 45% at 22% 102%, rgba(60, 210, 170, 0.42), transparent 70%), radial-gradient(ellipse 60% 40% at 88% -4%, rgba(40, 130, 230, 0.45), transparent 70%), linear-gradient(170deg, #061b33 0%, #0a3056 45%, #082440 72%, #031225); }
+.xl-vista::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: no-repeat center / cover url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%2389ffd8' stop-opacity='0'/%3E%3Cstop offset='.45' stop-color='%2389ffd8' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%234fb6ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='b' x='-10%25' y='-50%25' width='120%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='22'/%3E%3C/filter%3E%3Cfilter id='c' x='-10%25' y='-50%25' width='120%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='2'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-100 860C260 700 520 760 860 610S1340 330 1720 300' fill='none' stroke='url(%23a)' stroke-width='110' filter='url(%23b)' opacity='.6'/%3E%3Cpath d='M-100 880C260 720 520 780 860 630S1340 350 1720 320' fill='none' stroke='url(%23a)' stroke-width='3' filter='url(%23c)'/%3E%3Cpath d='M-100 930C300 780 560 820 900 700S1360 460 1720 430' fill='none' stroke='url(%23a)' stroke-width='1.6' filter='url(%23c)' opacity='.7'/%3E%3C/svg%3E"); }
+.xl-vista .xl-msg { color: #fff; }
+
+/* ---------- the brand: « Windows Vista », thin ---------- */
+.w-brand-vista .w-brand-w b span { margin-left: 0.22em; }
+
+/* ---------- the Sidebar and its gadgets ---------- */
+.wsb { position: absolute; top: 0; right: 0; bottom: 0; z-index: 1; width: 150px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 4px 8px 10px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.3) 16px, rgba(0, 0, 0, 0.42)); border-left: 1px solid rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); color: #fff; font: 12px var(--w-font); animation: wsbIn 0.35s ease-out; }
+@keyframes wsbIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+#xp.w-sb .xp-icons { right: 158px; }
+.wsb-top { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 22px; }
+.wsb-top button { width: 20px; height: 18px; padding: 0; border: 1px solid transparent; border-radius: 3px; background: none; color: #fff; font: 600 15px/1 var(--w-font); cursor: pointer; opacity: 0.8; }
+.wsb-top button:hover { opacity: 1; border-color: rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.15); }
+.wsb-x { position: relative; }
+.wsb-x::before, .wsb-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 1.6px; margin: -0.8px 0 0 -4.5px; background: #fff; transform: rotate(45deg); }
+.wsb-x::after { transform: rotate(-45deg); }
+.wsb-g { width: 130px; flex: none; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5)); }
+.wsb-clock svg { display: block; width: 120px; height: 120px; margin: 0 auto; }
+.wsb-show { padding: 5px 5px 0; border-radius: 6px; background: linear-gradient(180deg, #2f3338, #121417); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.wsb-pic { display: block; width: 100%; height: 88px; padding: 0; border: 0; border-radius: 3px; overflow: hidden; background: #000; cursor: pointer; }
+.wsb-pic img { display: block; width: 100%; height: 100%; object-fit: cover; animation: xpFade 0.6s; }
+.wsb-bar { display: flex; align-items: center; height: 22px; gap: 2px; }
+.wsb-bar span { flex: 1; min-width: 0; font-size: 10px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.9; }
+.wsb-bar button { width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: #fff; font: 700 13px/1 var(--w-font); cursor: pointer; }
+.wsb-bar button:hover { background: rgba(255, 255, 255, 0.3); }
+.wsb-cpu svg { display: block; width: 130px; height: 74px; }
+.wsb-cpu line { transition: transform 1.2s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.wsb-note textarea { display: block; width: 100%; height: 118px; resize: none; padding: 8px 9px; border: 0; border-radius: 2px; outline: none; color: #2b2b2b; font: 13px/1.35 'Segoe Print', 'Comic Sans MS', 'Bradley Hand', 'Segoe UI', cursive; background: linear-gradient(180deg, #fff7a8, #fbe96a); box-shadow: inset 0 -12px 18px -12px rgba(140, 110, 0, 0.35); user-select: text; -webkit-user-select: text; }
+@media (max-width: 899px) {
+  .wsb { display: none; }
+  #xp.w-sb .xp-icons { right: 4px; }
+}
+@media (max-width: 699px) {
+  #xp.w-vista .xp-taskbar { height: 36px; }
+  #xp.w-vista { --tb-h: 36px; }
+  #xp.w-vista .w-orb { bottom: -1px; width: 44px; height: 44px; }
+}

@@ -1,14 +1,16 @@
-// Windows XP, édition MMC (fan-made tribute): mounted by src/scripts/os.ts when XP is the chosen system.
-// Boot screen → welcome screen (the visitor profiles) → desktop. Within a browser session a reload resumes the
-// desktop directly. The browser address follows the window in front, so /projets/<slug>/ reopens that project.
-// Loaded by hand (not `import './xp.css'`), so Astro does not hoist it into every console page.
+// The Windows family, édition MMC (fan-made tribute): XP, Vista, 7 and 11, mounted by src/scripts/os.ts when one
+// of them is the chosen system. One engine (windows, programs, projects) and a design layer per version (win.ts,
+// theme.ts, themes/*). Boot screen → welcome screen (the visitor profiles) → desktop. Within a browser session a
+// reload resumes the desktop directly. The browser address follows the window in front, so /projets/<slug>/ reopens
+// that project. Loaded by hand (not `import './xp.css'`), so Astro does not hoist it into every console page.
 import xpCss from './xp.css?url';
 import { unlock } from '../../scripts/sound';
-import { pageLang } from '../registry';
+import { pageLang, sessionKey, type SystemId } from '../registry';
 import { logoffDialog, msgbox, shutdownDialog } from './dialogs';
 import { createDesktop } from './desktop';
+import { overrideIcons } from './icons';
 import { closeMenus } from './menu';
-import { bootScreen, logonScreen, safeOffScreen, sessionScreen, wait } from './screens';
+import { bootScreen, logonScreen, safeOffScreen, sessionScreen, sessionText, wait } from './screens';
 import { createStartMenu, rememberProject } from './start';
 import { STR } from './strings';
 import { createTaskbar } from './taskbar';
@@ -16,28 +18,49 @@ import { busyCursor, initCursors } from './cursors';
 import { applyRoot, getSet, onSet, setSet } from './settings';
 import { initMenubars } from './menubars';
 import { initTips } from './tips';
-import { xsnd } from './sounds';
+import { overrideSounds, xsnd } from './sounds';
+import { loadTheme } from './theme';
 import type { Ctx, XData } from './types';
-import { WALLPAPERS } from './wallpaper';
+import { defaultWall, useWallpapers, wallpaperCss } from './wallpaper';
+import { V, WALL_KEY, WIN, winStrings } from './win';
 import { WM } from './wm';
 
-function loadCss() {
+function loadCss(href: string) {
   return new Promise<void>((resolve) => {
     const l = document.createElement('link');
     l.rel = 'stylesheet';
-    l.href = xpCss;
+    l.href = href;
     l.onload = l.onerror = () => resolve();
     document.head.appendChild(l);
   });
 }
 
+/** The visitor's click at the log-on screen opens the full screen (a computer, never a phone or a tablet). Esc leaves. */
+function fullScreen() {
+  const d = document.documentElement;
+  if (document.fullscreenElement || !d.requestFullscreen || !document.fullscreenEnabled) return;
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || innerWidth < 900) return;
+  d.requestFullscreen({ navigationUI: 'hide' }).then(() => {
+    // the Windows key and Alt+Tab reach the page instead of the computer's own system (Escape still leaves)
+    (navigator as Navigator & { keyboard?: { lock?: (k: string[]) => Promise<void> } }).keyboard?.lock?.(['MetaLeft', 'MetaRight', 'Tab']).catch(() => {});
+  }).catch(() => {});
+}
+
 export async function mountXp() {
-  await loadCss();
+  const T = await loadTheme();
+  await Promise.all([loadCss(xpCss), ...(T?.css ?? []).map(loadCss)]);
+  if (T) { overrideIcons(T.icons); overrideSounds(T.sounds); useWallpapers(T.walls, T.wall); }
   const lang = pageLang();
-  const S = STR[lang];
+  const S = { ...STR[lang], ...winStrings(lang) } as typeof STR['fr'];
   const root = document.createElement('div');
   root.id = 'xp';
   root.lang = lang;
+  root.dataset.win = WIN;
+  root.classList.add(`w-${WIN}`);
+  if (V.aero) root.classList.add('w-aero');
+  if (V.modern) root.classList.add('w-modern');
+  // the saved wallpaper, for 11's lock and sign-in screens (before the desktop paints it)
+  { let w: string | null = null; try { w = localStorage.getItem(WALL_KEY); } catch {} root.style.setProperty('--w-wall', wallpaperCss(w)); }
   document.body.appendChild(root);
   applyRoot(root);
   onSet(() => applyRoot(root));
@@ -55,9 +78,10 @@ export async function mountXp() {
 
   let fullBoot = true;
   let saved: string | null = null;
+  const SESSION = sessionKey(WIN);
   try {
-    saved = sessionStorage.getItem('mmc-xp-session');
-    fullBoot = sessionStorage.getItem('mmc-os-boot') === 'xp' || !saved;
+    saved = sessionStorage.getItem(SESSION);
+    fullBoot = sessionStorage.getItem('mmc-os-boot') === WIN || !saved;
     sessionStorage.removeItem('mmc-os-boot');
   } catch {}
 
@@ -85,7 +109,7 @@ export async function mountXp() {
     const w = wm.active;
     const path = (w && !w.minimized && w.opts.path) || (wm.list().some((x) => x.opts.path === location.pathname && !x.minimized) ? location.pathname : D.paths.home);
     if (path !== location.pathname) history.replaceState(null, '', path);
-    document.title = w ? `${w.opts.title} · Windows XP` : `${D.person.name} · Windows XP`;
+    document.title = w ? `${w.opts.title} · ${V.name}` : `${D.person.name} · ${V.name}`;
   };
 
   /** A painted wallpaper (wallpaper.ts) or one of the animated ones of « Médias » (a looping muted video). */
@@ -107,25 +131,28 @@ export async function mountXp() {
     } else if (id === 'paint') {
       let img = '', mode = 'center';
       try { img = localStorage.getItem('mmc-xp-paint') || ''; mode = localStorage.getItem('mmc-xp-paint-mode') || 'center'; } catch {}
-      wall.style.background = img ? (mode === 'tile' ? `#3a6ea5 url(${img}) 0 0 / auto repeat` : `#3a6ea5 url(${img}) center / auto no-repeat`) : WALLPAPERS.colline.css;
-    } else wall.style.background = (WALLPAPERS[id] ?? WALLPAPERS.colline).css;
-    try { localStorage.setItem('mmc-xp-wall', id); } catch {}
+      wall.style.background = img ? (mode === 'tile' ? `#3a6ea5 url(${img}) 0 0 / auto repeat` : `#3a6ea5 url(${img}) center / auto no-repeat`) : wallpaperCss(null);
+    } else wall.style.background = wallpaperCss(id);
+    try { localStorage.setItem(WALL_KEY, id); } catch {}
+    // 11's lock and sign-in screens show the desktop's picture
+    root.style.setProperty('--w-wall', vid ? `#000 url(${vid.poster}) center / cover no-repeat` : wall.style.background);
   }
 
   function session(profile: string, first: boolean) {
     ctx.profile = profile;
-    try { sessionStorage.setItem('mmc-xp-session', profile); } catch {}
+    try { sessionStorage.setItem(SESSION, profile); } catch {}
     desk = createDesktop(root, ctx, {
       onBackground: () => { wm?.blurAll(); sm?.close(); },
       onProperties: () => open('display'),
     });
-    let wall = 'colline';
-    try { wall = localStorage.getItem('mmc-xp-wall') || 'colline'; } catch {}
+    let wall = defaultWall();
+    try { wall = localStorage.getItem(WALL_KEY) || defaultWall(); } catch {}
     setWallpaper(wall);
     tb = createTaskbar(root, ctx, () => wm, () => sm.toggle());
     wm = new WM(desk.layer, S, () => { tb.render(wm.list(), wm.active); syncAddress(); }, (id) => tb.rect(id));
     sm = createStartMenu(root, ctx, { onToggle: (on) => { tb.setStartOpen(on); root.classList.toggle('xp-start-open', on); }, startButton: tb.start });
     root.classList.add('xp-on');
+    if (V.vista && getSet().sidebar !== false) import('./apps/gadgets').then((m) => m.openSidebar(ctx)).catch(() => {});
     if (first) {
       root.classList.add('xp-arrive');
       setTimeout(() => root.classList.remove('xp-arrive'), 1600);
@@ -138,10 +165,10 @@ export async function mountXp() {
     closeMenus();
     sm?.close();
     wm?.list().forEach((w) => { w.opts.onClose?.(); w.el.remove(); });
-    root.querySelectorAll('.xp-desk, .xp-taskbar, .xs, .xm, .xsd, .xsd-dim, .xclip').forEach((e) => e.remove());
+    root.querySelectorAll('.xp-desk, .xp-taskbar, .xs, .xm, .xsd, .xsd-dim, .xclip, .wsb, .wtb-pop, .wsw').forEach((e) => e.remove());
     root.classList.remove('xp-on', 'xp-gray');
     if (!keepPath) history.replaceState(null, '', D.paths.home);
-    document.title = `${D.person.name} · Windows XP`;
+    document.title = `${D.person.name} · ${V.name}`;
   }
 
   // ---------- what every icon, menu item, command and link opens ----------
@@ -196,11 +223,21 @@ export async function mountXp() {
       case 'outlook': (await import('./apps/outlook')).openOutlook(wm, ctx, () => refreshMail()); return;
       case 'nero': (await import('./apps/tools')).openNero(wm, ctx); return;
       case 'defrag': (await import('./apps/tools')).openDefrag(wm, ctx); return;
-      case 'update': (await import('./apps/tools')).openUpdate(wm, ctx); return;
+      // the upgrade door: Windows Update (XP, 11) or Windows Anytime Upgrade (Vista, 7), towards the next version
+      case 'update': (await import('./apps/upgrade')).openUpgrade(wm, ctx, 'update'); return;
+      case 'anytime': (await import('./apps/upgrade')).openUpgrade(wm, ctx, 'anytime'); return;
+      case 'upgrade': (await import('./apps/upgrade')).openUpgrade(wm, ctx, V.aero ? 'anytime' : 'update'); return;
+      // Boot Camp: restart into macOS (the tray icon, the desktop icon, the Control Panel)
+      case 'bootcamp': (await import('./apps/bootcamp')).askBootCamp(ctx); return;
+      case 'bootcampcp': (await import('./apps/bootcamp')).openBootCampPanel(wm, ctx); return;
+      case 'settings': if (V.eleven) (await import('./apps/settings11')).openSettings(wm, ctx, tail); else open('control'); return;
+      case 'gadgets': if (V.vista) (await import('./apps/gadgets')).openSidebar(ctx, true); else msgbox(wm, S, { title: 'Windows', text: S.notFound(target), icon: 'error' }); return;
+      case 'gadgetsinfo': (await import('./apps/gadgets')).gadgetsGallery(ctx); return;
+      case 'flip': (await import('./apps/switcher')).flip3d(ctx); return;
+      case 'taskview': (await import('./apps/switcher')).taskView(ctx); return;
       case 'tour': (await import('./apps/tour')).openTour(wm, ctx); return;
       case 'pinball': (await import('./apps/pinball')).openPinball(wm, ctx); return;
-      case 'leopard': (await import('./apps/leopard')).openLeopardSetup(wm, ctx); return;
-      case 'sysrestore': (await import('./apps/leopard')).openSysRestore(wm, ctx); return;
+      case 'sysrestore': (await import('./apps/bootcamp')).openSysRestore(wm, ctx); return;
       // emu:auto (« Clique-moi ») runs the console's ISO; emu:<slug> (« Lancer dans ePS5e ») runs that game's ISO
       case 'emu': (await import('./apps/emu')).openEmu(wm, ctx, arg === 'auto' ? { auto: true } : arg ? { auto: true, slug: arg } : {}); return;
       case 'p2p': (await import('./apps/p2p')).openP2p(wm, ctx); return;
@@ -223,9 +260,11 @@ export async function mountXp() {
       case 'mailto': location.href = `mailto:${D.person.email}`; return;
       case 'desktop': wm.list().filter((w) => !w.opts.dialog).forEach((w) => wm.minimize(w)); return;
       case 'lang': location.href = D.paths.other; return;
-      case 'logoff': return logoff();
-      case 'shutdown': return shutdown();
+      case 'logoff': return logoff(arg);
+      case 'shutdown': return shutdown(false, arg);
+      case 'lock': return lock();
       case 'switchos': return restartInto();
+      case 'restartto': return restartTo(arg as SystemId);
       default: msgbox(wm, S, { title: 'Windows', text: S.notFound(target), icon: 'error' });
     }
   }
@@ -241,30 +280,56 @@ export async function mountXp() {
     if (path !== L.home && path !== '/' && path !== '/fr/') msgbox(wm, S, { title: 'Windows', text: S.notFound(path), icon: 'error' });
   }
 
-  // ---------- log off, shut down, restart ----------
-  async function logoff() {
-    const r = await logoffDialog(root, S);
+  // ---------- log off, shut down, restart, lock ----------
+  // XP asks in its big grey dialogs; Vista, 7 and 11 already know (the arrow of the Start menu's power button).
+  const turnOff = () => shutdown(true, V.modern ? 'off' : '');
+  const logon = (onPick?: () => void) => logonScreen(root, D, S, turnOff, onPick ?? fullScreen);
+  async function logoff(choice = '') {
+    const r = choice || (V.modern ? 'logoff' : await logoffDialog(root, S));
     if (!r) return;
     xsnd.shutdown();
     teardown();
-    const scr = await sessionScreen(root, S.loggingOff, 1500);
+    const scr = await sessionScreen(root, S.loggingOff, 1500, S);
     scr.remove();
-    const prof = await logonScreen(root, D, S, () => shutdown(true));
+    if (T?.lock) await T.lock(root, D, S);
+    const prof = await logon();
+    session(prof, true);
+    afterLogon(prof);
+  }
+  /** Win+L, « Verrouiller »: the welcome screen over the session; the same visitor finds it as it was. */
+  async function lock() {
+    sm?.close();
+    closeMenus();
+    if (T?.lock) await T.lock(root, D, S);
+    const prof = await logon();
+    if (prof === ctx.profile) return;
+    teardown();
     session(prof, true);
     afterLogon(prof);
   }
   async function restartInto() {
     xsnd.shutdown();
     teardown(true);
-    const scr = await sessionScreen(root, S.loggingOff, 1000);
-    (scr.querySelector('.xl-msg') as HTMLElement).textContent = S.shuttingDown;
+    const scr = await sessionScreen(root, S.loggingOff, 1000, S);
+    sessionText(scr, S.shuttingDown);
     await wait(1400);
     scr.remove();
     const { runBootManager } = await import('../bootmgr');
-    runBootManager('xp', { skipShutdown: true, onCancel: () => location.reload() });
+    runBootManager(WIN, { skipShutdown: true, onCancel: () => location.reload() });
   }
-  async function shutdown(fromLogon = false) {
-    const r = await shutdownDialog(root, S);
+  /** Boot Camp and the upgrade door: this version's « Redémarrage… », then the other system boots, on the same page. */
+  async function restartTo(id: SystemId) {
+    if (!id) return;
+    xsnd.shutdown();
+    teardown(true);
+    const scr = await sessionScreen(root, S.loggingOff, 1000, S);
+    sessionText(scr, V.modern ? (lang === 'fr' ? 'Redémarrage…' : 'Restarting…') : S.shuttingDown);
+    await wait(1500);
+    const { bootInto } = await import('../registry');
+    bootInto(id);
+  }
+  async function shutdown(fromLogon = false, choice = '') {
+    const r = choice || (V.modern ? 'off' : await shutdownDialog(root, S));
     if (!r) return;
     root.classList.remove('xp-gray');
     if (r === 'standby') {
@@ -279,15 +344,15 @@ export async function mountXp() {
     xsnd.shutdown();
     if (!fromLogon) teardown(true);
     root.querySelectorAll('.xl').forEach((e) => e.remove());
-    const scr = await sessionScreen(root, fromLogon ? S.shuttingDown : S.loggingOff, fromLogon ? 1800 : 1200);
+    const scr = await sessionScreen(root, fromLogon ? S.shuttingDown : S.loggingOff, fromLogon ? 1800 : 1200, S);
     if (!fromLogon) {
-      (scr.querySelector('.xl-msg') as HTMLElement).textContent = S.shuttingDown;
+      sessionText(scr, S.shuttingDown);
       await wait(1700);
     }
     scr.remove();
     const { runBootManager } = await import('../bootmgr');
     if (r === 'off') await safeOffScreen(root, S);
-    runBootManager('xp', { skipShutdown: true, onCancel: () => location.reload() });
+    runBootManager(WIN, { skipShutdown: true, onCancel: () => location.reload() });
   }
 
   /** The envelope in the notification area while Outlook Express has unread mail. */
@@ -302,15 +367,13 @@ export async function mountXp() {
     if (profile === 'recruiter' && !landing) setTimeout(() => open('readme'), 900);
   }
 
-  // Ctrl+Échap opens the Start menu, as on the real thing.
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && e.ctrlKey && e.shiftKey) { e.preventDefault(); open('taskmgr'); return; }
-    if (e.key === 'Escape' && e.ctrlKey && sm) { e.preventDefault(); sm.toggle(); }
-  });
+  // ---------- keyboard: Start, Alt+Tab, Flip 3D, Snap, the Windows key's shortcuts ----------
+  initKeys(ctx, { start: () => sm?.toggle(), startOpen: () => !!sm?.isOpen(), open, lock });
 
   // ---------- go ----------
   if (fullBoot) {
-    const prof = await logonScreen(root, D, S, () => shutdown(true));
+    if (T?.lock) await T.lock(root, D, S);
+    const prof = await logon();
     session(prof, true);
     const landing = startPath !== D.paths.home && startPath !== '/' && startPath !== '/fr/';
     afterLogon(prof, landing);
@@ -325,4 +388,41 @@ export async function mountXp() {
     const o = sessionStorage.getItem('mmc-xp-open');
     if (o) { sessionStorage.removeItem('mmc-xp-open'); setTimeout(() => open(o), 600); }
   } catch {}
+}
+
+/**
+ * The keys of a Windows PC. Ctrl+Échap (and the Windows key, alone) open Start; Alt+Tab switches windows (Vista and
+ * later with thumbnails); Win+Tab: Flip 3D (Vista, 7), Task View (11); Win+D the desktop, Win+E Explorer, Win+R Run,
+ * Win+L lock, Win+arrows snap (7, 11). A browser keeps some of them for itself unless the page is in full screen.
+ */
+function initKeys(ctx: Ctx, k: { start: () => void; startOpen: () => boolean; open: (t: string) => void; lock: () => void }) {
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  let metaAlone = false;
+  const switcher = () => import('./apps/switcher');
+  addEventListener('keydown', (e) => {
+    if (document.getElementById('bootmgr') || !ctx.root.classList.contains('xp-on')) return;
+    if (e.key === 'Escape' && e.ctrlKey && e.shiftKey) { e.preventDefault(); k.open('taskmgr'); return; }
+    if (e.key === 'Escape' && e.ctrlKey) { e.preventDefault(); k.start(); return; }
+    if (e.key === 'Meta' || e.key === 'OS') { metaAlone = !e.repeat; return; }
+    metaAlone = false;
+    if (e.key === 'Tab' && e.altKey && !e.metaKey) { e.preventDefault(); switcher().then((m) => m.altTab(ctx, e.shiftKey)); return; }
+    if (!e.metaKey) return;
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (key === 'Tab') { e.preventDefault(); if (V.eleven) switcher().then((m) => m.taskView(ctx)); else if (V.aero) switcher().then((m) => m.flip3d(ctx, e.shiftKey)); else switcher().then((m) => m.altTab(ctx, e.shiftKey)); return; }
+    // on a Mac, Cmd+D, Cmd+E, Cmd+R and Cmd+L belong to the browser: only in full screen do they play Windows
+    if (mac && !document.fullscreenElement) return;
+    if (key === 'd') { e.preventDefault(); k.open('desktop'); }
+    else if (key === 'e') { e.preventDefault(); k.open('computer'); }
+    else if (key === 'r') { e.preventDefault(); k.open('run'); }
+    else if (key === 'l') { e.preventDefault(); k.lock(); }
+    else if (key.startsWith('Arrow') && V.snap) { e.preventDefault(); const w = ctx.wm().active; if (w) ctx.wm().snapKey(w, key); }
+  });
+  addEventListener('keyup', (e) => {
+    if ((e.key === 'Meta' || e.key === 'OS') && metaAlone) {
+      metaAlone = false;
+      // the Windows key alone opens Start; on a Mac only in full screen (Cmd alone is part of the Mac's own gestures)
+      if ((!mac || document.fullscreenElement) && ctx.root.classList.contains('xp-on') && !document.getElementById('bootmgr')) k.start();
+    }
+  });
+  addEventListener('blur', () => { metaAlone = false; });
 }

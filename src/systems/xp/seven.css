@@ -1,0 +1,102 @@
+/* Windows 7, édition MMC (fan-made tribute, 2009): sky-blue glass, the Superbar (pinned programs, grouped windows,
+   thumbnails, Aero Peek), Snap, the four lights of the boot meeting in the flag. Over aero.css. */
+#xp.w-seven {
+  --g-a: rgba(104, 166, 228, 0.46);
+  --g-i: rgba(186, 204, 222, 0.38);
+  --sm-g: rgba(36, 74, 116, 0.66);
+  --tb-h: 40px;
+}
+
+/* ---------- the Superbar ---------- */
+#xp.w-seven .xp-taskbar { height: 40px; border-top: 1px solid rgba(255, 255, 255, 0.38); box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+  background: var(--w-streaks), linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.07) 50%, rgba(0, 0, 0, 0.04) 51%, rgba(255, 255, 255, 0.1)), rgba(22, 48, 80, 0.52);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4); backdrop-filter: blur(8px) saturate(1.4); }
+#xp.w-seven .wtb-c { flex: 1; min-width: 0; display: flex; align-items: stretch; }
+#xp.w-seven .w-orb { width: 46px; height: 46px; margin-top: -25px; }
+#xp.w-seven .xp-start { width: 56px; }
+#xp.w-seven .wtb-apps { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; padding: 0 4px; overflow: hidden; }
+#xp.w-seven .wtb-app { position: relative; flex: none; display: grid; place-items: center; width: 60px; height: 38px; padding: 0; border: 1px solid transparent; border-radius: 3px; background: none; cursor: pointer; transition: background 0.15s, box-shadow 0.15s; }
+#xp.w-seven .wtb-app img { width: 32px; height: 32px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+#xp.w-seven .wtb-app.run { border-color: rgba(0, 0, 0, 0.55); background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.03) 51%, rgba(255, 255, 255, 0.16)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+#xp.w-seven .wtb-app.many::after { content: ''; position: absolute; right: -4px; top: 3px; bottom: 3px; width: 4px; border: 1px solid rgba(0, 0, 0, 0.5); border-left: 0; border-radius: 0 3px 3px 0; background: rgba(255, 255, 255, 0.18); }
+#xp.w-seven .wtb-app:hover, #xp.w-seven .wtb-app:focus-visible { border-color: rgba(0, 0, 0, 0.55); outline: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 105%, rgba(150, 215, 255, 0.75), rgba(150, 215, 255, 0) 70%), linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 51%, rgba(255, 255, 255, 0.2));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
+#xp.w-seven .wtb-app.on { background: linear-gradient(180deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0.1) 51%, rgba(255, 255, 255, 0.3)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 0 12px rgba(255, 255, 255, 0.25); }
+#xp.w-seven .wtb-ind { display: none; }
+#xp.w-seven .xp-tray { gap: 2px; padding: 0 6px; background: none; border: 0; box-shadow: none; }
+#xp.w-seven .xp-tray-b { min-width: 22px; height: 28px; border-radius: 3px; }
+#xp.w-seven .xp-tray-b:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+#xp.w-seven .xp-clock { display: grid; align-content: center; height: 34px; padding: 0 8px; border-radius: 3px; line-height: 1.25; }
+#xp.w-seven .xp-clock:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+#xp.w-seven .wtb-peek { flex: none; width: 15px; padding: 0; border: 0; border-left: 1px solid rgba(0, 0, 0, 0.55); box-shadow: inset 1px 0 rgba(255, 255, 255, 0.35); background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.06)); cursor: pointer; }
+#xp.w-seven .wtb-peek:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.2)); }
+#xp.w-seven.xp-autohide .xp-taskbar { transform: translateY(37px); }
+
+/* the thumbnails above a program's button (and Aero Peek when one is hovered) */
+.wtb-pop { position: absolute; bottom: calc(var(--tb-h) + 6px); z-index: 9100; display: flex; gap: 6px; padding: 8px; animation: xpFade 0.15s; }
+#xp.w-seven .wtb-pop { border: 1px solid rgba(0, 0, 0, 0.7); border-radius: 6px; background: var(--w-streaks), var(--sm-g); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 6px 18px rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); }
+#xp.w-seven .wtb-th { display: flex; flex-direction: column; gap: 5px; width: 186px; padding: 4px 6px 7px; border: 1px solid transparent; border-radius: 4px; color: #fff; }
+#xp.w-seven .wtb-th:hover { border-color: rgba(0, 0, 0, 0.5); background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 51%, rgba(255, 255, 255, 0.2)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+.wtb-th-h { display: flex; align-items: center; gap: 6px; height: 20px; }
+.wtb-th-h span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#xp.w-seven .wtb-th-h span { text-shadow: 0 0 6px rgba(0, 0, 0, 0.8); }
+.wtb-th-x { position: relative; width: 18px; height: 16px; flex: none; padding: 0; border: 1px solid transparent; border-radius: 3px; background: none; opacity: 0; cursor: pointer; }
+.wtb-th:hover .wtb-th-x { opacity: 1; }
+.wtb-th-x::before, .wtb-th-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 1.8px; margin: -0.9px 0 0 -4.5px; background: #fff; transform: rotate(45deg); }
+.wtb-th-x::after { transform: rotate(-45deg); }
+#xp.w-seven .wtb-th-x:hover { border-color: rgba(0, 0, 0, 0.6); background: linear-gradient(180deg, #f0a08c, #d4583c 48%, #b3290c 52%, #e0623a); }
+.wtb-th-b { display: grid; place-items: center; min-height: 100px; padding: 0; border: 0; background: none; cursor: pointer; }
+.wtb-th-b .wsw-th { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
+#xp.w-seven.w-peek .wtb-pop { opacity: 1; }
+
+/* the jump list: white on top, the program's entries on glass */
+#xp.w-seven .xm-jump { min-width: 250px; padding: 6px 4px; border: 1px solid rgba(0, 0, 0, 0.7); border-radius: 5px 5px 0 0; background: linear-gradient(180deg, #fbfcfe, #eef3f9); box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.4); }
+#xp.w-seven .xm-jump .xm-i:disabled { color: #1e395b; font-weight: 600; }
+
+/* ---------- Snap: the glass sheet where the window will land ---------- */
+.wsnap-pv { position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.18s, left 0.18s, top 0.18s, width 0.18s, height 0.18s; }
+.wsnap-pv.on { opacity: 1; }
+#xp.w-seven .wsnap-pv { border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 7px; background: var(--w-streaks), rgba(190, 220, 250, 0.28); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 24px rgba(0, 0, 0, 0.3); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* ---------- Explorer: the light command bar ---------- */
+#xp.w-seven .xw-tools { background: linear-gradient(180deg, #f6fafe, #dbe6f4); border-bottom: 1px solid #a8bcd5; }
+#xp.w-seven .xtb:hover:not(:disabled) { box-shadow: 0 0 0 1px rgba(60, 110, 170, 0.45); }
+#xp.w-seven .xtp { background: #fff; }
+
+/* ---------- the Start menu: « Arrêter » and its arrow ---------- */
+.ws-seven .ws-foot { padding-left: 6px; }
+.ws-seven .ws-shut { height: 24px; padding: 0 13px; border: 1px solid rgba(0, 0, 0, 0.65); border-right: 0; border-radius: 3px 0 0 3px; color: #fff; cursor: pointer; text-shadow: 0 0 6px rgba(0, 0, 0, 0.7);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.15) 50%, rgba(0, 0, 0, 0.05) 51%, rgba(255, 255, 255, 0.2)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+.ws-seven .ws-shut:hover, .ws-seven .ws-shut:focus-visible { background: linear-gradient(180deg, #c2e8ff, #6fc2f4 46%, #2f8fdb 50%, #6ad8ff); outline: none; }
+
+/* ---------- boot: four lights swirling into the flag, « Démarrage de Windows » ---------- */
+.wb-seven { justify-content: center; }
+.wb7 { position: relative; width: 220px; height: 180px; margin-top: -40px; }
+.wb7 i { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px; border-radius: 50%; opacity: 0; filter: blur(1.5px); animation: wb7Swirl 2.5s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
+.wb7 i.r { --a: 20deg; background: #ff6a3a; box-shadow: 0 0 16px 6px rgba(255, 90, 40, 0.7); }
+.wb7 i.g { --a: 110deg; background: #8ee03a; box-shadow: 0 0 16px 6px rgba(120, 220, 40, 0.7); }
+.wb7 i.b { --a: 200deg; background: #3ab0ff; box-shadow: 0 0 16px 6px rgba(50, 160, 255, 0.7); }
+.wb7 i.y { --a: 290deg; background: #ffd23a; box-shadow: 0 0 16px 6px rgba(255, 200, 40, 0.7); }
+@keyframes wb7Swirl {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(150px) scale(0.5); }
+  14% { opacity: 1; }
+  78% { opacity: 1; transform: rotate(calc(var(--a) + 520deg)) translateX(18px) scale(1); }
+  100% { opacity: 0; transform: rotate(calc(var(--a) + 600deg)) translateX(0) scale(1.8); }
+}
+.wb7-flag { position: absolute; left: 50%; top: 50%; width: 118px; height: auto; opacity: 0; transform: translate(-50%, -50%) scale(0.82); filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.35)); animation: wb7Flag 0.9s 2.05s ease-out forwards, wb7Glow 2.2s 3s ease-in-out infinite alternate; }
+@keyframes wb7Flag { to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes wb7Glow { to { filter: drop-shadow(0 0 26px rgba(255, 255, 255, 0.6)); } }
+.wb7-t { margin: 26px 0 0; color: #fff; font: 300 22px 'Segoe UI Light', 'MMC Segoe Light', 'Segoe UI', system-ui, sans-serif; letter-spacing: 0.01em; opacity: 0; animation: xpFade 0.8s 0.4s forwards; }
+
+/* ---------- welcome: the blue with the light in its middle ---------- */
+.xl-seven { background: radial-gradient(ellipse 55% 45% at 50% 42%, rgba(160, 215, 255, 0.55), rgba(160, 215, 255, 0) 70%), radial-gradient(ellipse at 50% 120%, #0d4d9a, transparent 60%), linear-gradient(180deg, #154f96 0%, #1b5fae 40%, #0f427f 100%); }
+.xl-seven::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: no-repeat center / cover url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.5' cy='.5' r='.5'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='18'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23b)' opacity='.55'%3E%3Cpath d='M-50 700C300 520 600 560 800 420S1300 160 1650 120' stroke='%23bfe4ff' stroke-width='40' fill='none'/%3E%3Cpath d='M-50 820C320 640 640 700 860 560S1320 300 1650 280' stroke='%2388c8ff' stroke-width='24' fill='none'/%3E%3C/g%3E%3Cellipse cx='800' cy='430' rx='420' ry='260' fill='url(%23g)'/%3E%3C/svg%3E"); }
+.w-brand-seven .w-brand-w b span { font-weight: 400; font-family: 'Segoe UI', 'MMC Segoe', system-ui, sans-serif; }
+
+@media (max-width: 699px) {
+  #xp.w-seven .wtb-app { width: 46px; }
+  #xp.w-seven .wtb-app img { width: 28px; height: 28px; }
+  #xp.w-seven .xp-tray .xp-lang, #xp.w-seven .xp-tray .xp-mail, #xp.w-seven .xp-tray .xp-vol { display: none; }
+  .wtb-pop { display: none; }
+}

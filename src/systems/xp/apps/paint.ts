@@ -4,6 +4,7 @@
 import { popup } from '../menu';
 import { xsnd } from '../sounds';
 import type { Ctx } from '../types';
+import { V } from '../win';
 import { esc } from '../util';
 import type { WM } from '../wm';
 
@@ -269,7 +270,7 @@ export function openPaint(wm: WM, ctx: Ctx) {
         ] : m === 'image' ? [
           { label: T.flip, action: () => { snap(); const img = g.getImageData(0, 0, W, H); const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; tmp.getContext('2d')!.putImageData(img, 0, 0); g.save(); g.scale(-1, 1); g.drawImage(tmp, -W, 0); g.restore(); } },
           { label: T.invert, action: () => { snap(); const img = g.getImageData(0, 0, W, H); for (let i = 0; i < img.data.length; i += 4) { img.data[i] = 255 - img.data[i]; img.data[i + 1] = 255 - img.data[i + 1]; img.data[i + 2] = 255 - img.data[i + 2]; } g.putImageData(img, 0, 0); } },
-        ] : m === 'view' ? [1, 2, 4].map((k) => ({ label: `${T.zoom} ${k}x`, action: () => { setMag(k); paintOpts(); } })) : [{ label: 'Paint · Windows XP MMC', disabled: true }];
+        ] : m === 'view' ? [1, 2, 4].map((k) => ({ label: `${T.zoom} ${k}x`, action: () => { setMag(k); paintOpts(); } })) : [{ label: `Paint · ${V.name} MMC`, disabled: true }];
         popup(items, r.left, r.bottom, ctx.root);
       });
       win.el.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); } });

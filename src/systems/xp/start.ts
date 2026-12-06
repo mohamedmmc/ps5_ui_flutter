@@ -4,9 +4,11 @@ import { iconImg } from './icons';
 import { closeMenus, popup, type MenuItem } from './menu';
 import { getSet, onSet } from './settings';
 import { esc } from './util';
-import { PROFILE_SHELF } from './desktop';
+import { programsMenu } from './programs';
 import { xsnd } from './sounds';
 import type { Ctx, XProject } from './types';
+import { V } from './win';
+import { createModernStart } from './startm';
 
 type Entry = { label: string; sub?: string; icon: string; target: string; bold?: boolean; menu?: () => MenuItem[] };
 
@@ -18,7 +20,12 @@ export function rememberProject(slug: string) {
   try { localStorage.setItem('mmc-recent', JSON.stringify([slug, ...recentProjects().filter((s) => s !== slug)].slice(0, 8))); } catch {}
 }
 
-export function createStartMenu(root: HTMLElement, ctx: Ctx, hooks: { onToggle: (open: boolean) => void; startButton: HTMLElement }) {
+export type StartHooks = { onToggle: (open: boolean) => void; startButton: HTMLElement };
+export type StartMenu = { el: HTMLElement; open: () => void; close: () => void; toggle: () => void; isOpen: () => boolean };
+
+export function createStartMenu(root: HTMLElement, ctx: Ctx, hooks: StartHooks): StartMenu {
+  // Vista and 7 (the orb's menu, its search box), 11 (centred): their own menus
+  if (V.modern) return createModernStart(root, ctx, hooks);
   const { S, D } = ctx;
   const prof = D.profiles.find((p) => p.id === ctx.profile) ?? D.profiles[0];
   const pinned: Entry[] = [
@@ -131,51 +138,7 @@ export function createStartMenu(root: HTMLElement, ctx: Ctx, hooks: { onToggle: 
   });
 
   // « Tous les programmes »
-  const proj = (p: XProject): MenuItem => ({ label: p.name, icon: p.icon, action: () => ctx.open(`project:${p.slug}`) });
-  const programs = (): MenuItem[] => {
-    // « Projets »: one folder per shelf (the logon account's shelf first), then « Archives » in the order of the years
-    const first = PROFILE_SHELF[ctx.profile];
-    const shelfMenu = (id: string) => (D.shelves.find((s) => s.id === id)?.slugs ?? []).map((s) => ctx.bySlug(s)).filter((p): p is XProject => !!p).map(proj);
-    const shelves = D.shelves.filter((s) => s.id !== 'classics').sort((a, b) => Number(b.id === first) - Number(a.id === first));
-    return [
-      { label: S.projects, icon: 'folder', sub: shelves.map((sh) => ({ label: sh.group, icon: 'folder', sub: shelfMenu(sh.id) })) },
-      { label: S.archives, icon: 'folder', sub: shelfMenu('classics') },
-      { sep: true },
-      { label: S.accessories, icon: 'folder', sub: [
-        { label: D.lang === 'fr' ? 'Outils système' : 'System Tools', icon: 'folder', sub: [
-          { label: D.lang === 'fr' ? 'Défragmenteur de disque' : 'Disk Defragmenter', icon: 'defrag', action: () => ctx.open('defrag') },
-          { label: D.lang === 'fr' ? 'Gestionnaire des tâches' : 'Task Manager', icon: 'perf', action: () => ctx.open('taskmgr') },
-          { label: D.lang === 'fr' ? 'Informations système' : 'System Information', icon: 'sysinfo', action: () => ctx.open('sysprops') },
-          { label: D.lang === 'fr' ? 'Restauration du système' : 'System Restore', icon: 'sysrestore', action: () => ctx.open('sysrestore') },
-        ] },
-        { sep: true },
-        { label: D.lang === 'fr' ? 'Calculatrice' : 'Calculator', icon: 'calc', action: () => ctx.open('calc') },
-        { label: S.cmd, icon: 'cmd', action: () => ctx.open('cmd') },
-        { label: S.notepad, icon: 'notepad', action: () => ctx.open('notepad') },
-        { label: 'Paint', icon: 'paint', action: () => ctx.open('paint') },
-        { label: 'WordPad', icon: 'wordpad', action: () => ctx.open('wordpad') },
-        { label: D.lang === 'fr' ? 'Explorateur Windows' : 'Windows Explorer', icon: 'explorer', action: () => ctx.open('folder:projects') },
-        { label: D.lang === 'fr' ? 'Visite guidée de MMC XP' : 'Tour MMC XP', icon: 'tour', action: () => ctx.open('tour') },
-      ] },
-      { label: S.games, icon: 'folder', sub: [
-        { label: S.minesweeper, icon: 'mine', action: () => ctx.open('minesweeper') },
-        { label: S.solitaire, icon: 'cards', action: () => ctx.open('solitaire') },
-        { label: D.lang === 'fr' ? 'Flipper MMC' : 'MMC Pinball', icon: 'pinball', action: () => ctx.open('pinball') },
-        { label: 'ePS5e', icon: 'emu', action: () => ctx.open('emu') },
-      ] },
-      { sep: true },
-      { label: S.ie, icon: 'ie', action: () => ctx.open('ie') },
-      { label: S.wmp, icon: 'wmp', action: () => ctx.open('wmp') },
-      { label: S.msn, icon: 'msn', action: () => ctx.open('msn') },
-      { label: S.winamp, icon: 'winamp', action: () => ctx.open('winamp') },
-      { label: 'Outlook Express', icon: 'outlook', action: () => ctx.open('outlook') },
-      { label: 'Nero Burning ROM', icon: 'nero', action: () => ctx.open('nero') },
-      { label: 'LimeWire', icon: 'limewire', action: () => ctx.open('p2p') },
-      { label: 'Windows Update', icon: 'update', action: () => ctx.open('update') },
-      { sep: true },
-      { label: S.about, icon: 'computer', action: () => ctx.open('about') },
-    ];
-  };
+  const programs = () => programsMenu(ctx);
   const all = el.querySelector('.xs-all') as HTMLElement;
   let allOpen = false;
   const openAll = () => {

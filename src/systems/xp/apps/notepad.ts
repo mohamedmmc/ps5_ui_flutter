@@ -1,6 +1,8 @@
 // Notepad, and the « À propos de Windows » box (winver) that carries the fan-made notice.
 import { flagSvg } from '../icons';
 import type { Ctx } from '../types';
+import { SYS_NAME, upgradeLabel, V } from '../win';
+import { theme } from '../theme';
 import type { WM } from '../wm';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -65,7 +67,7 @@ export function openAbout(wm: WM, ctx: Ctx) {
     build: (body, win) => {
       body.classList.add('xab');
       body.innerHTML = `
-        <div class="xab-band">${flagSvg('ab', 'xab-flag')}<div class="xab-w"><small>Microsoft<sup>®</sup></small><b>Windows</b><i>xp</i><em>${esc(S.edition)}</em></div></div>
+        ${V.xp ? `<div class="xab-band">${flagSvg('ab', 'xab-flag')}<div class="xab-w"><small>Microsoft<sup>®</sup></small><b>Windows</b><i>xp</i><em>${esc(S.edition)}</em></div></div>` : `<div class="xab-band xab-band-m">${theme()?.brand('ab', S) ?? ''}</div>`}
         <div class="xab-txt"><p></p><p class="xab-lic">${esc(S.licensedTo)}<br><b>${esc(D.profiles.find((p) => p.id === ctx.profile)?.label ?? '')}</b><br>${esc(D.person.name)}</p>
         <p class="xab-mem">${esc(S.memory)} ${D.projects.length * 4096} Ko</p></div>
         <div class="xmb-btns"><button type="button" class="xbtn" autofocus>${esc(S.ok)}</button></div>`;
@@ -80,12 +82,12 @@ export function openNote(wm: WM, ctx: Ctx, which: string) {
   const fr = ctx.D.lang === 'fr';
   const notes: Record<string, [string, string]> = fr
     ? {
-        next: ['prochain-systeme.txt', 'Chut… Après la console et Windows XP, le troisième système de ce portfolio\nest arrivé : Mac OS X Leopard (2007). Il est sur le disque M:, et dans le\nmenu de démarrage. Changez l’année de l’horloge pour 2007 : vous y serez.\n\nVous avez trouvé le dossier caché : bravo, vous savez cocher\n« Afficher les fichiers et dossiers cachés ». Un vrai.'],
-        credits: ['credits.txt', 'Windows XP Édition MMC\n=====================\n\nHommage fan-made, non affilié à Microsoft.\nWindows, Windows XP, Internet Explorer, Windows Media Player, MSN Messenger\net Outlook Express sont des marques de Microsoft Corporation ; Winamp, Nero\net LimeWire appartiennent à leurs propriétaires.\n\nTout est recréé pour ce site : icônes en SVG, fonds d’écran peints, sons\nsynthétisés en direct (Web Audio), aucun fichier d’origine.\n\nConçu et codé par Mohamed Melek Chtourou. Site statique Astro.'],
+        next: ['prochain-systeme.txt', `Chut… Cet ordinateur a plusieurs systèmes : Windows XP, Vista, 7 et 11,\nmacOS sur le disque M: et la console sur le disque P:.\nPour passer à ${SYS_NAME[V.next]} : l’icône « ${upgradeLabel(true)} » du bureau.\nPour macOS : « Redémarrer sous macOS » (Boot Camp). Ou changez l’année de\nl’horloge : l’ordinateur voyage dans le temps.\n\n` + 'Vous avez trouvé le dossier caché : bravo, vous savez cocher\n« Afficher les fichiers et dossiers cachés ». Un vrai.'],
+        credits: ['credits.txt', `${V.name} Édition MMC\n${'='.repeat(V.name.length + 12)}\n\nHommage fan-made, non affilié à Microsoft.\nWindows, ${V.name},` + ' Internet Explorer, Windows Media Player, MSN Messenger\net Outlook Express sont des marques de Microsoft Corporation ; Winamp, Nero\net LimeWire appartiennent à leurs propriétaires.\n\nTout est recréé pour ce site : icônes en SVG, fonds d’écran peints, sons\nsynthétisés en direct (Web Audio), aucun fichier d’origine.\n\nConçu et codé par Mohamed Melek Chtourou. Site statique Astro.'],
       }
     : {
-        next: ['next-system.txt', 'Shh… After the console and Windows XP, the third system of this portfolio\nhas arrived: Mac OS X Leopard (2007). It is on drive M:, and in the boot\nmenu. Set the clock’s year to 2007: you will be there.\n\nYou found the hidden folder: well done, you know how to tick\n“Show hidden files and folders”. A true one.'],
-        credits: ['credits.txt', 'Windows XP MMC Edition\n======================\n\nFan-made tribute, not affiliated with Microsoft.\nWindows, Windows XP, Internet Explorer, Windows Media Player, MSN Messenger\nand Outlook Express are trademarks of Microsoft Corporation; Winamp, Nero\nand LimeWire belong to their owners.\n\nEverything is recreated for this site: SVG icons, painted wallpapers, sounds\nsynthesized live (Web Audio), no original file.\n\nDesigned and coded by Mohamed Melek Chtourou. Static Astro site.'],
+        next: ['next-system.txt', `Shh… This computer has several systems: Windows XP, Vista, 7 and 11,\nmacOS on drive M: and the console on drive P:.\nTo move on to ${SYS_NAME[V.next]}: the “${upgradeLabel(false)}” icon on the desktop.\nFor macOS: “Restart in macOS” (Boot Camp). Or change the clock’s year:\nthe computer travels in time.\n\n` + 'You found the hidden folder: well done, you know how to tick\n“Show hidden files and folders”. A true one.'],
+        credits: ['credits.txt', `${V.name} MMC Edition\n${'='.repeat(V.name.length + 12)}\n\nFan-made tribute, not affiliated with Microsoft.\nWindows, ${V.name},` + ' Internet Explorer, Windows Media Player, MSN Messenger\nand Outlook Express are trademarks of Microsoft Corporation; Winamp, Nero\nand LimeWire belong to their owners.\n\nEverything is recreated for this site: SVG icons, painted wallpapers, sounds\nsynthesized live (Web Audio), no original file.\n\nDesigned and coded by Mohamed Melek Chtourou. Static Astro site.'],
       };
   const n = notes[which] ?? notes.credits;
   return openNotepad(wm, ctx, { id: `note-${which}`, title: n[0], text: n[1] });

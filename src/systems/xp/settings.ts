@@ -26,6 +26,10 @@ export type Settings = {
   userName: string;
   userPic: string;
   wifiSeen: boolean;
+  /** Vista: the Windows Sidebar on the right of the desktop. */
+  sidebar: boolean;
+  /** 11: the taskbar's icons on the left instead of the centre. */
+  tbLeft: boolean;
 };
 
 const KEY = 'mmc-xp-set';
@@ -37,6 +41,7 @@ export const DEFAULTS: Settings = {
   startStyle: 'xp', autohide: false, quickLaunch: true, clock: true, group: true,
   singleClick: false, hidden: false, hideExt: false,
   userName: '', userPic: '', wifiSeen: false,
+  sidebar: true, tbLeft: false,
 };
 
 let cur: Settings = { ...DEFAULTS };
@@ -58,7 +63,9 @@ export const zoom = () => ZOOM[cur.res] ?? 1;
 
 /** Paint the settings that live on the root element. */
 export function applyRoot(root: HTMLElement) {
-  root.dataset.theme = cur.theme;
+  // the colour schemes (blue, olive, silver, classic) are XP's: Vista and later have their own design
+  if (root.dataset.win === 'xp') root.dataset.theme = cur.theme;
+  else delete root.dataset.theme;
   root.style.zoom = cur.res === '1024' ? '' : String(zoom());
   root.classList.toggle('xp-16bit', cur.depth === '16');
   root.classList.toggle('xp-pixel', cur.smooth === 'pixel');
@@ -69,4 +76,5 @@ export function applyRoot(root: HTMLElement) {
   root.classList.toggle('xp-hidden-on', cur.hidden);
   root.classList.toggle('xp-hideext', cur.hideExt);
   root.dataset.cursors = cur.cursors;
+  root.classList.toggle('w-tbleft', cur.tbLeft);
 }

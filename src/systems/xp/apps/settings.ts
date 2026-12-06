@@ -8,18 +8,19 @@ import { flagSvg, iconImg } from '../icons';
 import { getSet, setSet, type Settings } from '../settings';
 import { xsnd } from '../sounds';
 import type { Ctx } from '../types';
-import { esc, tabs, wireTabs, xpDate, XP_YEAR } from '../util';
-import { WALLPAPERS } from '../wallpaper';
+import { esc, tabs, wireTabs, winDate, WIN_YEAR } from '../util';
+import { defaultWall, wallpaperCss, WALLPAPERS } from '../wallpaper';
+import { V, WALL_KEY } from '../win';
 import type { Win, WM } from '../wm';
 import { pane, paneLink } from './project';
 
 const fr = (ctx: Ctx) => ctx.D.lang === 'fr';
 const sheetBtns = (ok: string, cancel: string, apply?: string) =>
   `<div class="xsheet-btns"><button type="button" class="xbtn" data-a="ok">${esc(ok)}</button><button type="button" class="xbtn" data-a="cancel">${esc(cancel)}</button>${apply ? `<button type="button" class="xbtn" data-a="apply">${esc(apply)}</button>` : ''}</div>`;
-const check = (key: string, label: string, on: boolean) => `<label class="xchk"><input type="checkbox" data-k="${key}"${on ? ' checked' : ''}> ${esc(label)}</label>`;
+export const check = (key: string, label: string, on: boolean) => `<label class="xchk"><input type="checkbox" data-k="${key}"${on ? ' checked' : ''}> ${esc(label)}</label>`;
 
 /** A property sheet: tabs, OK / Cancel / Apply. `collect` returns the settings to save. */
-function sheet(wm: WM, ctx: Ctx, o: { id: string; title: string; icon: string; tabs: string[]; panes: string[]; width?: number; height?: number; collect?: (body: HTMLElement) => Partial<Settings> | void; init?: (body: HTMLElement, win: Win) => void }) {
+export function sheet(wm: WM, ctx: Ctx, o: { id: string; title: string; icon: string; tabs: string[]; panes: string[]; width?: number; height?: number; collect?: (body: HTMLElement) => Partial<Settings> | void; init?: (body: HTMLElement, win: Win) => void }) {
   const F = fr(ctx);
   return wm.open({
     id: o.id,
@@ -153,10 +154,10 @@ export function openDisplay(wm: WM, ctx: Ctx) {
     ? { title: 'Propriétés de Affichage', tabs: ['Thèmes', 'Bureau', 'Écran de veille', 'Apparence', 'Paramètres'], theme: 'Un thème est un arrière-plan avec un ensemble de sons, d’icônes et d’autres éléments pour personnaliser votre ordinateur.', themeName: 'Windows XP (Édition MMC)', bg: 'Arrière-plan :', animated: 'animé', mine: 'Mon dessin (Paint)', saver: 'Écran de veille', wait: 'Délai :', minutes: 'minutes', preview: 'Aperçu', settings: 'Paramètres', text: 'Texte :', style: 'Fenêtres et boutons :', styleXp: 'Style Windows XP', styleClassic: 'Style Windows classique', scheme: 'Jeu de couleurs :', blue: 'Par défaut (bleu)', olive: 'Vert olive', silver: 'Argent', effects: 'Effets…', smooth: 'Utiliser la méthode suivante pour lisser les bords des polices écran : ClearType', res: 'Résolution de l’écran', less: 'Moins', more: 'Plus', depth: 'Qualité couleur', d16: 'Moyenne (16 bits)', d32: 'Optimale (32 bits)', pixels: 'pixels', none: '(Aucun)' }
     : { title: 'Display Properties', tabs: ['Themes', 'Desktop', 'Screen Saver', 'Appearance', 'Settings'], theme: 'A theme is a background plus a set of sounds, icons, and other elements to help you personalize your computer.', themeName: 'Windows XP (MMC Edition)', bg: 'Background:', animated: 'animated', mine: 'My drawing (Paint)', saver: 'Screen saver', wait: 'Wait:', minutes: 'minutes', preview: 'Preview', settings: 'Settings', text: 'Text:', style: 'Windows and buttons:', styleXp: 'Windows XP style', styleClassic: 'Windows Classic style', scheme: 'Color scheme:', blue: 'Default (blue)', olive: 'Olive Green', silver: 'Silver', effects: 'Effects…', smooth: 'Use the following method to smooth edges of screen fonts: ClearType', res: 'Screen resolution', less: 'Less', more: 'More', depth: 'Color quality', d16: 'Medium (16 bit)', d32: 'Highest (32 bit)', pixels: 'pixels', none: '(None)' };
   const savers: [Settings['saver'], string][] = F
-    ? [['none', T.none], ['pipes', 'Tuyaux 3D'], ['stars', 'Vol dans l’espace'], ['mystify', 'Mystify'], ['text3d', 'Texte 3D'], ['slides', 'Diaporama Mes images'], ['xp', 'Windows XP']]
-    : [['none', T.none], ['pipes', '3D Pipes'], ['stars', 'Starfield'], ['mystify', 'Mystify'], ['text3d', '3D Text'], ['slides', 'My Pictures Slideshow'], ['xp', 'Windows XP']];
-  let wall = 'colline';
-  try { wall = localStorage.getItem('mmc-xp-wall') || 'colline'; } catch {}
+    ? [['none', T.none], ['pipes', 'Tuyaux 3D'], ['stars', 'Vol dans l’espace'], ['mystify', 'Mystify'], ['text3d', 'Texte 3D'], ['slides', 'Diaporama Mes images'], ['xp', V.name]]
+    : [['none', T.none], ['pipes', '3D Pipes'], ['stars', 'Starfield'], ['mystify', 'Mystify'], ['text3d', '3D Text'], ['slides', 'My Pictures Slideshow'], ['xp', V.name]];
+  let wall = defaultWall();
+  try { wall = localStorage.getItem(WALL_KEY) || defaultWall(); } catch {}
   let hasPaint = false;
   try { hasPaint = !!localStorage.getItem('mmc-xp-paint'); } catch {}
   const options = [
@@ -168,7 +169,7 @@ export function openDisplay(wm: WM, ctx: Ctx) {
     const v = ctx.D.wallpapers.find((w) => w.id === id);
     if (v) return `#000 url(${v.thumb}) center / cover no-repeat`;
     if (id === 'paint') { try { return `#fff url(${localStorage.getItem('mmc-xp-paint')}) center / contain no-repeat`; } catch { return '#fff'; } }
-    return (WALLPAPERS[id] ?? WALLPAPERS.colline).css;
+    return wallpaperCss(id);
   };
   const mon = (inner = '') => `<div class="xdp-mon"><div class="xdp-scr" data-scr>${inner}</div><div class="xdp-base"></div></div>`;
   let pick = wall;
@@ -298,15 +299,15 @@ export function openSounds(wm: WM, ctx: Ctx) {
 }
 
 // ------------------------------------------------------------------ Date and Time
-// XP lives in 2005. The year is the one field that can be changed: OK travels through the time tunnel, on the same
-// page, to the Mac (2007 to 2025) or to the console (2026).
+// Each Windows lives in its year (XP 2005…). The year is the one field that can be changed: OK travels through the
+// time tunnel, on the same page, to the Windows of that year (Vista 2007, 7 2009, 11 2021…) or to the console (2026).
 export function openDateTime(wm: WM, ctx: Ctx) {
   const F = fr(ctx);
   const lang = ctx.D.lang;
   const T = F
-    ? { title: 'Propriétés de Date et heure', tabs: ['Date et heure', 'Fuseau horaire', 'Temps Internet'], date: 'Date', time: 'Heure', zone: 'Fuseau horaire actuel :', sync: 'Synchroniser automatiquement avec un serveur de temps Internet', server: 'Serveur :', now: 'Mettre à jour', synced: 'L’heure a été synchronisée avec time.mohamedmelekchtourou.com le', year: 'Année', hint: 'Changez l’année puis OK : Windows XP voyage dans le temps.', tunnel: 'Voyage de 2005 à 2026, vers la console', tunnelMac: 'Voyage de 2005 à 2007, vers Mac OS X', macTitle: 'Date et heure', macText: (y: number) => `Aucun système n’est installé pour ${y}.\n\nChoisissez 2007 pour Mac OS X Leopard, ou 2026 pour la console.` }
-    : { title: 'Date and Time Properties', tabs: ['Date & Time', 'Time Zone', 'Internet Time'], date: 'Date', time: 'Time', zone: 'Current time zone:', sync: 'Automatically synchronize with an Internet time server', server: 'Server:', now: 'Update Now', synced: 'The time has been successfully synchronized with time.mohamedmelekchtourou.com on', year: 'Year', hint: 'Change the year, then OK: Windows XP travels in time.', tunnel: 'Travelling from 2005 to 2026, to the console', tunnelMac: 'Travelling from 2005 to 2007, to Mac OS X', macTitle: 'Date and Time', macText: (y: number) => `No system is installed for ${y}.\n\nChoose 2007 for Mac OS X Leopard, or 2026 for the console.` };
-  const now = xpDate();
+    ? { title: 'Propriétés de Date et heure', tabs: ['Date et heure', 'Fuseau horaire', 'Temps Internet'], date: 'Date', time: 'Heure', zone: 'Fuseau horaire actuel :', sync: 'Synchroniser automatiquement avec un serveur de temps Internet', server: 'Serveur :', now: 'Mettre à jour', synced: 'L’heure a été synchronisée avec time.mohamedmelekchtourou.com le', year: 'Année', hint: `Changez l’année puis OK : ${V.name} voyage dans le temps.` }
+    : { title: 'Date and Time Properties', tabs: ['Date & Time', 'Time Zone', 'Internet Time'], date: 'Date', time: 'Time', zone: 'Current time zone:', sync: 'Automatically synchronize with an Internet time server', server: 'Server:', now: 'Update Now', synced: 'The time has been successfully synchronized with time.mohamedmelekchtourou.com on', year: 'Year', hint: `Change the year, then OK: ${V.name} travels in time.` };
+  const now = winDate();
   const month = new Intl.DateTimeFormat(lang, { month: 'long' }).format(now);
   const wd = [...Array(7)].map((_, i) => new Intl.DateTimeFormat(lang, { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i)));
   // the month's grid in a given year (it changes with the year: the weekdays move)
@@ -316,10 +317,10 @@ export function openDateTime(wm: WM, ctx: Ctx) {
     const offset = (first.getDay() + 6) % 7;
     return `${wd.map((d) => `<b>${d}</b>`).join('')}${'<i></i>'.repeat(offset)}${[...Array(days)].map((_, i) => `<span${i + 1 === now.getDate() ? ' class="on"' : ''}>${i + 1}</span>`).join('')}`;
   };
-  const cal = `<div class="xcal"><div class="xcal-h"><select disabled><option>${esc(month)}</option></select><input type="number" data-year value="${XP_YEAR}" min="${XP_YEAR}" max="2026" step="1" aria-label="${esc(T.year)}"></div><div class="xcal-g">${grid(XP_YEAR)}</div><p class="xdt-hint">${esc(T.hint)}</p></div>`;
+  const cal = `<div class="xcal"><div class="xcal-h"><select disabled><option>${esc(month)}</option></select><input type="number" data-year value="${WIN_YEAR}" min="1995" max="2026" step="1" aria-label="${esc(T.year)}"></div><div class="xcal-g">${grid(WIN_YEAR)}</div><p class="xdt-hint">${esc(T.hint)}</p></div>`;
   const yearOf = (body: HTMLElement) => {
     const v = Math.round(Number((body.querySelector('[data-year]') as HTMLInputElement).value));
-    return Number.isFinite(v) ? Math.min(2026, Math.max(XP_YEAR, v)) : XP_YEAR;
+    return Number.isFinite(v) ? Math.min(2026, Math.max(1995, v)) : WIN_YEAR;
   };
   const clock = `<div class="xclock"><div class="xclock-f">${[...Array(12)].map((_, i) => `<i style="transform:rotate(${i * 30}deg)"></i>`).join('')}<b class="h"></b><b class="m"></b><b class="s"></b></div><div class="xclock-d" data-digital></div></div>`;
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -343,31 +344,20 @@ export function openDateTime(wm: WM, ctx: Ctx) {
       const t = setInterval(tick, 1000);
       win.opts.onClose = () => clearInterval(t);
       body.addEventListener('click', (e) => {
-        if ((e.target as HTMLElement).closest('[data-x="sync"]')) (body.querySelector('[data-synced]') as HTMLElement).textContent = `${T.synced} ${xpDate().toLocaleString(lang)}.`;
+        if ((e.target as HTMLElement).closest('[data-x="sync"]')) (body.querySelector('[data-synced]') as HTMLElement).textContent = `${T.synced} ${winDate().toLocaleString(lang)}.`;
       });
       body.querySelector('[data-year]')!.addEventListener('input', () => { (body.querySelector('.xcal-g') as HTMLElement).innerHTML = grid(yearOf(body)); });
     },
     // OK (or Appliquer) with another year: the trip
     collect: (body) => {
       const y = yearOf(body);
-      if (y === XP_YEAR) return;
+      if (y === WIN_YEAR) return;
       setTimeout(() => travel(y), 0);
     },
   });
 
-  async function travel(y: number) {
-    if (y < 2007) { msgbox(wm, ctx.S, { title: T.macTitle, text: T.macText(y), icon: 'info' }); return; }
-    const mac = y < 2026;
-    const clock = ctx.root.querySelector('.xp-clock') as HTMLElement | null;
-    const [{ timeTunnel }, { bootInto }] = await Promise.all([import('../../tunnel'), import('../../registry')]);
-    await timeTunnel({
-      from: XP_YEAR, to: mac ? 2007 : 2026,
-      origin: clock?.getBoundingClientRect(),
-      behind: [...ctx.root.querySelectorAll('.xp-desk, .xp-taskbar')],
-      sound: getSet().sounds !== 'none',
-      label: mac ? T.tunnelMac : T.tunnel,
-    });
-    bootInto(mac ? 'mac' : 'console', { resume: true });
+  function travel(y: number) {
+    import('./timetravel').then((m) => m.travelToYear(ctx, y, ctx.root.querySelector('.xp-clock')?.getBoundingClientRect()));
   }
 }
 

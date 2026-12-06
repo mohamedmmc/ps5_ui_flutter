@@ -19,6 +19,7 @@ export function initTips(root: HTMLElement) {
   };
   root.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;
+    pos = { x: e.clientX, y: e.clientY };
     const el = (e.target as HTMLElement).closest<HTMLElement>('[title]');
     if (!el || el === owner || !el.title) return;
     hide();

@@ -366,10 +366,24 @@ const R: Record<string, string> = {
   avChess: glossyTile('a1', '#f2f2f2', '#9aa3b5', `<path d="M19 36h10l-1-4h-8zM20 31h8l-1.5-9 2.5-3-2-3h-6l-2 3 2.5 3z" fill="#222"/><circle cx="24" cy="12" r="3" fill="#222"/>`),
   avGuitar: glossyTile('a2', '#ffc35a', '#e0532a', `<path d="M30 10l4-4 3 3-4 4-6 6c2 3 1 7-2 9-4 3-10 2-13-1s-3-8 0-11c2-2 6-3 9-1z" fill="#7a3d12" stroke="#3d1d06"/><circle cx="20" cy="27" r="2.6" fill="#2a1406"/>`),
   avCat: glossyTile('a3', '#ff7ac8', '#7a2bd8', `<path d="M14 18l2-7 5 5h6l5-5 2 7c2 3 2 8-1 11-2 3-6 4-10 4s-8-1-10-4c-3-3-3-8 1-11z" fill="#222"/><circle cx="20" cy="22" r="1.8" fill="#ffe27a"/><circle cx="28" cy="22" r="1.8" fill="#ffe27a"/>`),
-  // the « Pack Leopard » installer: a software box, Aurora on its face, a silver X, a CD sliding out
-  leopard: svg(
-    lg('lpf', 0, 10, 0, 44, [[0, '#7a5cff'], [0.55, '#3a1d8a'], [1, '#12082e']]) + lg('lps', 30, 0, 44, 0, [[0, '#2a1466'], [1, '#160a3a']]) + lg('lpt', 0, 4, 0, 12, [[0, '#b9a6ff'], [1, '#6b4fd8']]) + lg('lpx', 0, 18, 0, 36, [[0, '#ffffff'], [0.5, '#c9cfd8'], [1, '#8a93a0']]) + rg('lpc', 36, 30, 11, [[0, '#ffffff'], [0.5, '#d8e6f5'], [0.8, '#a9c4e6'], [1, '#e9eef7']]),
-    `<circle cx="37" cy="30" r="10.5" fill="url(#lpc)" stroke="#8a9ab0" stroke-width="0.7"/><circle cx="37" cy="30" r="2.6" fill="#fff" stroke="#8a9ab0" stroke-width="0.6"/><path d="M6 12l22-5 10 4-22 5z" fill="url(#lpt)" stroke="#2a1466" stroke-width="0.6"/><path d="M6 12l10 4v28L6 40z" fill="url(#lps)" stroke="#12082e" stroke-width="0.6"/><path d="M16 16l22-5v28l-22 5z" fill="url(#lpf)" stroke="#12082e" stroke-width="0.6"/><path d="M18 30c6-5 12-6 18-9" stroke="#ff8ad8" stroke-width="2.4" opacity=".55" fill="none"/><path d="M21.5 21.5l4.4-1 3 5.2 3-6.6 4.3-1-5.2 9.4 5.6 9.3-4.4 1-3.2-5.6-3.2 7-4.4 1 5.4-10z" fill="url(#lpx)"/>`,
+  // Boot Camp: the Mac's silver disk, an apple drawn on its label, a blue arrow going round (restart in the other system)
+  bootcamp: svg(
+    lg('bcd', 0, 14, 0, 38, [[0, '#f6f7f9'], [0.5, '#cfd2d8'], [1, '#9ea3ab']]) + lg('bct', 0, 8, 0, 18, [[0, '#ffffff'], [1, '#dfe1e6']]) + lg('bca', 0, 18, 0, 34, [[0, '#9aa1ab'], [1, '#4d535c']]) + lg('bcr', 0, 26, 0, 46, [[0, '#6fc2ff'], [1, '#1460c8']]),
+    `<path d="M5 18l8-8h29l-4 8z" fill="url(#bct)" stroke="#7f838c"/><path d="M5 18h33v18H5z" fill="url(#bcd)" stroke="#7f838c"/><path d="M38 18l4-8v17l-4 9z" fill="#a7abb3" stroke="#7f838c"/>
+     <path d="M20.5 21.2c1.1 0 1.9-.6 2.7-.6.8 0 1.6.6 2.6.6-.2 1.2-.9 1.8-.9 3 0 1.4 1.1 2.1 1.1 2.1s-.8 2.6-2.3 2.6c-.8 0-1.1-.5-2-.5s-1.3.5-2 .5c-1.5 0-2.9-2.6-2.9-4.5s1.3-3.2 2.6-3.2zm2.7-1.1c0-1.1.8-2 1.9-2.1.1 1.1-.8 2.1-1.9 2.1z" fill="url(#bca)"/>
+     <circle cx="34.5" cy="35.5" r="9" fill="url(#bcr)" stroke="#fff" stroke-width="1.6"/><path d="M30.2 35.2a4.4 4.4 0 0 1 7.6-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M39.4 29.4l-.5 4.1-3.9-1.2z" fill="#fff"/><path d="M38.8 35.8a4.4 4.4 0 0 1-7.6 3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M29.6 41.6l.5-4.1 3.9 1.2z" fill="#fff"/>`,
+  ),
+  // Windows Anytime Upgrade: a software box, the four panes on its face, a green arrow rising out of it
+  anytime: svg(
+    lg('auf', 0, 12, 0, 44, [[0, '#3c8fe0'], [0.55, '#14498f'], [1, '#06204a']]) + lg('aus', 30, 0, 44, 0, [[0, '#0b2f63'], [1, '#051833']]) + lg('aut', 0, 6, 0, 14, [[0, '#8cc6ff'], [1, '#3a7fd0']]) + lg('aua', 0, 0, 0, 30, [[0, '#9cf06a'], [1, '#2c9a1c']]),
+    `<path d="M5 15l20-5 12 4-20 5z" fill="url(#aut)" stroke="#06204a" stroke-width=".6"/><path d="M5 15l12 4v26L5 41z" fill="url(#aus)" stroke="#031025" stroke-width=".6"/><path d="M17 19l20-5v26l-20 5z" fill="url(#auf)" stroke="#031025" stroke-width=".6"/>
+     <g transform="translate(21 24) skewY(-14)"><rect width="5.5" height="5" fill="#f65314"/><rect x="6.5" width="5.5" height="5" fill="#7cbb00"/><rect y="6" width="5.5" height="5" fill="#00a1f1"/><rect x="6.5" y="6" width="5.5" height="5" fill="#ffbb00"/></g>
+     <path d="M36 25V9m-6.5 6.5L36 9l6.5 6.5" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 25V9m-6.5 6.5L36 9l6.5 6.5" fill="none" stroke="url(#aua)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ),
+  // « Basculer entre les fenêtres » (Flip 3D): three windows stacked in depth
+  flip: svg(
+    lg('fl1', 0, 8, 0, 40, [[0, '#9cc8f2'], [1, '#2a64b8']]) + lg('fl2', 0, 8, 0, 40, [[0, '#ffffff'], [1, '#cfdbe8']]),
+    `<path d="M20 6l22 4v26l-22-4z" fill="url(#fl1)" stroke="#1b437e" opacity=".55"/><path d="M13 10l22 4v26l-22-4z" fill="url(#fl1)" stroke="#1b437e" opacity=".8"/><path d="M5 14l23 4v26L5 40z" fill="url(#fl1)" stroke="#123468"/><path d="M7 19.5l19 3.3v18.4L7 38z" fill="url(#fl2)"/>`,
   ),
   // System Restore: the clock and its green arrow turning back
   sysrestore: svg(
@@ -380,6 +394,11 @@ const R: Record<string, string> = {
 };
 
 const cache = new Map<string, string>();
+/** Vista, 7 and 11 redraw some icons (themes/*.ts): they replace XP's, before anything is painted. */
+export function overrideIcons(map: Record<string, string>) {
+  Object.assign(R, map);
+  cache.clear();
+}
 /** data: URI of an icon (falls back to the generic application icon). */
 export function iconUrl(name: string) {
   const key = R[name] ? name : 'app';
