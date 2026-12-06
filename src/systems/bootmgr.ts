@@ -29,7 +29,7 @@ const TXT = {
     count: 'Nombre de secondes avant le démarrage du système sélectionné : ',
     soon: 'Ce système n’est pas encore installé. Choisissez-en un autre.',
     esc: 'Échap : revenir au système en cours',
-    legal: 'Hommage fan-made. Windows est une marque de Microsoft Corporation, Mac OS X d’Apple Inc. Aucune affiliation.',
+    legal: 'Hommage fan-made. Windows est une marque de Microsoft Corporation, macOS d’Apple Inc. Aucune affiliation.',
   },
   en: {
     bios: 'MMC Modular BIOS v26.12',
@@ -54,15 +54,15 @@ const TXT = {
     count: 'Seconds until highlighted choice will be started automatically: ',
     soon: 'This system is not installed yet. Please choose another one.',
     esc: 'Esc: back to the running system',
-    legal: 'Fan-made tribute. Windows is a trademark of Microsoft Corporation, Mac OS X of Apple Inc. No affiliation.',
+    legal: 'Fan-made tribute. Windows is a trademark of Microsoft Corporation, macOS of Apple Inc. No affiliation.',
   },
 };
 
 type Stats = { projects: number; dlc: number; users: string };
 
-/** The drive letter of each system (as in XP's « Poste de travail ») and its short name on the BIOS screen. */
-const DRIVE: Record<string, string> = { xp: 'C', mac: 'M', console: 'P' };
-const SHORT: Record<string, string> = { xp: 'Windows XP', mac: 'Mac OS X', console: 'MMC Console' };
+/** The drive letter of each system (as in Windows' « Poste de travail ») and its short name on the BIOS screen. */
+const DRIVE: Record<string, string> = { xp: 'C', vista: 'V', seven: 'S', eleven: 'W', mac: 'M', console: 'P' };
+const SHORT = (s: (typeof SYSTEMS)[number]) => s.name.en.replace(/^Microsoft /, '').replace(/ MMC Edition$/, '');
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');
@@ -169,8 +169,8 @@ export async function runBootManager(from: SystemId, { skipShutdown = false, onC
     dots(t.keyboard, t.found),
     dots(t.mouse, t.found),
     '',
-    // one disk per system, as XP's « Poste de travail » shows them (C:, M:, P:), each with its year
-    ...SYSTEMS.map((s, i) => dots(t.disk(i, DRIVE[s.id]), `${s.year} · ${SHORT[s.id]}${s.soon ? ` · ${t.unformatted}` : ''}`)),
+    // one disk per system, as Windows' « Poste de travail » shows them (C:, V:, S:, W:, M:, P:), each with its year
+    ...SYSTEMS.map((s, i) => dots(t.disk(i, DRIVE[s.id] ?? '?'), `${s.year} · ${SHORT(s)}${s.soon ? ` · ${t.unformatted}` : ''}`)),
   ];
   const fast = calm();
   for (const line of lines) {

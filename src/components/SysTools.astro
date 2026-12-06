@@ -1,5 +1,5 @@
 ---
-// Right side of every top bar, like the console's: system switch, search, settings, language, sound, quick menu,
+// Right side of every top bar, like the console's: the timeline of systems, search, settings, language, sound, quick menu,
 // the profile pill and the clock. The pill says who made the site (photo, name, role, available) and opens a menu
 // with the profile, the CV, an email, LinkedIn and « Changer de visiteur ». It shrinks to the photo when the bar
 // is short of room; on phones it sits on the left of the bar, and the language and sound move into Settings.
@@ -8,25 +8,56 @@ import Icon from './Icon.astro';
 import { t, paths, person, cvOf } from '../i18n';
 import type { Lang } from '../data/projects';
 import photo from '../assets/me/melek.jpg';
+import { SYSTEMS, WINDOWS, yearOf, type SystemId } from '../systems/registry';
 
 interface Props { lang: Lang; otherHref: string }
 const { lang, otherHref } = Astro.props;
 const u = t(lang);
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
 const visitors = Object.fromEntries((u.profiles as unknown as string[][]).map(([id, label]) => [id, label]));
+// The timeline: every year and name comes from the registry (src/systems/registry.ts).
+const short = (id: SystemId) => SYSTEMS.find((s) => s.id === id)!.name[lang].replace(/^Microsoft /, '').replace(/ (Édition MMC|MMC Edition)$/, '');
+const fill = (tpl: string, v: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
+const now = yearOf('console');
+const wins = WINDOWS.map((id) => ({ id, name: short(id), year: yearOf(id) }));
+const winSpan = `${wins[0].year}–${wins[wins.length - 1].year}`;
+const mac = { name: short('mac'), year: yearOf('mac') };
+// each version's mark, redrawn: XP's waving flag, Vista's black orb, 7's blue orb, 11's four panes
+const FLAG = '<path d="M9 14.5C18.5 8.5 30 8 44.5 13.5L40 44C27 38.6 16.5 39 4.5 45z" fill="#f25022"/><path d="M49 15.5C61 20.5 75 21 93.5 13.5L89 45C72.5 51.5 58.5 50.5 44.8 46z" fill="#7fba00"/><path d="M4 49.5C16 43.6 27 43.3 39.4 48.5L35 80C23 74.6 12 75 -0.4 81z" fill="#00a4ef"/><path d="M44.2 50.5C57 55 71 56 88.4 49.5L84 81C67 87.5 52.6 86.5 39.8 82z" fill="#ffb900"/>';
+const orb = (a: string, b: string) => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="${a}" stroke="${b}" stroke-width="5"/><path d="M14 46a36 30 0 0 1 72 0z" fill="#fff" opacity=".28"/><g transform="translate(27 29) scale(.47)">${FLAG}</g></svg>`;
+const MARK: Record<string, string> = {
+  xp: `<svg viewBox="0 0 100 92" aria-hidden="true">${FLAG}</svg>`,
+  vista: orb('#14202c', '#8fb8d6'),
+  seven: orb('#2f6fb3', '#bfe0ff'),
+  eleven: '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#3a9bf0"><rect x="6" y="6" width="42" height="42" rx="3"/><rect x="52" y="6" width="42" height="42" rx="3"/><rect x="6" y="52" width="42" height="42" rx="3"/><rect x="52" y="52" width="42" height="42" rx="3"/></g></svg>',
+};
 ---
 <div class="tools">
-  <!-- The ways back in time, in plain sight: the time tunnel (src/systems/tunnel.ts) back to 2005 or 2007, then XP or
-       the Mac on this same page. F8, Power and Settings still open the boot manager. -->
+  <!-- The ways back in time, in plain sight (src/scripts/os.ts): Windows opens its versions, in the order of time, and
+       the boot menu; the Mac goes straight there. Each trip runs through the time tunnel (src/systems/tunnel.ts) and
+       restarts on this same page. F8, Power and Settings still open the boot manager. -->
   <div class="os-seg" role="group" aria-label={u.osTravel}>
-  <button class="os-pill" type="button" data-switch-os="xp" data-tunnel-label={u.tunnelToXp} aria-label={u.osPillTitle} title={u.osPillTitle}>
-    <svg viewBox="0 0 100 92" aria-hidden="true"><path d="M9 14.5C18.5 8.5 30 8 44.5 13.5L40 44C27 38.6 16.5 39 4.5 45z" fill="#f25022"/><path d="M49 15.5C61 20.5 75 21 93.5 13.5L89 45C72.5 51.5 58.5 50.5 44.8 46z" fill="#7fba00"/><path d="M4 49.5C16 43.6 27 43.3 39.4 48.5L35 80C23 74.6 12 75 -0.4 81z" fill="#00a4ef"/><path d="M44.2 50.5C57 55 71 56 88.4 49.5L84 81C67 87.5 52.6 86.5 39.8 82z" fill="#ffb900"/></svg>
-    <span class="os-long">Windows XP <i>· 2005</i></span><span class="os-mid">XP <i>· 2005</i></span><span class="os-short">XP</span>
-  </button>
-  <button class="os-pill os-mac" type="button" data-switch-os="mac" data-tunnel-label={u.tunnelToMac} aria-label={u.osPillMacTitle} title={u.osPillMacTitle}>
-    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 27C44 23 36 20 28 21C12 23 4 36 4 52C4 72 16 94 28 96C35 97 40 93 50 93C60 93 65 97 72 96C82 94 90 80 94 70C84 65 78 56 79 46C80 38 85 32 90 29C84 22 76 20 70 21C62 21 56 24 50 27ZM50 22C49 12 56 4 66 2C67 12 60 20 50 22Z" fill="currentColor"/></svg>
-    <span class="os-long">Mac OS X <i>· 2007</i></span><span class="os-mid">Mac <i>· 2007</i></span><span class="os-short">Mac</span>
-  </button>
+    <button class="os-pill os-win" type="button" data-os-win aria-haspopup="menu" aria-expanded="false" aria-controls="os-win-menu" aria-label={u.osPillWinTitle} title={u.osPillWinTitle}>
+      <Fragment set:html={MARK.xp} />
+      <span class="os-long">{u.osPillWin} <i>· {winSpan}</i></span><span class="os-mid">{u.osPillWin}</span><span class="os-short">Win</span>
+      <svg class="os-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="os-pill os-mac" type="button" data-switch-os="mac" data-tunnel-label={fill(u.osPillTunnel, { from: now, y: mac.year, n: mac.name })} aria-label={u.osPillMacTitle} title={u.osPillMacTitle}>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 27C44 23 36 20 28 21C12 23 4 36 4 52C4 72 16 94 28 96C35 97 40 93 50 93C60 93 65 97 72 96C82 94 90 80 94 70C84 65 78 56 79 46C80 38 85 32 90 29C84 22 76 20 70 21C62 21 56 24 50 27ZM50 22C49 12 56 4 66 2C67 12 60 20 50 22Z" fill="currentColor"/></svg>
+      <span class="os-long">{mac.name} <i>· {mac.year}</i></span><span class="os-mid">Mac <i>· {mac.year}</i></span><span class="os-short">Mac</span>
+    </button>
+    <div class="os-menu" id="os-win-menu" role="menu" aria-label={u.osPillWinTitle} data-os-menu hidden>
+      {wins.map((w) => (
+        <button role="menuitem" type="button" class={`os-v os-v-${w.id}`} data-switch-os={w.id} data-tunnel-label={fill(u.osPillTunnel, { from: now, y: w.year, n: w.name })} title={fill(u.osPillWinTo, { y: w.year, n: w.name })}>
+          <Fragment set:html={MARK[w.id]} /><b>{w.name}</b><i>{w.year}</i>
+        </button>
+      ))}
+      <hr />
+      <button role="menuitem" type="button" class="os-v os-boot" data-switch-os="boot">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7.1 6.3a7 7 0 1 0 9.8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span><b>{u.osPillBoot}</b><small>{u.osPillBootSub}</small></span><kbd>F8</kbd>
+      </button>
+    </div>
   </div>
   <button class="tool" type="button" data-search-open aria-label={u.search} title={u.search} aria-haspopup="dialog"><Icon name="search" /></button>
   <button class="tool" type="button" data-settings-open aria-label={u.settings} title={u.settings} aria-haspopup="dialog"><Icon name="gear" /></button>
@@ -51,3 +82,31 @@ const visitors = Object.fromEntries((u.profiles as unknown as string[][]).map(([
   </div>
   <span class="clock" data-clock aria-hidden="true" />
 </div>
+
+<style is:global>
+  /* The timeline pill's Windows menu (after the Mac's segment, so the divider stays): the versions in the order of time,
+     then the boot menu. Like the profile menu. */
+  .os-seg { position: relative; }
+  .os-pill .os-chev { width: 11px; margin-left: -2px; opacity: 0.7; transition: transform 0.2s; }
+  .os-pill[aria-expanded='true'] .os-chev { transform: rotate(180deg); }
+  .os-menu {
+    position: absolute; left: 0; top: calc(100% + 10px); z-index: 30; width: 268px; padding: 8px; border-radius: 20px;
+    background: rgba(16, 19, 29, 0.94); -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 24px 60px rgba(0, 0, 0, 0.55); transform-origin: top left; animation: ppIn 0.22s var(--ease);
+  }
+  .os-menu[hidden] { display: none; }
+  .os-v { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 8px 14px; border-radius: 12px; font-size: 15px; color: #fff; text-align: left; }
+  .os-v > svg { width: 22px; height: 22px; flex: none; }
+  .os-v b { flex: 1; font-weight: 500; }
+  .os-v i { font-style: normal; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .os-v span { flex: 1; display: grid; }
+  .os-v small { font-size: 12px; color: var(--ink-3); }
+  .os-v kbd { font-size: 11px; font-weight: 500; line-height: 1; font-family: inherit; padding: 4px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); color: var(--ink-2); }
+  .os-boot > svg { color: var(--ink-2); }
+  .os-v:hover, .os-v:focus-visible { background: #fff; color: #0a0c12; outline: none; }
+  .os-v:hover i, .os-v:focus-visible i, .os-v:hover small, .os-v:focus-visible small, .os-v:hover > svg, .os-v:focus-visible > svg, .os-v:hover kbd, .os-v:focus-visible kbd { color: #0a0c12; }
+  .os-v:hover kbd, .os-v:focus-visible kbd { box-shadow: inset 0 0 0 1px rgba(10, 12, 18, 0.3); }
+  .os-menu hr { border: 0; height: 1px; background: rgba(255, 255, 255, 0.1); margin: 6px 8px; }
+  @media (hover: none) { .os-v kbd { display: none; } }
+  @media (max-width: 1199px) { .os-pill .os-chev { display: none; } }
+</style>
