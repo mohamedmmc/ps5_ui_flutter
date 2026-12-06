@@ -11,7 +11,7 @@ import { xsnd } from './sounds';
 import { theme } from './theme';
 import type { Ctx } from './types';
 import { esc, winDate } from './util';
-import { V } from './win';
+import { MSG_ICON, V } from './win';
 import type { Win, WM } from './wm';
 
 /** Which button a window belongs to on 7's and 11's taskbar (a program's windows share one; each project has its own). */
@@ -202,7 +202,7 @@ export function createTaskbar(root: HTMLElement, ctx: Ctx, wm: () => WM, onStart
       { key: 'explorer', icon: 'explorer', label: fr ? 'Explorateur de fichiers' : 'File Explorer', target: 'folder:projects' },
       { key: 'ie', icon: 'ie', label: S.ie, target: 'ie' },
       { key: 'emu', icon: 'emu', label: 'ePS5e', target: 'emu' },
-      { key: 'msn', icon: 'msn', label: S.msn, target: 'msn' },
+      { key: 'msn', icon: MSG_ICON, label: S.msn, target: 'msn' },
       { key: 'settings', icon: 'settings', label: fr ? 'Paramètres' : 'Settings', target: 'settings' },
     ]
     : [

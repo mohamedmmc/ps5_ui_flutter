@@ -1,13 +1,14 @@
 // « LimeWire », the 2006 P2P client, as a parody: searching « CV » finds every version of Mohamed's résumé,
 // downloads crawl at 3 Ko/s, the film stalls at 99 % « en attente de sources », and the too-good-to-be-true
 // The_Landlord_crack.exe plays its keygen music, freezes the screen and ends in a blue screen.
-// Names are homage; the window, icons and sounds are redrawn for the site.
+// Names are homage. From 7 on it is µTorrent (2.0 on 7, 3.5 on 11): the same network, a torrent client's window.
 import { tone } from '../../../scripts/sound';
 import { iconImg } from '../icons';
 import { getSet } from '../settings';
 import { xsnd } from '../sounds';
 import type { Ctx } from '../types';
 import { esc, menubar } from '../util';
+import { V } from '../win';
 import type { Win, WM } from '../wm';
 
 type Kind = 'audio' | 'video' | 'doc' | 'prog';
@@ -22,7 +23,12 @@ export function openP2p(wm: WM, ctx: Ctx) {
   const T = fr
     ? { search: 'Rechercher', monitor: 'Moniteur', library: 'Bibliothèque', conns: 'Connexions', query: 'Mots-clés', types: ['Tous types', 'Audio', 'Vidéo', 'Documents', 'Programmes'], go: 'Rechercher', searching: 'Recherche en cours…', results: (n: number) => `${n} résultats`, cols: ['Qualité', 'Nom', 'Type', 'Taille', 'Sources'], dl: 'Télécharger', downloads: 'Téléchargements', dcols: ['Nom', 'Taille', 'Statut', 'Progression', 'Vitesse'], launch: 'Lancer', cancel: 'Annuler', clear: 'Effacer terminés', conn: 'Connexion…', from: (n: number) => `Téléchargement de ${n} hôte${n > 1 ? 's' : ''}`, done: 'Terminé', stall: 'En attente de sources', status: 'Connexion : tortue · 3 hôtes · Partage : 0 fichier', empty: 'Aucun téléchargement. Double-cliquez sur un résultat.', libEmpty: 'Rien encore. Les fichiers terminés arrivent ici.', incoming: 'Requêtes entrantes', none: 'Aucun résultat. Essayez « CV ».', types2: { audio: 'Audio', video: 'Vidéo', doc: 'Document', prog: 'Programme' } as Record<Kind, string>, hostCols: ['Hôte', 'Type', 'Fichiers', 'Connecté depuis'], dlTitle: 'Téléchargement d’un fichier suspect', dlText: 'Ce fichier vient d’un inconnu, fait 666 Ko et se télécharge à une vitesse curieusement rapide. Le lancer quand même ?', yes: 'Oui', no: 'Non', project: 'Voir le projet' }
     : { search: 'Search', monitor: 'Monitor', library: 'Library', conns: 'Connections', query: 'Keywords', types: ['All Types', 'Audio', 'Video', 'Documents', 'Programs'], go: 'Search', searching: 'Searching…', results: (n: number) => `${n} results`, cols: ['Quality', 'Name', 'Type', 'Size', 'Sources'], dl: 'Download', downloads: 'Downloads', dcols: ['Name', 'Size', 'Status', 'Progress', 'Speed'], launch: 'Launch', cancel: 'Cancel', clear: 'Clear Completed', conn: 'Connecting…', from: (n: number) => `Downloading from ${n} host${n > 1 ? 's' : ''}`, done: 'Complete', stall: 'Awaiting Sources', status: 'Connection: turtle · 3 hosts · Sharing 0 files', empty: 'No downloads yet. Double-click a result.', libEmpty: 'Nothing yet. Completed files land here.', incoming: 'Incoming Searches', none: 'No results. Try “CV”.', types2: { audio: 'Audio', video: 'Video', doc: 'Document', prog: 'Program' } as Record<Kind, string>, hostCols: ['Host', 'Type', 'Files', 'Connected for'], dlTitle: 'Suspicious download', dlText: 'This file comes from a stranger, weighs 666 KB and downloaded suspiciously fast. Run it anyway?', yes: 'Yes', no: 'No', project: 'See the project' };
-  const unit = fr ? 'Ko' : 'KB';
+  // µTorrent (7, 11): its words over LimeWire's
+  const ut = V.fb;
+  if (ut) Object.assign(T, fr
+    ? { cols: ['Nom', 'Taille', 'Seeds', 'Peers', 'Note'], dl: 'Télécharger le torrent', dcols: ['Nom', 'Taille', 'Statut', 'Terminé', 'Vit. réception'], launch: 'Ouvrir', cancel: 'Supprimer', clear: 'Supprimer les terminés', conn: 'Connexion aux pairs', done: 'Partage', stall: 'Téléchargement : aucun seed', status: 'DHT : 327 nœuds', empty: 'Aucun torrent. Double-cliquez sur un résultat.', none: 'Aucun torrent trouvé. Essayez « CV ».' }
+    : { cols: ['Name', 'Size', 'Seeds', 'Peers', 'Rating'], dl: 'Download torrent', dcols: ['Name', 'Size', 'Status', 'Done', 'Down Speed'], launch: 'Open', cancel: 'Remove', clear: 'Remove finished', conn: 'Connecting to peers', done: 'Seeding', stall: 'Downloading: no seeds', status: 'DHT: 327 nodes', empty: 'No torrents. Double-click a result.', none: 'No torrents found. Try “CV”.' });
+  const unit = fr ? 'Ko' : ut ? 'kB' : 'KB';
   const size = (ko: number) => (ko >= 1024 ? `${(ko / 1024).toLocaleString(D.lang, { maximumFractionDigits: 1 })} ${fr ? 'Mo' : 'MB'}` : `${ko.toLocaleString(D.lang)} ${unit}`);
 
   // ---------- the catalogue the « network » answers with ----------
@@ -59,16 +65,43 @@ export function openP2p(wm: WM, ctx: Ctx) {
 
   let tuneStop = () => {};
 
+  // µTorrent's window: toolbar with the search box, the categories on the left, the torrents and the results
+  const utBody = () => {
+    const tools = [['＋', fr ? 'Ajouter un torrent' : 'Add Torrent'], ['🔗', fr ? 'Ajouter depuis une URL' : 'Add Torrent from URL'], ['✦', fr ? 'Créer un torrent' : 'Create New Torrent'], ['|', ''], ['✖', fr ? 'Supprimer' : 'Remove'], ['|', ''], ['▶', fr ? 'Démarrer' : 'Start'], ['❚❚', fr ? 'Pause' : 'Pause'], ['■', fr ? 'Arrêter' : 'Stop'], ['|', ''], ['▲', fr ? 'Monter' : 'Move Up'], ['▼', fr ? 'Descendre' : 'Move Down']];
+    const cats = fr ? ['Téléchargement', 'Partage', 'Terminés', 'Actifs', 'Inactifs'] : ['Downloading', 'Seeding', 'Completed', 'Active', 'Inactive'];
+    return `${menubar(fr ? ['Fichier', 'Options', 'Aide'] : ['File', 'Options', 'Help'])}
+      <div class="ut-tb">${tools.map(([g, l]) => (g === '|' ? '<i class="ut-sep"></i>' : `<button type="button" class="ut-b" title="${esc(l)}" aria-label="${esc(l)}" tabindex="-1">${g}</button>`)).join('')}
+        <span class="ut-s"><input class="xinput lw-q" value="CV Mohamed" spellcheck="false" aria-label="${esc(T.query)}"><button type="button" class="ut-b lw-go" title="${esc(T.go)}" aria-label="${esc(T.go)}">🔍</button></span></div>
+      <input type="radio" name="lw-type" value="0" checked hidden>
+      <div class="ut-main">
+        <aside class="ut-side"><ul><li class="on">${fr ? 'Torrents' : 'Torrents'}</li>${cats.map((c) => `<li class="sub">${esc(c)}</li>`).join('')}</ul><ul><li>${fr ? 'Étiquettes' : 'Labels'}</li></ul><ul><li>${fr ? 'Flux (0)' : 'Feeds (0)'}</li></ul></aside>
+        <div class="ut-right">
+          <section class="lw-res">
+            <div class="lw-res-h"><b>${fr ? 'Recherche' : 'Search'}</b><span class="lw-count"></span><span class="lw-pulse" hidden></span></div>
+            <div class="lw-table"><table><thead><tr>${T.cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody class="lw-hits"></tbody></table></div>
+            <div class="lw-bar"><button type="button" class="xbtn lw-dl" disabled>${esc(T.dl)}</button></div>
+          </section>
+          <section class="lw-dls">
+            <div class="lw-table"><table><thead><tr>${T.dcols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody class="lw-dlrows"><tr class="lw-empty"><td colspan="5">${esc(T.empty)}</td></tr></tbody></table></div>
+            <div class="lw-bar"><button type="button" class="xbtn lw-run" disabled>${esc(T.launch)}</button><button type="button" class="xbtn lw-proj" hidden>${esc(T.project)}</button><button type="button" class="xbtn lw-cancel" disabled>${esc(T.cancel)}</button><button type="button" class="xbtn lw-clear">${esc(T.clear)}</button></div>
+          </section>
+        </div>
+      </div>
+      <div hidden><ul class="lw-mon"></ul><ul class="lw-lib"><li class="lw-empty"></li></ul></div>
+      <footer class="xw-status lw-status ut-status"><span>${esc(T.status)}</span><span>${fr ? 'R : 312,4 Ko/s' : 'D: 312.4 kB/s'}</span><span>${fr ? 'E : 4,1 Ko/s' : 'U: 4.1 kB/s'}</span></footer>`;
+  };
+
   return wm.open({
-    id: 'limewire',
-    title: 'LimeWire',
-    icon: 'limewire',
+    id: ut ? 'utorrent' : 'limewire',
+    title: ut ? (V.eleven ? 'µTorrent 3.5.5' : 'µTorrent 2.0.4') : 'LimeWire',
+    icon: ut ? 'utorrent' : 'limewire',
     width: 800,
     height: 560,
-    cls: 'xw-lw',
+    cls: ut ? 'xw-lw xw-ut' : 'xw-lw',
     onClose: () => tuneStop(),
     build: (body, win) => {
-      body.innerHTML = `${menubar(fr ? ['Fichier', 'Affichage', 'Navigation', 'Outils', 'Aide'] : ['File', 'View', 'Navigation', 'Tools', 'Help'])}
+      if (ut) body.innerHTML = utBody();
+      else body.innerHTML = `${menubar(fr ? ['Fichier', 'Affichage', 'Navigation', 'Outils', 'Aide'] : ['File', 'View', 'Navigation', 'Tools', 'Help'])}
         <nav class="lw-tabs" role="tablist">${[T.search, T.monitor, T.library, T.conns].map((l, i) => `<button type="button" role="tab" data-tab="${i}" aria-selected="${i === 0}">${iconImg(['search', 'netconn', 'folder', 'globe'][i], 16)}${esc(l)}</button>`).join('')}<span class="lw-logo">LimeWire<small>PRO 4.12</small></span></nav>
         <div class="lw-pane" data-pane="0">
           <div class="lw-search">
@@ -113,7 +146,7 @@ export function openP2p(wm: WM, ctx: Ctx) {
       let searchTimer = 0;
 
       // tabs
-      body.querySelector('.lw-tabs')!.addEventListener('click', (e) => {
+      body.querySelector('.lw-tabs')?.addEventListener('click', (e) => {
         const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]');
         if (!b) return;
         body.querySelectorAll('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t === b)));
@@ -140,7 +173,9 @@ export function openP2p(wm: WM, ctx: Ctx) {
           const h = all[k];
           const tr = document.createElement('tr');
           tr.dataset.i = String(k);
-          tr.innerHTML = `<td><span class="lw-stars" style="--s:${h.stars}"></span></td><td>${iconImg(ICON[h.kind], 16)}${esc(h.name)}</td><td>${esc(T.types2[h.kind])}</td><td>${size(h.size)}</td><td>${h.sources.toLocaleString(D.lang)}</td>`;
+          tr.innerHTML = ut
+            ? `<td>${iconImg(ICON[h.kind], 16)}${esc(h.name)}</td><td>${size(h.size)}</td><td>${h.sources.toLocaleString(D.lang)}</td><td>${Math.ceil(h.sources / 3).toLocaleString(D.lang)}</td><td><span class="lw-stars" style="--s:${h.stars}"></span></td>`
+            : `<td><span class="lw-stars" style="--s:${h.stars}"></span></td><td>${iconImg(ICON[h.kind], 16)}${esc(h.name)}</td><td>${esc(T.types2[h.kind])}</td><td>${size(h.size)}</td><td>${h.sources.toLocaleString(D.lang)}</td>`;
           hitsEl.appendChild(tr);
           count.textContent = `${T.searching} ${T.results(k + 1)}`;
           k++;
@@ -172,12 +207,12 @@ export function openP2p(wm: WM, ctx: Ctx) {
       };
       const paint = (d: Dl) => {
         const pct = Math.floor(d.done * 100);
-        const speed = d.state === 'dl' ? (d.hit.run === 'crack' ? 451.2 + Math.random() * 40 : 2.4 + Math.random() * 1.4) : 0;
-        const status = d.state === 'conn' ? T.conn : d.state === 'dl' ? T.from(Math.min(d.hit.sources, d.hit.run === 'crack' ? 999 : 1 + Math.floor(Math.random() * 2))) : d.state === 'stall' ? `${T.stall} (99 %)` : T.done;
+        const speed = d.state === 'dl' ? (d.hit.run === 'crack' ? 451.2 + Math.random() * 40 : 2.4 + Math.random() * 1.4) * (ut ? 40 : 1) : 0;
+        const status = d.state === 'conn' ? T.conn : d.state === 'dl' ? ut ? (fr ? 'Téléchargement' : 'Downloading') : T.from(Math.min(d.hit.sources, d.hit.run === 'crack' ? 999 : 1 + Math.floor(Math.random() * 2))) : d.state === 'stall' ? `${T.stall} (99 %)` : T.done;
         const c = d.row.children;
         (c[2] as HTMLElement).textContent = status;
         (c[3].firstElementChild as HTMLElement).style.setProperty('--p', `${pct}%`);
-        (c[3].firstElementChild as HTMLElement).dataset.p = `${pct} %`;
+        (c[3].firstElementChild as HTMLElement).dataset.p = ut ? `${(d.done * 100).toLocaleString(D.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %` : `${pct} %`;
         (c[4] as HTMLElement).textContent = speed ? `${speed.toLocaleString(D.lang, { maximumFractionDigits: 1 })} ${unit}/s` : '';
         d.row.classList.toggle('stall', d.state === 'stall');
         d.row.classList.toggle('done', d.state === 'done');

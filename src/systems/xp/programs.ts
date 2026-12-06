@@ -3,7 +3,7 @@
 import { PROFILE_SHELF } from './desktop';
 import type { MenuItem } from './menu';
 import type { Ctx, XProject } from './types';
-import { V } from './win';
+import { MSG_ICON, P2P, V, YT_URL } from './win';
 
 const projItem = (ctx: Ctx, p: XProject): MenuItem => ({ label: p.name, icon: p.icon, action: () => ctx.open(`project:${p.slug}`) });
 
@@ -48,11 +48,12 @@ export function programsMenu(ctx: Ctx): MenuItem[] {
     { sep: true },
     { label: S.ie, icon: 'ie', action: () => ctx.open('ie') },
     { label: S.wmp, icon: 'wmp', action: () => ctx.open('wmp') },
-    { label: S.msn, icon: 'msn', action: () => ctx.open('msn') },
+    { label: S.msn, icon: MSG_ICON, action: () => ctx.open('msn') },
+    ...(V.fb ? [{ label: 'YouTube', icon: 'youtube', action: () => ctx.open(`ie:${YT_URL}`) }] : []),
     { label: S.winamp, icon: 'winamp', action: () => ctx.open('winamp') },
     { label: 'Outlook Express', icon: 'outlook', action: () => ctx.open('outlook') },
     { label: 'Nero Burning ROM', icon: 'nero', action: () => ctx.open('nero') },
-    { label: 'LimeWire', icon: 'limewire', action: () => ctx.open('p2p') },
+    { label: P2P.name, icon: P2P.icon, action: () => ctx.open('p2p') },
     ...(V.vista ? [{ label: fr ? 'Volet Windows' : 'Windows Sidebar', icon: 'flip', action: () => ctx.open('gadgets') }] : []),
     ...(V.eleven ? [{ label: fr ? 'Paramètres' : 'Settings', icon: 'settings', action: () => ctx.open('settings') }] : []),
     ...(V.aero ? [{ label: 'Windows Anytime Upgrade', icon: 'anytime', action: () => ctx.open('anytime') }] : []),

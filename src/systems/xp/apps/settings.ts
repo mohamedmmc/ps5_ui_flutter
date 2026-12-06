@@ -305,8 +305,8 @@ export function openDateTime(wm: WM, ctx: Ctx) {
   const F = fr(ctx);
   const lang = ctx.D.lang;
   const T = F
-    ? { title: 'Propriétés de Date et heure', tabs: ['Date et heure', 'Fuseau horaire', 'Temps Internet'], date: 'Date', time: 'Heure', zone: 'Fuseau horaire actuel :', sync: 'Synchroniser automatiquement avec un serveur de temps Internet', server: 'Serveur :', now: 'Mettre à jour', synced: 'L’heure a été synchronisée avec time.mohamedmelekchtourou.com le', year: 'Année', hint: `Changez l’année puis OK : ${V.name} voyage dans le temps.` }
-    : { title: 'Date and Time Properties', tabs: ['Date & Time', 'Time Zone', 'Internet Time'], date: 'Date', time: 'Time', zone: 'Current time zone:', sync: 'Automatically synchronize with an Internet time server', server: 'Server:', now: 'Update Now', synced: 'The time has been successfully synchronized with time.mohamedmelekchtourou.com on', year: 'Year', hint: `Change the year, then OK: ${V.name} travels in time.` };
+    ? { title: 'Propriétés de Date et heure', tabs: ['Date et heure', 'Fuseau horaire', 'Temps Internet'], date: 'Date', time: 'Heure', zone: 'Fuseau horaire', dst: 'Ajuster l’horloge pour l’observation automatique de l’heure d’été', sync: 'Synchroniser automatiquement avec un serveur de temps Internet', server: 'Serveur :', now: 'Mettre à jour', synced: 'L’heure a été synchronisée avec time.mohamedmelekchtourou.com le', year: 'Année', hint: `Changez l’année puis OK : ${V.name} voyage dans le temps.` }
+    : { title: 'Date and Time Properties', tabs: ['Date & Time', 'Time Zone', 'Internet Time'], date: 'Date', time: 'Time', zone: 'Time zone', dst: 'Automatically adjust clock for daylight saving changes', sync: 'Automatically synchronize with an Internet time server', server: 'Server:', now: 'Update Now', synced: 'The time has been successfully synchronized with time.mohamedmelekchtourou.com on', year: 'Year', hint: `Change the year, then OK: ${V.name} travels in time.` };
   const now = winDate();
   const month = new Intl.DateTimeFormat(lang, { month: 'long' }).format(now);
   const wd = [...Array(7)].map((_, i) => new Intl.DateTimeFormat(lang, { weekday: 'narrow' }).format(new Date(2024, 0, 1 + i)));
@@ -324,11 +324,21 @@ export function openDateTime(wm: WM, ctx: Ctx) {
   };
   const clock = `<div class="xclock"><div class="xclock-f">${[...Array(12)].map((_, i) => `<i style="transform:rotate(${i * 30}deg)"></i>`).join('')}<b class="h"></b><b class="m"></b><b class="s"></b></div><div class="xclock-d" data-digital></div></div>`;
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // the visitor's real zone, as Windows wrote it: « (GMT+01:00) … » on XP, « (UTC+01:00) … » from Vista on
+  const off = -new Date().getTimezoneOffset();
+  const hhmm = `${off < 0 ? '-' : '+'}${String(Math.floor(Math.abs(off) / 60)).padStart(2, '0')}:${String(Math.abs(off) % 60).padStart(2, '0')}`;
+  const zoneName = new Intl.DateTimeFormat(lang, { timeZone: tz, timeZoneName: 'long' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value ?? tz;
+  const zoneLabel = `(${V.id === 'xp' ? 'GMT' : 'UTC'}${off ? hhmm : ''}) ${tz.split('/').pop()!.replace(/_/g, ' ')} · ${zoneName.charAt(0).toUpperCase()}${zoneName.slice(1)}`;
+  // daylight saving: the box is greyed out where the zone has none, as in Windows
+  const y0 = new Date().getFullYear();
+  const dst = new Date(y0, 0, 1).getTimezoneOffset() !== new Date(y0, 6, 1).getTimezoneOffset();
+  // the zone's band on the map (NASA's world map, equirectangular, 180° W on the left)
+  const band = ((off / 60) * 15 + 180) / 360 * 100;
   return sheet(wm, ctx, {
     id: 'datetime', title: T.title, icon: 'clock', tabs: T.tabs, width: 440, height: 430,
     panes: [
       `<div class="xdt"><fieldset class="xfs"><legend>${esc(T.date)}</legend>${cal}</fieldset><fieldset class="xfs"><legend>${esc(T.time)}</legend>${clock}</fieldset></div>`,
-      `<p class="xsp-p">${esc(T.zone)} <b>${esc(tz)}</b></p><div class="xtz-map"></div>`,
+      `<select class="xtz-sel" disabled aria-label="${esc(T.zone)}"><option>${esc(zoneLabel)}</option></select><div class="xtz-map" role="img" aria-label="${esc(zoneLabel)}"><i style="left:${band.toFixed(2)}%"></i></div><label class="xchk${dst ? '' : ' off'}"><input type="checkbox"${dst ? ' checked' : ' disabled'}> ${esc(T.dst)}</label>`,
       `${check('ntp', T.sync, true)}<div class="xfield">${esc(T.server)} <select disabled><option>time.mohamedmelekchtourou.com</option></select><button type="button" class="xbtn" data-x="sync">${esc(T.now)}</button></div><p class="xsp-p" data-synced></p>`,
     ],
     init: (body, win) => {

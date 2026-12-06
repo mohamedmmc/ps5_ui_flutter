@@ -57,7 +57,7 @@ export function resolveCommand(ctx: Ctx, raw: string): string | null {
     cv: 'cv', readme: 'readme', 'lisez-moi': 'readme', sysdm: 'sysprops', 'sysdm.cpl': 'sysprops', 'desk.cpl': 'display', help: 'help', bsod: 'bsod',
     mspaint: 'paint', paint: 'paint', pbrush: 'paint', calc: 'calc', write: 'wordpad', wordpad: 'wordpad', msimn: 'outlook', outlook: 'outlook', nero: 'nero',
     dfrg: 'defrag', 'dfrg.msc': 'defrag', defrag: 'defrag', wupdmgr: 'update', taskmgr: 'taskmgr', 'main.cpl': 'mouse', 'mmsys.cpl': 'sounds', 'timedate.cpl': 'datetime',
-    epsxe: 'emu', eps5e: 'emu', psx: 'emu', ps5: 'emu', emulateur: 'emu', emulator: 'emu', drwtsn32: 'explorercrash', limewire: 'p2p', p2p: 'p2p', kazaa: 'p2p', emule: 'p2p',
+    epsxe: 'emu', eps5e: 'emu', psx: 'emu', ps5: 'emu', emulateur: 'emu', emulator: 'emu', drwtsn32: 'explorercrash', limewire: 'p2p', p2p: 'p2p', kazaa: 'p2p', emule: 'p2p', utorrent: 'p2p', bittorrent: 'p2p',
     tour: 'tour', tourstart: 'tour', visite: 'tour', pinball: 'pinball', flipper: 'pinball',
     'appwiz.cpl': 'addremove', 'nusrmgr.cpl': 'users', 'ncpa.cpl': 'netconn', 'control folders': 'folderopts',
     rstrui: 'sysrestore', 'restauration du système': 'sysrestore', 'system restore': 'sysrestore', bootcamp: 'bootcamp', 'boot camp': 'bootcamp', macos: 'bootcamp', mac: 'bootcamp', winver: 'about', gadgets: 'gadgets', sidebar: 'gadgets', 'ms-settings:': 'settings', settings: 'settings', 'ms-settings:windowsupdate': 'settings:update', anytime: 'anytime', wuapp: 'update',

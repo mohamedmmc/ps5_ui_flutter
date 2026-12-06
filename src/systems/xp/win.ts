@@ -22,6 +22,8 @@ export const V = {
   superbar: WIN === 'seven' || WIN === 'eleven',
   /** 7 and 11 snap windows to the edges of the screen. */
   snap: WIN === 'seven' || WIN === 'eleven',
+  /** The Facebook years (7 and 11): Facebook takes MSN's place, µTorrent LimeWire's, YouTube is on the desktop. */
+  fb: WIN === 'seven' || WIN === 'eleven',
   name: ({ xp: 'Windows XP', vista: 'Windows Vista', seven: 'Windows 7', eleven: 'Windows 11' } as const)[WIN],
   short: ({ xp: 'XP', vista: 'Vista', seven: '7', eleven: '11' } as const)[WIN],
   /** What `ver` prints in the command prompt. */
@@ -32,6 +34,14 @@ export const V = {
 
 /** The system's year with today's day and time (the tray clock, the calendar). */
 export function winDate(d = new Date()) { const x = new Date(d); x.setFullYear(V.year); return x; }
+
+/** The icon of the way to write to Mohamed: MSN / Windows Live Messenger, then Facebook. */
+export const MSG_ICON = V.fb ? 'facebook' : 'msn';
+/** The file-sharing program of the era: LimeWire (XP, Vista), then µTorrent (7, 11). */
+export const P2P = V.fb ? { name: 'µTorrent', icon: 'utorrent' } : { name: 'LimeWire', icon: 'limewire' };
+/** The sites of the era (7, 11), as Facebook and YouTube shortcuts on the desktop. */
+export const FB_URL = 'http://www.facebook.com/mohamedmelekchtourou';
+export const YT_URL = 'http://www.youtube.com/user/mohamedmelekchtourou';
 
 /** Display names of the other systems, for the doors (Boot Camp, upgrade, restore points). */
 export const SYS_NAME: Record<SystemId, string> = { xp: 'Windows XP', vista: 'Windows Vista', seven: 'Windows 7', eleven: 'Windows 11', mac: 'macOS', console: 'MMC Console' };
@@ -68,18 +78,19 @@ export function winStrings(lang: 'fr' | 'en'): Over {
       logonHint: 'Log on to explore the projects, or to write to Mohamed.',
       safeOff: 'The computer is off.', clickToRestart: 'Click or press a key to turn it back on.',
     };
-  if (V.aero) return { ...common, ...aero };
+  if (V.vista) return { ...common, ...aero };
+  if (V.seven) return { ...common, ...aero, msn: 'Facebook' };
   // Windows 11
   return {
     ...common, ...aero,
     ...(fr
       ? {
-        myComputer: 'Ce PC', recentDocs: 'Nos recommandations', allPrograms: 'Toutes les applications', msn: 'MSN Messenger', ie: 'Microsoft Edge', ieSub: 'Navigateur',
+        myComputer: 'Ce PC', recentDocs: 'Nos recommandations', allPrograms: 'Toutes les applications', msn: 'Facebook', ie: 'Microsoft Edge', ieSub: 'Navigateur',
         logOff: 'Se déconnecter', shutDown: 'Arrêter', loggingOff: 'Déconnexion', shuttingDown: 'Arrêt en cours', loggingOn: 'Bienvenue',
         toBegin: 'Se connecter', search: 'Rechercher', controlPanel: 'Panneau de configuration', help: 'Obtenir de l’aide',
       }
       : {
-        myComputer: 'This PC', recentDocs: 'Recommended', allPrograms: 'All apps', msn: 'MSN Messenger', ie: 'Microsoft Edge', ieSub: 'Browser',
+        myComputer: 'This PC', recentDocs: 'Recommended', allPrograms: 'All apps', msn: 'Facebook', ie: 'Microsoft Edge', ieSub: 'Browser',
         logOff: 'Sign out', shutDown: 'Shut down', loggingOff: 'Signing out', shuttingDown: 'Shutting down', loggingOn: 'Welcome',
         toBegin: 'Sign in', search: 'Search', controlPanel: 'Control Panel', help: 'Get Help',
       }),

@@ -63,8 +63,8 @@ export function openSettings(wm: WM, ctx: Ctx, start = '') {
         ${toggle('tbLeft', fr ? 'Alignement de la barre des tâches : à gauche' : 'Taskbar alignment: left', fr ? 'Les icônes au bord, comme avant' : 'The icons at the edge, as before', getSet().tbLeft)}
         ${card('appearance', fr ? 'Écran de veille' : 'Screen saver', fr ? 'Paramètres de l’écran de veille' : 'Screen saver settings', 'data-open="display"')}`;
     },
-    apps: () => [['ie', 'Microsoft Edge'], ['emu', 'ePS5e'], ['msn', S.msn], ['wmp', S.wmp], ['winamp', S.winamp], ['outlook', 'Outlook Express'], ['paint', 'Paint'], ['p2p', 'LimeWire'], ['pinball', fr ? 'Flipper MMC' : 'MMC Pinball'], ['minesweeper', S.minesweeper], ['solitaire', S.solitaire]]
-      .map(([t, n]) => card(t === 'p2p' ? 'limewire' : t === 'minesweeper' ? 'mine' : t === 'solitaire' ? 'cards' : t, n, fr ? 'Ouvrir' : 'Open', `data-open="${t}"`)).join('')
+    apps: () => [['ie', 'Microsoft Edge'], ['emu', 'ePS5e'], ['msn', S.msn], ['wmp', S.wmp], ['winamp', S.winamp], ['outlook', 'Outlook Express'], ['paint', 'Paint'], ['p2p', 'µTorrent'], ['pinball', fr ? 'Flipper MMC' : 'MMC Pinball'], ['minesweeper', S.minesweeper], ['solitaire', S.solitaire]]
+      .map(([t, n]) => card(t === 'p2p' ? 'utorrent' : t === 'msn' ? 'facebook' : t === 'minesweeper' ? 'mine' : t === 'solitaire' ? 'cards' : t, n, fr ? 'Ouvrir' : 'Open', `data-open="${t}"`)).join('')
       + card('addremove', fr ? 'Programmes et fonctionnalités' : 'Programs and Features', fr ? 'L’ancien Panneau de configuration' : 'The old Control Panel', 'data-open="addremove"'),
     accounts: () => `<div class="s11-hero"><span class="s11-av">${iconImg(getSet().userPic || (prof.pic ?? prof.id), 64)}</span><div><b>${esc(getSet().userName || prof.label)}</b><small>${fr ? 'Compte local · Administrateur' : 'Local account · Administrator'}</small></div></div>
       <label class="s11-card s11-field"><span><b>${fr ? 'Votre nom' : 'Your name'}</b><small>${fr ? 'Affiché dans le menu Démarrer' : 'Shown in Start'}</small></span><input class="s11-in" data-name value="${esc(getSet().userName || prof.label)}" maxlength="24"></label>

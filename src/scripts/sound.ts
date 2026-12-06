@@ -1,4 +1,4 @@
-// Synthesized UI sounds (Web Audio, nothing downloaded). Muted state lives on <html class="muted"> + localStorage.
+// UI sounds (Web Audio): synthesized, plus the recorded Windows ones (sample()). Muted state lives on <html class="muted"> + localStorage.
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 
@@ -46,6 +46,35 @@ export function unlock() {
     master.connect(ctx.destination);
   }
   if (ctx.state === 'suspended') ctx.resume();
+}
+
+const samples = new Map<string, Promise<AudioBuffer | null>>();
+/** Fetches and decodes a recorded sound once (the real Windows ones); null when the browser cannot read it. */
+export function loadSample(url: string) {
+  unlock();
+  if (!ctx) return Promise.resolve(null);
+  let p = samples.get(url);
+  if (!p) {
+    const c = ctx;
+    p = fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => c.decodeAudioData(b)).catch(() => null);
+    samples.set(url, p);
+  }
+  return p;
+}
+/** Plays a recorded sound through the same volume and mute as the synthesized ones; `fallback` if it cannot be read. */
+export function sample(url: string, { vol = 0.9, fallback }: { vol?: number; fallback?: () => void } = {}) {
+  if (!ctx || !master || isMuted()) return;
+  const c = ctx, m = master;
+  loadSample(url).then((buf) => {
+    if (!buf) { fallback?.(); return; }
+    if (isMuted()) return;
+    const s = c.createBufferSource();
+    s.buffer = buf;
+    const g = c.createGain();
+    g.gain.value = vol;
+    s.connect(g).connect(m);
+    s.start();
+  });
 }
 
 /** One synthesized note (also the building block of the boot manager and Windows XP sounds). */

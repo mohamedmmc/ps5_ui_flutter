@@ -399,9 +399,16 @@ export function overrideIcons(map: Record<string, string>) {
   Object.assign(R, map);
   cache.clear();
 }
-/** data: URI of an icon (falls back to the generic application icon). */
+/** The real icons of the running version (public/win/<version>/icons/<id>.png): they win over the drawn ones. */
+const FILES: Record<string, string> = {};
+export function useIconFiles(map: Record<string, string>) {
+  Object.assign(FILES, map);
+}
+/** URL of an icon: the real file when there is one, else the drawn one (falls back to the generic application icon). */
 export function iconUrl(name: string) {
-  const key = R[name] ? name : 'app';
+  if (FILES[name]) return FILES[name];
+  const key = R[name] ? name : FILES.app ? '' : 'app';
+  if (!key) return FILES.app;
   let u = cache.get(key);
   if (!u) {
     u = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(R[key])}`;

@@ -11,7 +11,7 @@ import { xsnd } from './sounds';
 import { recentProjects, type StartHooks, type StartMenu } from './start';
 import type { Ctx, XProject } from './types';
 import { esc } from './util';
-import { V } from './win';
+import { MSG_ICON, V } from './win';
 
 type Leaf = { label: string; sub?: string; icon: string; t?: string; act?: () => void };
 
@@ -191,7 +191,7 @@ export function createModernStart(root: HTMLElement, ctx: Ctx, hooks: StartHooks
       : [{ label: 'ePS5e', sub: fr ? 'Lancer la console PS5' : 'Launch the PS5 console', icon: 'emu', t: 'emu' }];
     const mfu: Leaf[] = [
       ...(V.vista ? [{ label: 'ePS5e', icon: 'emu', t: 'emu' }] : []),
-      { label: S.msn, icon: 'msn', t: 'msn' },
+      { label: S.msn, icon: MSG_ICON, t: 'msn' },
       { label: S.wmp, icon: 'wmp', t: 'wmp' },
       ...(V.vista ? [{ label: fr ? 'Galerie de photos Windows' : 'Windows Photo Gallery', icon: 'pictures', t: 'folder:pictures' }, { label: fr ? 'Volet Windows' : 'Windows Sidebar', icon: 'flip', t: 'gadgets' }] : [{ label: fr ? 'Prise en main' : 'Getting Started', icon: 'tour', t: 'tour' }, { label: 'Paint', icon: 'paint', t: 'paint' }]),
       { label: fr ? 'Flipper MMC' : 'MMC Pinball', icon: 'pinball', t: 'pinball' },
@@ -325,7 +325,7 @@ export function createModernStart(root: HTMLElement, ctx: Ctx, hooks: StartHooks
       { label: fr ? 'Démineur' : 'Minesweeper', icon: 'mine', t: 'minesweeper' },
       { label: fr ? 'Flipper' : 'Pinball', icon: 'pinball', t: 'pinball' },
       { label: 'Terminal', icon: 'cmd', t: 'cmd' },
-      { label: 'MSN', icon: 'msn', t: 'msn' },
+      { label: 'Facebook', icon: MSG_ICON, t: 'msn' },
       { label: 'Boot Camp', icon: 'bootcamp', t: 'bootcamp' },
       { label: fr ? 'Prise en main' : 'Tips', icon: 'tour', t: 'tour' },
     ];

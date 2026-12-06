@@ -7,7 +7,7 @@ import { popup, type MenuItem } from './menu';
 import { getSet, onSet, zoom } from './settings';
 import { xsnd } from './sounds';
 import { wallpaperCss } from './wallpaper';
-import { upgradeLabel, V, WALL_KEY } from './win';
+import { MSG_ICON, P2P, upgradeLabel, V, WALL_KEY, YT_URL } from './win';
 import type { Ctx } from './types';
 
 export type DeskIcon = { id: string; label: string; icon: string; target: string; shortcut?: boolean; system?: boolean; ghost?: boolean };
@@ -32,10 +32,12 @@ export function desktopIcons(ctx: Ctx): DeskIcon[] {
     { id: 'projects', label: S.myProjects, icon: 'projects', target: 'folder:projects', system: true },
     { id: 'cv', label: S.cv, icon: 'pdf', target: 'cv' },
     { id: 'ie', label: S.ie, icon: 'ie', target: 'ie', shortcut: true },
-    { id: 'msn', label: S.msn, icon: 'msn', target: 'msn', shortcut: true },
+    { id: 'msn', label: S.msn, icon: MSG_ICON, target: 'msn', shortcut: true },
+    { id: 'youtube', label: 'YouTube', icon: 'youtube', target: `ie:${YT_URL}`, shortcut: true },
     { id: 'wmp', label: S.wmp, icon: 'wmp', target: 'wmp', shortcut: true },
     { id: 'winamp', label: S.winamp, icon: 'winamp', target: 'winamp', shortcut: true },
     { id: 'limewire', label: 'LimeWire', icon: 'limewire', target: 'p2p', shortcut: true },
+    { id: 'utorrent', label: 'µTorrent', icon: 'utorrent', target: 'p2p', shortcut: true },
     { id: 'emu', label: 'ePS5e', icon: 'emu', target: 'emu:auto', shortcut: true },
     // the doors: Boot Camp restarts into macOS, the upgrade boots the next Windows (Windows Update, Anytime Upgrade)
     { id: 'bootcamp', label: fr ? 'Redémarrer sous macOS' : 'Restart in macOS', icon: 'bootcamp', target: 'bootcamp' },
@@ -45,8 +47,9 @@ export function desktopIcons(ctx: Ctx): DeskIcon[] {
   return list;
 }
 
-/** Shortcuts of an era: LimeWire and Winamp left the desktops after Vista (they stay in Start › All Programs). */
-const ERA_ONLY: Record<string, string[]> = { limewire: ['xp', 'vista'], winamp: ['xp', 'vista', 'seven'] };
+/** Shortcuts of an era: LimeWire left the desktops after Vista (µTorrent took its place, Facebook MSN's, and YouTube
+ * came), Winamp after 7. */
+const ERA_ONLY: Record<string, string[]> = { limewire: ['xp', 'vista'], utorrent: ['seven', 'eleven'], youtube: ['seven', 'eleven'], winamp: ['xp', 'vista', 'seven'] };
 
 const touch = () => matchMedia('(hover: none)').matches;
 const STEP_X = 84, STEP_Y = 84, X0 = 4, Y0 = 6;
@@ -324,7 +327,7 @@ export function createDesktop(root: HTMLElement, ctx: Ctx, hooks: { onBackground
         ...(d.id === 'bin' ? [{ label: fr ? 'Vider la Corbeille' : 'Empty Recycle Bin', action: () => ctx.open('bin') }] : []),
         { sep: true },
         { label: fr ? 'Envoyer vers' : 'Send To', sub: [
-          { label: fr ? 'Destinataire (MSN Messenger)' : 'Mail Recipient (MSN Messenger)', icon: 'msn', action: () => ctx.open('msn') },
+          { label: V.fb ? (fr ? 'Destinataire (Facebook)' : 'Mail Recipient (Facebook)') : fr ? 'Destinataire (MSN Messenger)' : 'Mail Recipient (MSN Messenger)', icon: MSG_ICON, action: () => ctx.open('chat') },
           { label: fr ? 'Dossier compressé' : 'Compressed (zipped) Folder', icon: 'folder', action: async () => { const { msgbox } = await import('./dialogs'); msgbox(ctx.wm(), S, { title: fr ? 'Dossiers compressés' : 'Compressed Folders', text: fr ? 'Compression terminée : 0 Ko gagné. Ce projet était déjà optimisé.' : 'Compression done: 0 KB saved. This project was already optimized.', icon: 'info' }); } },
         ] },
         { sep: true },

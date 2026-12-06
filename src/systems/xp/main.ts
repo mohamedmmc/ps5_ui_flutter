@@ -22,7 +22,7 @@ import { overrideSounds, xsnd } from './sounds';
 import { loadTheme } from './theme';
 import type { Ctx, XData } from './types';
 import { defaultWall, useWallpapers, wallpaperCss } from './wallpaper';
-import { V, WALL_KEY, WIN, winStrings } from './win';
+import { FB_URL, V, WALL_KEY, WIN, winStrings } from './win';
 import { WM } from './wm';
 
 function loadCss(href: string) {
@@ -249,7 +249,9 @@ export async function mountXp() {
       case 'wmp': (await import('./apps/media')).openWmp(wm, ctx, tail); return;
       case 'winamp': (await import('./apps/media')).openWinamp(wm, ctx); return;
       case 'ie': (await import('./apps/net')).openIe(wm, ctx, tail); return;
-      case 'msn': (await import('./apps/net')).openMsn(wm, ctx); return;
+      // MSN (XP, Vista); from 7 on, Facebook in the browser, whose chat opens the same conversations
+      case 'msn': if (V.fb) (await import('./apps/net')).openIe(wm, ctx, FB_URL); else (await import('./apps/net')).openMsn(wm, ctx); return;
+      case 'chat': (await import('./apps/net')).openMsn(wm, ctx, (arg || 'me') as 'me' | 'oiia' | 'landy'); return;
       case 'minesweeper': (await import('./apps/minesweeper')).openMinesweeper(wm, ctx); return;
       case 'solitaire': (await import('./apps/solitaire')).openSolitaire(wm, ctx); return;
       case 'bin': (await import('./apps/extras')).openBin(wm, ctx); return;
