@@ -107,6 +107,10 @@ export const MICONS: Record<string, string> = {
   mouse: svg(`${plate('url(#a)')}<rect x="44" y="28" width="40" height="72" rx="20" fill="#fff"/><path d="M64 28v24M44 52h40" stroke="#c2c6cc" stroke-width="2"/><rect x="61" y="36" width="6" height="11" rx="3" fill="#9aa0a8"/>`,
     lin('a', '#d9dde3', '#9aa0a9')),
 };
+// Windows XP's door to the Mac (src/systems/xp/apps/leopard.ts) still asks for Leopard's Dashboard and Front Row:
+// their Big Sur heirs answer, the widgets and TV.
+MICONS.dashboard = MICONS.notif;
+MICONS.frontrow = MICONS.tv;
 
 /** The Calendar icon carries the date, as on the Mac: the month in red, the day in big figures. */
 export function calIcon(d: Date, lang: string) {

@@ -134,7 +134,7 @@
 @media (hover: none) { .md-l { display: none; } }
 /* the stack of projects: a fan, labels on the left; or a grid */
 .m-stack { position: absolute; z-index: 8500; width: 0; }
-.m-stack:not(.grid) .ms-i, .m-stack:not(.grid) .ms-more { position: absolute; right: -28px; bottom: calc(var(--k) * 62px); transform: translateX(calc(var(--k) * var(--k) * 1.5px)) rotate(calc(var(--k) * 1.3deg)); transform-origin: 100% 100%; }
+.m-stack:not(.grid) .ms-i, .m-stack:not(.grid) .ms-more { position: absolute; right: -28px; bottom: calc(var(--k) * 62px + 10px); transform: translateX(calc(var(--k) * var(--k) * 1.5px)) rotate(calc(var(--k) * 1.3deg)); transform-origin: 100% 100%; }
 .ms-i { all: unset; display: flex; align-items: center; gap: 8px; cursor: default; }
 .ms-i .mi { filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45)); }
 .ms-l { max-width: 220px; overflow: hidden; text-overflow: ellipsis; padding: 2px 10px; border-radius: 6px; background: var(--glass); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: var(--txt); font-size: 13px; white-space: nowrap; box-shadow: 0 0 0 0.5px var(--glass-line); }
