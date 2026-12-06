@@ -96,16 +96,15 @@ const homeOther = paths.home[other];
             <span class="glow" />
             <span class="face"><img src={media.get(p.slug)!.tile} width="150" height="150" alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" /></span>
             {dlcOf(p.slug).length > 0 && <span class="dlc-chip" aria-hidden="true">+{dlcOf(p.slug).length}<span> {u.dlc}</span></span>}
-            <span class="label">{p.name}{dlcOf(p.slug).length > 0 && <span class="lbl-dlc">+{dlcOf(p.slug).length} {u.dlc}</span>}</span>
             <span class="tip" aria-hidden="true">{p.name}</span>
           </a>
         </li>
       ))}
       <li class="tile folder" style={`--i:${live.length}`}>
-        <a href={paths.library[lang]} data-folder={0} aria-label={u.libraryTile} tabindex="-1"><span class="face"><Icon name="grid" /></span><span class="label">{u.libraryTile}</span><span class="tip" aria-hidden="true">{u.libraryTile}</span></a>
+        <a href={paths.library[lang]} data-folder={0} aria-label={u.libraryTile} tabindex="-1"><span class="face"><Icon name="grid" /></span><span class="tip" aria-hidden="true">{u.libraryTile}</span></a>
       </li>
       <li class="tile folder" style={`--i:${live.length + 1}`}>
-        <a href={`${paths.library[lang]}#classiques`} data-folder={1} aria-label={u.libraryClassics} tabindex="-1"><span class="face"><Icon name="folder" /></span><span class="label">{u.libraryClassics}</span><span class="tip" aria-hidden="true">{u.libraryClassics}</span></a>
+        <a href={`${paths.library[lang]}#classiques`} data-folder={1} aria-label={u.libraryClassics} tabindex="-1"><span class="face"><Icon name="folder" /></span><span class="tip" aria-hidden="true">{u.libraryClassics}</span></a>
       </li>
     </ul>
   </nav>

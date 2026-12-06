@@ -493,6 +493,10 @@ function desktop(root: HTMLElement, D: XData, S: MStrings, startPath: string, fi
   });
   desk.addEventListener('dblclick', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.m-dicon'); if (b && !coarse()) open(b.dataset.t!); });
   desk.addEventListener('keydown', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.m-dicon'); if (b && e.key === 'Enter') open(b.dataset.t!); });
+  // A click anywhere else (the wallpaper, a window, the Dock) lets go of the selected icon, as on a Mac.
+  root.addEventListener('pointerdown', (e) => {
+    if (!(e.target as HTMLElement).closest('.m-dicon')) desk.querySelectorAll('.m-dicon.sel').forEach((x) => x.classList.remove('sel'));
+  });
 
   // ---------- restart, log out, travel ----------
   async function restart() {

@@ -39,7 +39,6 @@ export function initConsole() {
   let swapTimer = 0;
   let launching = false;
   let scrubT = 0;
-  let prevIdx = -1;
   const hubEl = $('[data-hub]');
   const playIcon = `<svg class="i fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.4v13.2l10.6-6.6z"/></svg>`;
   const renderHub = (p: P) => {
@@ -117,11 +116,10 @@ export function initConsole() {
   const layoutRow = () => {
     const li = lis[idx];
     if (!li) return;
-    if (mobile()) { row.style.transform = ''; row.style.setProperty('--label-w', '0px'); lis.forEach((x) => x.classList.remove('before')); return; }
-    const label = $('.label', li) as HTMLElement;
-    row.style.setProperty('--label-w', `${label.offsetWidth + 40}px`);
-    // Resting size from a tile that is neither growing (selected) nor shrinking (previously selected).
-    const rest = lis.find((x, k) => k !== idx && k !== prevIdx)?.offsetWidth ?? 96;
+    if (mobile()) { row.style.transform = ''; lis.forEach((x) => x.classList.remove('before')); return; }
+    // Resting size: the smallest tile other than the selected one. Tiles that are still shrinking (one selected a
+    // moment ago, as with a quick double press) are larger, so they never count.
+    const rest = Math.min(...lis.filter((x, k) => k !== idx).map((x) => x.offsetWidth), 96);
     const gap = parseFloat(getComputedStyle(row).columnGap) || 16;
     row.style.transform = `translateX(${-idx * (rest + gap)}px)`;
     lis.forEach((x, k) => { x.classList.toggle('before', k < idx); x.classList.toggle('prev', k === idx - 1); });
@@ -160,7 +158,6 @@ export function initConsole() {
   function focus(i: number, opts: { sound?: boolean; scroll?: boolean; fast?: boolean } = {}) {
     i = Math.max(0, Math.min(items.length - 1, i));
     if (i === idx && lis[i].classList.contains('focus')) return;
-    prevIdx = idx;
     idx = i;
     const isFolder = i >= N;
     lis.forEach((x, k) => x.classList.toggle('focus', k === i));

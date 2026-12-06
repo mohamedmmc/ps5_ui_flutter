@@ -93,7 +93,9 @@ html.calm .m-aurora::after { animation: none; }
 .m-dicon span { padding: 1px 6px; border-radius: 9px; color: #fff; font-size: 12px; font-weight: 700; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
 .m-dicon.sel .mi { background: rgba(0, 0, 0, 0.28); border-radius: 6px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35); }
 .m-dicon.sel span { background: #3d72d6; text-shadow: none; }
-.m-layer { position: absolute; left: 0; right: 0; top: 22px; bottom: 0; z-index: 10; }
+/* The windows' layer covers the desktop: only the windows themselves catch the pointer, so the icons stay clickable. */
+.m-layer { position: absolute; left: 0; right: 0; top: 22px; bottom: 0; z-index: 10; pointer-events: none; }
+.m-layer > * { pointer-events: auto; }
 
 /* ---------- the Dock: a glass shelf ---------- */
 .m-dock { position: absolute; left: 50%; bottom: 0; z-index: 8000; transform: translateX(-50%); padding: 0 18px; }
