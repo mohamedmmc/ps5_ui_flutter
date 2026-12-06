@@ -6,7 +6,7 @@ export type Lang = 'fr' | 'en';
 
 export const SYSTEMS: { id: SystemId; year: number; name: Record<Lang, string>; soon?: boolean }[] = [
   { id: 'xp', year: 2005, name: { fr: 'Microsoft Windows XP Édition MMC', en: 'Microsoft Windows XP MMC Edition' } },
-  { id: 'mac', year: 2007, name: { fr: 'Mac OS X Leopard Édition MMC', en: 'Mac OS X Leopard MMC Edition' } },
+  { id: 'mac', year: 2021, name: { fr: 'macOS Big Sur Édition MMC', en: 'macOS Big Sur MMC Edition' } },
   { id: 'console', year: 2026, name: { fr: 'MMC Console', en: 'MMC Console' } },
 ];
 
