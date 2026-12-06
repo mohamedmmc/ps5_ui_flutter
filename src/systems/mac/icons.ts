@@ -1,7 +1,7 @@
-// The icons of macOS Big Sur, édition MMC. The core app icons (Finder, Mail, Photos, TV, Contacts, Preview,
-// System Preferences, Time Machine, Mission Control, Trash, Terminal) are Apple's originals, extracted from macOS
-// and served as WebP files. The rest (Launchpad, Calendar, folders, disks, Parallels, Remote Play, the console
-// and the preference panes) are drawn for the site in the manner of 2020.
+// The icons of macOS Big Sur, édition MMC. The app and system icons (Finder, Mail, Photos, TV, Contacts,
+// Preview, System Preferences, Time Machine, Mission Control, Trash, Terminal, Launchpad, Macintosh HD) are
+// Apple's originals, extracted from macOS and served as WebP files. The rest (Calendar, folders, Windows/console
+// disks, Parallels, Remote Play and the preference panes) are drawn for the site in the manner of 2020.
 
 /** A superellipse (n = 5), the squircle of Big Sur's icons: 104 px wide in a 128 px box. */
 function squircle(o = 12, s = 104, n = 5) {
@@ -32,9 +32,7 @@ const disk = (face: string, defs = '') => svg(`<g filter="url(#sh)"><rect x="14"
 
 export const MICONS: Record<string, string> = {
   finder: '/media/mac/finder.webp',
-  // Launchpad: a silver plate, nine coloured tiles
-  launchpad: svg(`${plate('url(#a)')}${['#ff5f57', '#ffbd2e', '#28c840', '#22b7f0', '#5b6cff', '#bf5af2', '#ff6fb0', '#ff9f0a', '#64d2a5'].map((c, i) => `<rect x="${33 + (i % 3) * 22}" y="${33 + Math.floor(i / 3) * 22}" width="18" height="18" rx="5" fill="${c}"/>`).join('')}`,
-    lin('a', '#f5f6f8', '#b9bcc4')),
+  launchpad: '/media/mac/launchpad.webp',
   mail: '/media/mac/mail.webp',
   photos: '/media/mac/photos.webp',
   tv: '/media/mac/tv.webp',
@@ -54,10 +52,9 @@ export const MICONS: Record<string, string> = {
   appsFolder: folderWith('<path d="M52 92l12-30 12 30M57 80h14" fill="none" stroke="#2f86d6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>'),
   desktopFolder: folderWith('<rect x="48" y="62" width="32" height="22" rx="3" fill="none" stroke="#2f86d6" stroke-width="3.5" opacity=".75"/><path d="M58 90h12" stroke="#2f86d6" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>'),
   recentsFolder: folderWith('<circle cx="64" cy="75" r="15" fill="none" stroke="#2f86d6" stroke-width="3.5" opacity=".75"/><path d="M64 66v10l6 4" fill="none" stroke="#2f86d6" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>'),
-  // the internal drive: silver, a slit and a green light
-  hd: disk('<rect x="26" y="80" width="46" height="5" rx="2.5" fill="#8c939b"/><circle cx="100" cy="82" r="3.5" fill="#34c759"/>'),
-  // the startup disks: Big Sur, Windows, the console
-  diskMac: disk(`<g transform="translate(51 46) scale(.27)"><path d="${APPLE}" fill="#6a7078"/></g>`),
+  hd: '/media/mac/macintoshhd.webp',
+  // the startup disks: Big Sur (the real Macintosh HD icon), Windows, the console
+  diskMac: '/media/mac/macintoshhd.webp',
   diskWin: disk('<g transform="translate(50 46)"><rect width="13" height="13" rx="1" fill="#2a8de0"/><rect x="15" width="13" height="13" rx="1" fill="#2a8de0"/><rect y="15" width="13" height="13" rx="1" fill="#2a8de0"/><rect x="15" y="15" width="13" height="13" rx="1" fill="#2a8de0"/></g>'),
   diskConsole: svg(`<g filter="url(#sh)"><rect x="14" y="34" width="100" height="64" rx="10" fill="url(#a)"/></g><circle cx="64" cy="68" r="15" fill="none" stroke="#fff" stroke-width="5"/><circle cx="64" cy="47" r="4" fill="#8fb8ff"/>`, lin('a', '#2c2f36', '#0c0d10')),
   // Parallels Desktop (an homage, drawn for the site): a pale plate, a virtual screen with its own desktop, and the two red
