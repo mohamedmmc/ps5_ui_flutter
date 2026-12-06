@@ -1,5 +1,5 @@
 // The time tunnel, shared by every system. The screen opens into a tunnel and flies through the eras of the
-// portfolio's systems (1995, 2005 Windows XP, 2007 Mac, 2013, 2020, 2026 the console), forwards or backwards in time,
+// portfolio's systems (1995, 2005 Windows XP, 2007, 2013, 2021 the Mac, 2026 the console), forwards or backwards in time,
 // with the project's icon waiting at the end. Polygons and big pixels in the past, glowing circles in the future.
 // The first trip plays in full, the next ones are shorter; a click or a key skips to the arrival; in calm mode it is a
 // plain fade. It resolves on a black screen, and the caller boots the system of the arrival year.
@@ -11,7 +11,7 @@ export const ERAS = [
   { year: 2005, res: '480p', h: 480, sides: 10 },
   { year: 2007, res: '720p', h: 720, sides: 20 },
   { year: 2013, res: '1080p', h: 1080, sides: 48 },
-  { year: 2020, res: '4K', h: 2160, sides: 0 },
+  { year: 2021, res: '4K', h: 2160, sides: 0 },
   { year: 2026, res: 'MMC', h: 2160, sides: 0 },
 ];
 
@@ -27,7 +27,7 @@ export type TunnelOpts = {
   sound?: boolean;
   /** Accessible name of the overlay. */
   label?: string;
-  /** The colour of the arrival's light, as "r,g,b" (by default violet for 2007, the Mac's Aurora, else white). */
+  /** The colour of the arrival's light, as "r,g,b" (by default violet for 2021, the Mac's Big Sur dusk, else white). */
   tint?: string;
 };
 
@@ -61,7 +61,7 @@ export function timeTunnel(o: TunnelOpts): Promise<void> {
     const LIGHT = full ? 0.5 : 0.3, DARK = full ? 0.45 : 0.3;
     const END = stops.length * ERA_S;
     const sound = o.sound !== false;
-    const tint = o.tint ?? (o.to === 2007 ? '178,120,255' : '255,255,255');
+    const tint = o.tint ?? (o.to === 2021 ? '178,120,255' : '255,255,255');
 
     const cv = el.querySelector('canvas') as HTMLCanvasElement;
     const g = cv.getContext('2d')!;

@@ -6,6 +6,7 @@
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import { t, paths, person, cvOf } from '../i18n';
+import { yearOf } from '../systems/registry';
 import type { Lang } from '../data/projects';
 import photo from '../assets/me/melek.jpg';
 
@@ -13,10 +14,11 @@ interface Props { lang: Lang; otherHref: string }
 const { lang, otherHref } = Astro.props;
 const u = t(lang);
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
+const macYear = yearOf('mac');
 const visitors = Object.fromEntries((u.profiles as unknown as string[][]).map(([id, label]) => [id, label]));
 ---
 <div class="tools">
-  <!-- The ways back in time, in plain sight: the time tunnel (src/systems/tunnel.ts) back to 2005 or 2007, then XP or
+  <!-- The ways back in time, in plain sight: the time tunnel (src/systems/tunnel.ts) back to 2005 or 2021, then XP or
        the Mac on this same page. F8, Power and Settings still open the boot manager. -->
   <div class="os-seg" role="group" aria-label={u.osTravel}>
   <button class="os-pill" type="button" data-switch-os="xp" data-tunnel-label={u.tunnelToXp} aria-label={u.osPillTitle} title={u.osPillTitle}>
@@ -25,7 +27,7 @@ const visitors = Object.fromEntries((u.profiles as unknown as string[][]).map(([
   </button>
   <button class="os-pill os-mac" type="button" data-switch-os="mac" data-tunnel-label={u.tunnelToMac} aria-label={u.osPillMacTitle} title={u.osPillMacTitle}>
     <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 27C44 23 36 20 28 21C12 23 4 36 4 52C4 72 16 94 28 96C35 97 40 93 50 93C60 93 65 97 72 96C82 94 90 80 94 70C84 65 78 56 79 46C80 38 85 32 90 29C84 22 76 20 70 21C62 21 56 24 50 27ZM50 22C49 12 56 4 66 2C67 12 60 20 50 22Z" fill="currentColor"/></svg>
-    <span class="os-long">Mac OS X <i>· 2007</i></span><span class="os-mid">Mac <i>· 2007</i></span><span class="os-short">Mac</span>
+    <span class="os-long">macOS Big Sur <i>· {macYear}</i></span><span class="os-mid">Mac <i>· {macYear}</i></span><span class="os-short">Mac</span>
   </button>
   </div>
   <button class="tool" type="button" data-search-open aria-label={u.search} title={u.search} aria-haspopup="dialog"><Icon name="search" /></button>
