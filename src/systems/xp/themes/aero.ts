@@ -1,6 +1,7 @@
 // Aero, shared by Vista and 7: the glass orb of the Start button, the icons redrawn the Vista way (deeper, glossier,
-// three-quarter views), and the version's logo. Everything is drawn here, in SVG; no Microsoft file is used.
+// three-quarter views), and the version's logo. Drawn in SVG; the version's real files (real.ts) win where they exist.
 import { flagSvg } from '../icons';
+import { real } from '../real';
 
 type Stop = [number, string];
 const lg = (id: string, x1: number, y1: number, x2: number, y2: number, stops: Stop[]) =>
@@ -11,6 +12,9 @@ const svg = (defs: string, body: string, vb = '0 0 48 48') => `<svg xmlns="http:
 
 /** The Start orb: a glass pearl, the flag inside. `tint`: Vista's is black glass, 7's a deep blue one. */
 export function orbSvg(id: string, tint: 'black' | 'blue') {
+  // the real orb, in its three states (normal, hover, pressed), cross-faded by the CSS
+  const L = real()?.logos;
+  if (L?.orb) return `<span class="w-orb w-orb-real" aria-hidden="true">${[L.orb, L.orbHover, L.orbPressed].map((u, i) => u ? `<img class="o${i}" src="${u}" alt="" draggable="false">` : '').join('')}</span>`;
   const p = (k: string) => `${id}${k}`;
   const [a, b, c] = tint === 'black' ? ['#5d7a96', '#14202c', '#020406'] : ['#7fc3f0', '#1b5d9c', '#062a52'];
   return `<svg class="w-orb" viewBox="0 0 64 64" aria-hidden="true"><defs>
@@ -28,6 +32,9 @@ export function orbSvg(id: string, tint: 'black' | 'blue') {
 
 /** « Windows » and the version's word, as on the boxes of the time (Vista: a thin wordmark; 7: « 7 » in a heavier cut). */
 export function aeroBrand(id: string, word: string, sub: string, cls = '') {
+  // the real wordmark, its text turned white for the dark screens it sits on
+  const logo = real()?.logos.wordmarkLight;
+  if (logo) return `<div class="w-brand w-brand-real ${cls}"><img class="w-brand-img" src="${logo}" alt="Windows ${word}" draggable="false">${sub ? `<em>${sub}</em>` : ''}</div>`;
   return `<div class="w-brand ${cls}">${flagSvg(id, 'w-brand-flag')}<div class="w-brand-w"><b>Windows<span>${word}</span></b>${sub ? `<em>${sub}</em>` : ''}</div></div>`;
 }
 

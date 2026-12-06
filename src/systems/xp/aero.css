@@ -194,6 +194,10 @@
 .w-brand-w b { font: 300 42px/1 'Segoe UI Light', 'MMC Segoe Light', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif; letter-spacing: -0.01em; white-space: nowrap; }
 .w-brand-w b span { margin-left: 0.24em; }
 .w-brand-w em { margin-top: 4px; font: 400 14px 'Segoe UI', 'MMC Segoe', system-ui, sans-serif; font-style: normal; opacity: 0.85; }
+/* the version's real logo (real.ts), the edition under it */
+.w-brand-real { flex-direction: column; align-items: flex-end; gap: 2px; }
+.w-brand-img { display: block; width: 280px; max-width: 70vw; height: auto; }
+.w-brand-real em { margin-right: 4px; font: 400 14px 'Segoe UI', 'MMC Segoe', system-ui, sans-serif; opacity: 0.85; }
 
 /* ---------- welcome screen (log on) and the session screens ---------- */
 .xl-m { grid-template-rows: 1fr 76px; color: #fff; font-family: 'Segoe UI', 'MMC Segoe', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif; }
@@ -298,6 +302,15 @@
 #xp.w-aero .w-orb { position: absolute; left: 5px; top: 50%; width: 44px; height: 44px; margin-top: -22px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); transition: filter 0.25s; }
 #xp.w-aero .xp-start:hover .w-orb, #xp.w-aero .xp-start:focus-visible .w-orb { filter: drop-shadow(0 0 7px rgba(120, 215, 255, 0.95)) brightness(1.18); }
 #xp.w-aero .xp-start.on .w-orb { filter: drop-shadow(0 0 5px rgba(120, 215, 255, 0.9)) brightness(0.9); }
+/* the real orb (real.ts): its own hover and pressed pictures instead of the glow */
+#xp.w-aero .w-orb-real { filter: none; }
+.w-orb-real img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.25s; }
+.w-orb-real .o1, .w-orb-real .o2 { opacity: 0; }
+#xp.w-aero .xp-start:hover .w-orb-real, #xp.w-aero .xp-start:focus-visible .w-orb-real, #xp.w-aero .xp-start.on .w-orb-real { filter: none; }
+#xp.w-aero .xp-start:hover .w-orb-real .o1, #xp.w-aero .xp-start:focus-visible .w-orb-real .o1 { opacity: 1; }
+#xp.w-aero .xp-start.on .w-orb-real .o2 { opacity: 1; }
+#xp.w-aero .xp-start.on .w-orb-real .o1 { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .w-orb-real img { transition: none; } }
 #xp.w-aero .xp-start:focus-visible { outline: 0; }
 
 /* the taskbar's popups (thumbnails, the tray menus) */

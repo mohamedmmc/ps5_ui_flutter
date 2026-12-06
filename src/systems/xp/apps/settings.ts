@@ -5,6 +5,7 @@
 import { isMuted, setMuted, setVolume } from '../../../scripts/sound';
 import { msgbox } from '../dialogs';
 import { flagSvg, iconImg } from '../icons';
+import { real } from '../real';
 import { getSet, setSet, type Settings } from '../settings';
 import { xsnd } from '../sounds';
 import type { Ctx } from '../types';
@@ -151,8 +152,8 @@ export function openDisplay(wm: WM, ctx: Ctx) {
   const F = fr(ctx);
   const s = getSet();
   const T = F
-    ? { title: 'Propriétés de Affichage', tabs: ['Thèmes', 'Bureau', 'Écran de veille', 'Apparence', 'Paramètres'], theme: 'Un thème est un arrière-plan avec un ensemble de sons, d’icônes et d’autres éléments pour personnaliser votre ordinateur.', themeName: 'Windows XP (Édition MMC)', bg: 'Arrière-plan :', animated: 'animé', mine: 'Mon dessin (Paint)', saver: 'Écran de veille', wait: 'Délai :', minutes: 'minutes', preview: 'Aperçu', settings: 'Paramètres', text: 'Texte :', style: 'Fenêtres et boutons :', styleXp: 'Style Windows XP', styleClassic: 'Style Windows classique', scheme: 'Jeu de couleurs :', blue: 'Par défaut (bleu)', olive: 'Vert olive', silver: 'Argent', effects: 'Effets…', smooth: 'Utiliser la méthode suivante pour lisser les bords des polices écran : ClearType', res: 'Résolution de l’écran', less: 'Moins', more: 'Plus', depth: 'Qualité couleur', d16: 'Moyenne (16 bits)', d32: 'Optimale (32 bits)', pixels: 'pixels', none: '(Aucun)' }
-    : { title: 'Display Properties', tabs: ['Themes', 'Desktop', 'Screen Saver', 'Appearance', 'Settings'], theme: 'A theme is a background plus a set of sounds, icons, and other elements to help you personalize your computer.', themeName: 'Windows XP (MMC Edition)', bg: 'Background:', animated: 'animated', mine: 'My drawing (Paint)', saver: 'Screen saver', wait: 'Wait:', minutes: 'minutes', preview: 'Preview', settings: 'Settings', text: 'Text:', style: 'Windows and buttons:', styleXp: 'Windows XP style', styleClassic: 'Windows Classic style', scheme: 'Color scheme:', blue: 'Default (blue)', olive: 'Olive Green', silver: 'Silver', effects: 'Effects…', smooth: 'Use the following method to smooth edges of screen fonts: ClearType', res: 'Screen resolution', less: 'Less', more: 'More', depth: 'Color quality', d16: 'Medium (16 bit)', d32: 'Highest (32 bit)', pixels: 'pixels', none: '(None)' };
+    ? { title: 'Propriétés de Affichage', tabs: ['Thèmes', 'Bureau', 'Écran de veille', 'Apparence', 'Paramètres'], theme: 'Un thème est un arrière-plan avec un ensemble de sons, d’icônes et d’autres éléments pour personnaliser votre ordinateur.', themeName: `${V.name} (Édition MMC)`, bg: 'Arrière-plan :', animated: 'animé', mine: 'Mon dessin (Paint)', saver: 'Écran de veille', wait: 'Délai :', minutes: 'minutes', preview: 'Aperçu', settings: 'Paramètres', text: 'Texte :', style: 'Fenêtres et boutons :', styleXp: 'Style Windows XP', styleClassic: 'Style Windows classique', scheme: 'Jeu de couleurs :', blue: 'Par défaut (bleu)', olive: 'Vert olive', silver: 'Argent', effects: 'Effets…', smooth: 'Utiliser la méthode suivante pour lisser les bords des polices écran : ClearType', res: 'Résolution de l’écran', less: 'Moins', more: 'Plus', depth: 'Qualité couleur', d16: 'Moyenne (16 bits)', d32: 'Optimale (32 bits)', pixels: 'pixels', none: '(Aucun)' }
+    : { title: 'Display Properties', tabs: ['Themes', 'Desktop', 'Screen Saver', 'Appearance', 'Settings'], theme: 'A theme is a background plus a set of sounds, icons, and other elements to help you personalize your computer.', themeName: `${V.name} (MMC Edition)`, bg: 'Background:', animated: 'animated', mine: 'My drawing (Paint)', saver: 'Screen saver', wait: 'Wait:', minutes: 'minutes', preview: 'Preview', settings: 'Settings', text: 'Text:', style: 'Windows and buttons:', styleXp: 'Windows XP style', styleClassic: 'Windows Classic style', scheme: 'Color scheme:', blue: 'Default (blue)', olive: 'Olive Green', silver: 'Silver', effects: 'Effects…', smooth: 'Use the following method to smooth edges of screen fonts: ClearType', res: 'Screen resolution', less: 'Less', more: 'More', depth: 'Color quality', d16: 'Medium (16 bit)', d32: 'Highest (32 bit)', pixels: 'pixels', none: '(None)' };
   const savers: [Settings['saver'], string][] = F
     ? [['none', T.none], ['pipes', 'Tuyaux 3D'], ['stars', 'Vol dans l’espace'], ['mystify', 'Mystify'], ['text3d', 'Texte 3D'], ['slides', 'Diaporama Mes images'], ['xp', V.name]]
     : [['none', T.none], ['pipes', '3D Pipes'], ['stars', 'Starfield'], ['mystify', 'Mystify'], ['text3d', '3D Text'], ['slides', 'My Pictures Slideshow'], ['xp', V.name]];
@@ -455,10 +456,13 @@ export function openUsers(wm: WM, ctx: Ctx) {
   const { D } = ctx;
   const F = fr(ctx);
   const prof = D.profiles.find((p) => p.id === ctx.profile) ?? D.profiles[0];
-  const pics = ['recruiter', 'client', 'dev', 'player', 'avChess', 'avGuitar', 'avCat', 'avRocket'];
+  // the version's real account pictures, all of them, as Windows offered them; else the drawn ones
+  // (« pic:<name> »: the choice follows the visitor to another version, which shows its own picture of that name)
+  const realPics = Object.keys(real()?.pics ?? {}).filter((k) => k !== 'default' && k !== 'guest').map((k) => `pic:${k}`);
+  const pics = realPics.length ? realPics : ['recruiter', 'client', 'dev', 'player', 'avChess', 'avGuitar', 'avCat', 'avRocket'];
   const T = F
-    ? { title: 'Comptes d’utilisateurs', pick: 'Choisir une tâche…', name: 'Changer mon nom', pic: 'Changer mon image', saveName: 'Changer le nom', savePic: 'Changer l’image', admin: 'Administrateur de l’ordinateur', hint: 'Le nouveau nom apparaîtra dans le menu Démarrer et sur MSN.' }
-    : { title: 'User Accounts', pick: 'Pick a task…', name: 'Change my name', pic: 'Change my picture', saveName: 'Change Name', savePic: 'Change Picture', admin: 'Computer administrator', hint: 'The new name will appear in the Start menu and on MSN.' };
+    ? { title: 'Comptes d’utilisateurs', pick: 'Choisir une tâche…', name: 'Changer mon nom', pic: 'Changer mon image', saveName: 'Changer le nom', savePic: 'Changer l’image', admin: 'Administrateur de l’ordinateur', hint: `Le nouveau nom apparaîtra dans le menu Démarrer et sur ${V.fb ? 'Facebook' : 'MSN'}.` }
+    : { title: 'User Accounts', pick: 'Pick a task…', name: 'Change my name', pic: 'Change my picture', saveName: 'Change Name', savePic: 'Change Picture', admin: 'Computer administrator', hint: `The new name will appear in the Start menu and on ${V.fb ? 'Facebook' : 'MSN'}.` };
   return wm.open({
     id: 'users',
     title: T.title,

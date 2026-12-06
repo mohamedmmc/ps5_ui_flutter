@@ -407,6 +407,8 @@ export function useIconFiles(map: Record<string, string>) {
 /** URL of an icon: the real file when there is one, else the drawn one (falls back to the generic application icon). */
 export function iconUrl(name: string) {
   if (FILES[name]) return FILES[name];
+  // an account picture this version does not have: the default user picture
+  if (name.startsWith('pic:')) return iconUrl('user');
   const key = R[name] ? name : FILES.app ? '' : 'app';
   if (!key) return FILES.app;
   let u = cache.get(key);
@@ -420,10 +422,13 @@ export function iconUrl(name: string) {
 export const iconImg = (name: string, size = 32, cls = 'xi') =>
   `<img class="${cls}" src="${name.startsWith('/') || name.startsWith('data:') ? name : iconUrl(name)}" width="${size}" height="${size}" alt="" draggable="false">`;
 
+/** The running version's real flag (XP's until a version brings its own). */
+let FLAG = '/win/xp/pics/flag.png';
+export const useFlag = (url: string) => { FLAG = url; };
 /** The four-pane flag, waving, in the manner of the XP logo (redrawn). `id` keeps gradient ids unique per copy. */
 export function flagSvg(id = 'f', cls = 'xp-flag') {
   // the real flag wherever it is shown on its own; the drawing stays for the orbs that paint it inside their glass
-  if (cls) return `<img class="${cls}" src="/win/xp/pics/flag.png" alt="" aria-hidden="true" draggable="false">`;
+  if (cls) return `<img class="${cls}" src="${FLAG}" alt="" aria-hidden="true" draggable="false">`;
   const p = (k: string) => `${id}${k}`;
   return `<svg class="${cls}" viewBox="0 0 100 92" aria-hidden="true"><defs>
     ${rg(p('r'), 20, 22, 30, [[0, '#ff9a6b'], [0.55, '#f2501e'], [1, '#c2300b']], 14, 14)}

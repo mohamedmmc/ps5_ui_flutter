@@ -51,7 +51,7 @@ export function createTaskbar(root: HTMLElement, ctx: Ctx, wm: () => WM, onStart
     </div>
     <div class="xp-tasks" role="toolbar"></div>
     <div class="xp-tray">${tray}</div>`;
-    const sp = bar.querySelector('.xp-start span');
+    const sp = bar.querySelector('.xp-start > span:not(.w-orb)');
     if (sp) sp.textContent = S.start;
   }
   root.appendChild(bar);

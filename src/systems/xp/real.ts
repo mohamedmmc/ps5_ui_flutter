@@ -2,7 +2,7 @@
 // fan archives thanked in credits.txt (public/win/<version>/). They replace the drawn icons, the painted wallpapers
 // and the synthesized sounds of the running version; whatever has no real file keeps its drawing.
 import { loadSample, sample } from '../../scripts/sound';
-import { useIconFiles } from './icons';
+import { useFlag, useIconFiles } from './icons';
 import { overrideSounds, soundOf } from './sounds';
 import { useWallpapers, WALLPAPERS } from './wallpaper';
 import type { WinId } from '../registry';
@@ -36,11 +36,11 @@ export async function loadReal(win: WinId): Promise<Real | null> {
 
 /** The profiles' pictures on the log-on screen: the version's real account pictures. */
 const PROFILE_PICS: Record<string, string[]> = {
-  recruiter: ['chess', 'default'],
-  client: ['airplane', 'flower', 'beach', 'default'],
+  recruiter: ['chess', 'lighthouse', 'default'],
+  client: ['airplane', 'flower', 'beach', 'sailboat', 'orange-flower', 'default'],
   dev: ['astronaut', 'lift-off', 'rocket', 'robot', 'default'],
-  player: ['ball', 'car', 'skater', 'dirt-bike', 'default'],
-  avChess: ['chess'], avGuitar: ['guitar'], avCat: ['cat'], avRocket: ['lift-off', 'rocket', 'astronaut'],
+  player: ['soccer', 'ball', 'car', 'skater', 'dirt-bike', 'sports-balls', 'default'],
+  avChess: ['chess', 'marbles'], avGuitar: ['guitar', 'bass-clef'], avCat: ['cat', 'kitten'], avRocket: ['lift-off', 'rocket', 'astronaut', 'paper-crane', 'sparkler'],
 };
 
 /** The site's sound names, and the real sounds that play them (the first one the version has). */
@@ -61,7 +61,9 @@ export function applyReal(r: Real, win: WinId) {
     const hit = names.find((n) => r.pics[n]);
     if (hit) pics[id] = r.pics[hit];
   }
+  for (const [k, u] of Object.entries(r.pics)) pics[`pic:${k}`] = u;
   useIconFiles({ ...r.icons, ...pics });
+  if (r.logos.flag) useFlag(r.logos.flag);
   // wallpapers: the real ones, then the solid colours of the version
   if (r.walls.length) {
     const solid = Object.fromEntries(Object.entries(WALLPAPERS).filter(([, w]) => /^#[0-9a-f]{3,6}$/i.test(w.css.trim())));
