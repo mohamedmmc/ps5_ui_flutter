@@ -23,6 +23,7 @@ import { loadTheme } from './theme';
 import type { Ctx, XData } from './types';
 import { defaultWall, useWallpapers, wallpaperCss } from './wallpaper';
 import { FB_URL, V, WALL_KEY, WIN, winStrings } from './win';
+import { applyReal, loadReal, lockWall, preloadSounds } from './real';
 import { WM } from './wm';
 
 function loadCss(href: string) {
@@ -47,9 +48,11 @@ function fullScreen() {
 }
 
 export async function mountXp() {
-  const T = await loadTheme();
+  const [T, R] = await Promise.all([loadTheme(), loadReal(WIN)]);
   await Promise.all([loadCss(xpCss), ...(T?.css ?? []).map(loadCss)]);
   if (T) { overrideIcons(T.icons); overrideSounds(T.sounds); useWallpapers(T.walls, T.wall); }
+  // the real wallpapers, icons and sounds of the version, over the drawn ones
+  if (R) { applyReal(R, WIN); preloadSounds(); }
   const lang = pageLang();
   const S = { ...STR[lang], ...winStrings(lang) } as typeof STR['fr'];
   const root = document.createElement('div');
@@ -61,6 +64,7 @@ export async function mountXp() {
   if (V.modern) root.classList.add('w-modern');
   // the saved wallpaper, for 11's lock and sign-in screens (before the desktop paints it)
   { let w: string | null = null; try { w = localStorage.getItem(WALL_KEY); } catch {} root.style.setProperty('--w-wall', wallpaperCss(w)); }
+  if (lockWall()) root.style.setProperty('--w-lock', `#0a2e72 url("${lockWall()}") center / cover no-repeat`);
   document.body.appendChild(root);
   applyRoot(root);
   onSet(() => applyRoot(root));

@@ -50,8 +50,8 @@ export const upgradeLabel = (fr: boolean) => (V.eleven ? 'Windows Update' : fr ?
 
 type Over = Partial<Strings>;
 const legal = (fr: boolean) => fr
-  ? `Hommage fan-made, non affilié à Microsoft. Windows et ${V.name} sont des marques de Microsoft Corporation ; les autres noms appartiennent à leurs propriétaires. Icônes, fonds d’écran et sons recréés pour ce site.`
-  : `Fan-made tribute, not affiliated with Microsoft. Windows and ${V.name} are trademarks of Microsoft Corporation; other names belong to their owners. Icons, wallpapers and sounds recreated for this site.`;
+  ? `Hommage fan-made, non affilié à Microsoft. Windows et ${V.name} sont des marques de Microsoft Corporation ; les autres noms appartiennent à leurs propriétaires. Fonds d’écran, icônes, logos et sons d’origine © Microsoft Corporation, repris en hommage ; merci à leurs sources (credits.txt).`
+  : `Fan-made tribute, not affiliated with Microsoft. Windows and ${V.name} are trademarks of Microsoft Corporation; other names belong to their owners. Original wallpapers, icons, logos and sounds © Microsoft Corporation, used as a tribute; thanks to their sources (credits.txt).`;
 
 /** The words of this version, over XP's (strings.ts). */
 export function winStrings(lang: 'fr' | 'en'): Over {

@@ -1,4 +1,4 @@
-// Desktop wallpapers, painted for this site (vector, no photograph is copied).
+// Desktop wallpapers painted for this site (vector). The real ones of each version (real.ts) replace them.
 // « Colline » is the default: a green hill under a deep blue sky with soft clouds, in the spirit of the XP era.
 
 const colline = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
@@ -57,7 +57,7 @@ const aube = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" pr
 
 const svgUrl = (s: string) => `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(s)}") center / cover no-repeat`;
 
-export const WALLPAPERS: Record<string, { css: string; label: Record<'fr' | 'en', string> }> = {
+export const WALLPAPERS: Record<string, { css: string; label: Record<'fr' | 'en', string>; thumb?: string }> = {
   colline: { css: `${svgUrl(colline)}, #3a6ea5`, label: { fr: 'Colline', en: 'Hill' } },
   azul: { css: `${svgUrl(azul)}, #0b5fc7`, label: { fr: 'Azul', en: 'Azul' } },
   aube: { css: `${svgUrl(aube)}, #7a4f9a`, label: { fr: 'Aube', en: 'Dawn' } },
@@ -73,3 +73,5 @@ export function useWallpapers(walls: typeof WALLPAPERS, def: string) {
 }
 export const defaultWall = () => DEFAULT;
 export const wallpaperCss = (id: string | null) => (WALLPAPERS[id ?? ''] ?? WALLPAPERS[DEFAULT]).css;
+/** A small version for previews (Display, Settings): the thumbnail of a real wallpaper. */
+export const wallpaperThumb = (id: string | null) => { const w = WALLPAPERS[id ?? ''] ?? WALLPAPERS[DEFAULT]; return w.thumb ? `#1c3f7a url("${w.thumb}") center / cover no-repeat` : w.css; };

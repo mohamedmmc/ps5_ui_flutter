@@ -1,5 +1,5 @@
 // Windows 11, édition MMC (2021): Mica, rounded corners, the centred taskbar, the blue bloom, the lock screen.
-// Wallpapers painted here in SVG, Fluent-style icons drawn here, sounds composed for this site (Web Audio).
+// The real wallpapers, icons, logo and sounds come from real.ts; the drawings here stay for what has no real file.
 import elevenCss from '../eleven.css?url';
 import { tone } from '../../../scripts/sound';
 import type { Theme } from '../theme';
@@ -13,11 +13,10 @@ const lg = (id: string, x1: number, y1: number, x2: number, y2: number, stops: S
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" gradientUnits="userSpaceOnUse">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
 const svg = (defs: string, body: string, vb = '0 0 48 48') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><defs>${defs}</defs>${body}</svg>`;
 
-/** The four panes, square and blue (the logo, the Start button). */
-export function squares(id: string, cls = 'w11-logo') {
-  return `<svg class="${cls}" viewBox="0 0 88 88" aria-hidden="true"><defs>${lg(`${id}a`, 0, 0, 88, 88, [[0, '#4cc2ff'], [0.55, '#0f78d4'], [1, '#0a5bb8']])}</defs>
-    <rect x="0" y="0" width="42" height="42" rx="2.5" fill="url(#${id}a)"/><rect x="46" y="0" width="42" height="42" rx="2.5" fill="url(#${id}a)"/>
-    <rect x="0" y="46" width="42" height="42" rx="2.5" fill="url(#${id}a)"/><rect x="46" y="46" width="42" height="42" rx="2.5" fill="url(#${id}a)"/></svg>`;
+/** The four panes, square and blue: the real 2021 logo (the boot screen, the brand), and the real Start button. */
+export function squares(_id: string, cls = 'w11-logo') {
+  const src = cls === 'w11-start' ? '/win/eleven/icons/start.png' : '/win/eleven/pics/logo-mark.png';
+  return `<img class="${cls}" src="${src}" alt="" aria-hidden="true" draggable="false">`;
 }
 
 // « Floraison »: a flower of blue ribbons, folded in light, on a pale sky (and its night version).

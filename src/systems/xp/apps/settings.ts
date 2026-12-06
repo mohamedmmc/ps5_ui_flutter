@@ -9,7 +9,7 @@ import { getSet, setSet, type Settings } from '../settings';
 import { xsnd } from '../sounds';
 import type { Ctx } from '../types';
 import { esc, tabs, wireTabs, winDate, WIN_YEAR } from '../util';
-import { defaultWall, wallpaperCss, WALLPAPERS } from '../wallpaper';
+import { defaultWall, wallpaperThumb, WALLPAPERS } from '../wallpaper';
 import { V, WALL_KEY } from '../win';
 import type { Win, WM } from '../wm';
 import { pane, paneLink } from './project';
@@ -169,7 +169,7 @@ export function openDisplay(wm: WM, ctx: Ctx) {
     const v = ctx.D.wallpapers.find((w) => w.id === id);
     if (v) return `#000 url(${v.thumb}) center / cover no-repeat`;
     if (id === 'paint') { try { return `#fff url(${localStorage.getItem('mmc-xp-paint')}) center / contain no-repeat`; } catch { return '#fff'; } }
-    return wallpaperCss(id);
+    return wallpaperThumb(id);
   };
   const mon = (inner = '') => `<div class="xdp-mon"><div class="xdp-scr" data-scr>${inner}</div><div class="xdp-base"></div></div>`;
   let pick = wall;

@@ -6,7 +6,7 @@ import { iconImg } from '../icons';
 import { getSet, onSet, setSet, type Settings } from '../settings';
 import type { Ctx } from '../types';
 import { esc } from '../util';
-import { WALLPAPERS } from '../wallpaper';
+import { wallpaperThumb, WALLPAPERS } from '../wallpaper';
 import { V, WALL_KEY, winDate } from '../win';
 import type { WM, Win } from '../wm';
 import { update11 } from './upgrade';
@@ -56,7 +56,7 @@ export function openSettings(wm: WM, ctx: Ctx, start = '') {
     personal: () => {
       let cur = '';
       try { cur = localStorage.getItem(WALL_KEY) || ''; } catch {}
-      const walls = Object.entries(WALLPAPERS).map(([id, w]) => `<button type="button" class="s11-wall${id === cur ? ' on' : ''}" data-wall="${esc(id)}" title="${esc(w.label[D.lang])}" aria-label="${esc(w.label[D.lang])}" style="background:${esc(w.css)}"></button>`).join('')
+      const walls = Object.entries(WALLPAPERS).map(([id, w]) => `<button type="button" class="s11-wall${id === cur ? ' on' : ''}" data-wall="${esc(id)}" title="${esc(w.label[D.lang])}" aria-label="${esc(w.label[D.lang])}" style="background:${esc(wallpaperThumb(id))}"></button>`).join('')
         + D.wallpapers.map((w) => `<button type="button" class="s11-wall${w.id === cur ? ' on' : ''}" data-wall="${esc(w.id)}" title="${esc(w.title)}" aria-label="${esc(w.title)}" style="background:#000 url(${esc(w.thumb || w.poster)}) center / cover"></button>`).join('');
       return `<div class="s11-hero s11-hero-w"><span class="s11-pc" style="background:${esc(ctxWall())}"></span><div><b>${fr ? 'Arrière-plan' : 'Background'}</b><small>${fr ? 'Choisissez une image, ou un fond animé des projets' : 'Pick a picture, or an animated wallpaper of the projects'}</small></div></div>
         <div class="s11-card s11-walls">${walls}</div>
@@ -85,7 +85,7 @@ export function openSettings(wm: WM, ctx: Ctx, start = '') {
       ${card('sysrestore', fr ? 'Restauration du système' : 'System Restore', fr ? 'Les points de restauration de l’ordinateur' : 'The computer’s restore points', 'data-open="sysrestore"')}`,
     update: () => '',
   };
-  function ctxWall() { let id = ''; try { id = localStorage.getItem(WALL_KEY) || ''; } catch {} return (WALLPAPERS[id] ?? Object.values(WALLPAPERS)[0]).css; }
+  function ctxWall() { let id = ''; try { id = localStorage.getItem(WALL_KEY) || ''; } catch {} return WALLPAPERS[id] ? wallpaperThumb(id) : wallpaperThumb(null); }
 
   return wm.open({
     id: 'settings',

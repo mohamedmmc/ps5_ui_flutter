@@ -5,7 +5,7 @@ import type { Strings } from './strings';
 import type { XData } from './types';
 import { WIN } from './win';
 
-export type Wall = { css: string; label: Record<'fr' | 'en', string> };
+export type Wall = { css: string; label: Record<'fr' | 'en', string>; thumb?: string };
 export type Theme = {
   /** Stylesheet URLs, in order (aero.css then the version's). */
   css: string[];
