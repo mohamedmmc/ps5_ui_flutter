@@ -1,0 +1,96 @@
+# >>> ps5 portfolio (managed by deploy/deploy.sh in the ps5_ui_flutter repo — edit there, not here)
+# The portfolio is the main site. Static Astro build in /var/www/ps5 (rsync of dist/). Caddy translation of public/.htaccess.
+# TLS is issued for each name once its A record in the OVH zone points to this VPS (92.222.73.12) and it has no AAAA record.
+
+# www and the former ps5 address -> the main site, same path (old links and search results keep working).
+www.mohamedmelekchtourou.com, ps5.mohamedmelekchtourou.com {
+  redir https://mohamedmelekchtourou.com{uri} permanent
+}
+
+mohamedmelekchtourou.com {
+  root * /var/www/ps5
+  encode zstd gzip
+
+  # Former slug of Workiversary (renamed project) -> its page, in one hop (before the /en/ rule)
+  @renamedFr path_regexp ^/projets/celebrio/?$
+  redir @renamedFr /projets/workiversary/ permanent
+  @renamedEn path_regexp ^/(?:en/)?projects/celebrio/?$
+  redir @renamedEn /projects/workiversary/ permanent
+
+  # English moved from /en/ to the root (it is the default language): /en/x -> /x, same path otherwise.
+  @en path_regexp en ^/en(?:/(.*))?$
+  redir @en /{re.en.1}{?query} permanent
+
+  # Pages of the previous main site (Bootstrap, /pages/projects/*.html) -> new pages
+  @oLandlord path /pages/projects/thelandlord.html
+  redir @oLandlord /projets/the-landlord/ permanent
+  @oTesa path /pages/projects/tesa.html
+  redir @oTesa /projets/tesa-fighting-league/ permanent
+  @oArtisan path /pages/projects/artisanDart.html
+  redir @oArtisan /projets/artisan-d-art/ permanent
+  @oRandev path /pages/projects/randev.html
+  redir @oRandev /projets/randev/ permanent
+  @oEsprit path /pages/projects/espritApp.html
+  redir @oEsprit /projets/esprit-app/ permanent
+  @oLost path_regexp ^/pages/projects/lost(&|%26)found\.html$
+  redir @oLost /projets/lost-and-found/ permanent
+  @oPages path /pages/*
+  redir @oPages /bibliotheque/ permanent
+
+  # Old Flutter routes -> new pages
+  @flutterHome path_regexp ^/(dashboard|user-select)/?$
+  redir @flutterHome / permanent
+  @gLandlord path_regexp ^/dashboard/game/landlord/?$
+  redir @gLandlord /projets/the-landlord/ permanent
+  @gLost path_regexp ^/dashboard/game/lost_and_found/?$
+  redir @gLost /projets/lost-and-found/ permanent
+  @gTesa path_regexp ^/dashboard/game/tesa/?$
+  redir @gTesa /projets/tesa-fighting-league/ permanent
+  @gArtisan path_regexp ^/dashboard/game/artisan/?$
+  redir @gArtisan /projets/artisan-d-art/ permanent
+  @gMuscle path_regexp ^/dashboard/game/max_muscle/?$
+  redir @gMuscle /projets/max-muscle-coaching/ permanent
+  @gEsprit path_regexp ^/dashboard/game/esprit_app/?$
+  redir @gEsprit /projets/esprit-app/ permanent
+  @gRandev path_regexp ^/dashboard/game/randev/?$
+  redir @gRandev /projets/randev/ permanent
+  @gOther path_regexp ^/dashboard/game/[^/]+/?$
+  redir @gOther /bibliotheque/ permanent
+  # Old Flutter build files that no longer exist (the entry scripts are small reload stubs kept in the build)
+  @flutterFiles path_regexp ^/(manifest\.json|version\.json|canvaskit/.*|assets/.*|icons/.*)$
+  redir @flutterFiles / permanent
+  # /index.html and /foo/index.html -> the clean URL
+  @index path_regexp idx ^(.*/)index\.html$
+  redir @index {re.idx.1} permanent
+
+  # Files: directories serve their index.html (and /foo -> /foo/), never a listing; no dotfiles.
+  file_server {
+    hide .*
+  }
+  handle_errors 404 {
+    rewrite * /404.html
+    file_server
+  }
+
+  header {
+    Strict-Transport-Security "max-age=31536000"
+    X-Content-Type-Options    "nosniff"
+    Referrer-Policy           "strict-origin-when-cross-origin"
+    X-Frame-Options           "SAMEORIGIN"
+    Permissions-Policy        "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy   "__CSP__"
+    -Server
+  }
+  # Pages are always revalidated; hashed build files never change; media for 30 days.
+  @pages path / */ *.html
+  header @pages Cache-Control "no-cache"
+  @hashed path /_astro/*
+  header @hashed Cache-Control "public, max-age=31536000, immutable"
+  @media path *.webp *.png *.jpg *.jpeg *.svg *.ico *.mp4 *.mp3 *.woff2
+  header @media Cache-Control "public, max-age=2592000"
+  # The old Flutter service worker and entry scripts are replacement stubs: never cached.
+  @stubs path /flutter_service_worker.js /flutter_bootstrap.js /flutter.js /main.dart.js
+  header @stubs Cache-Control "no-store"
+  header /flutter_service_worker.js Service-Worker-Allowed "/"
+}
+# <<< ps5 portfolio

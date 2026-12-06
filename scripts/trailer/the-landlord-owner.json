@@ -1,0 +1,162 @@
+{
+ "_": "The Landlord Owner: the owner portal (local test database), signed in as a fictional owner; names fictional, amounts blurred on every frame.",
+ "fps": 60,
+ "size": [
+  1600,
+  900
+ ],
+ "duration": 37.03,
+ "grade": "warm",
+ "poster": 2.0,
+ "shots": [
+  {
+   "t": 0,
+   "take": "tl-own60",
+   "in": 0.3,
+   "fadeIn": 0.9,
+   "_": "For those who entrust us with their homes."
+  },
+  {
+   "t": 5.0,
+   "xfade": 0.4,
+   "take": "tl-own60",
+   "in": 13.7,
+   "_": "Every night booked"
+  },
+  {
+   "t": 7.6,
+   "take": "tl-own60",
+   "in": 18.3,
+   "_": "every expense"
+  },
+  {
+   "t": 9.6,
+   "xfade": 0.4,
+   "take": "tl-own60",
+   "in": 4.4,
+   "_": "and the net payout, month after month (the year in charts)"
+  },
+  {
+   "t": 13.4,
+   "xfade": 0.4,
+   "take": "tl-own60",
+   "in": 9.4,
+   "_": "A calendar for each home…"
+  },
+  {
+   "t": 16.8,
+   "take": "tl-own60",
+   "in": 21.1,
+   "_": "…and a stay in your own, in a few clicks."
+  },
+  {
+   "t": 21.7,
+   "xfade": 1.0,
+   "logo": "scripts/trailer/assets/the-landlord-logo-white.png",
+   "bg": "#245d4f",
+   "logoY": 0.4,
+   "logoIn": 0.5,
+   "logoSize": 460,
+   "grade": "none",
+   "fadeOut": 1.6,
+   "_": "The Landlord Owner."
+  }
+ ],
+ "music": {
+  "file": "scripts/voice/scores/the-landlord.mp3",
+  "segments": [
+   {
+    "src": 0.0,
+    "end": 24.45,
+    "at": 0,
+    "fadeOut": 0.4
+   },
+   {
+    "src": 170.62,
+    "end": 183.6,
+    "at": 24.05,
+    "fadeIn": 0.4
+   }
+  ],
+  "level": [
+   [
+    0,
+    -10
+   ],
+   [
+    0.8,
+    -10
+   ],
+   [
+    1.6,
+    -15.0
+   ],
+   [
+    18.51,
+    -15.0
+   ],
+   [
+    26.03,
+    -16.0
+   ],
+   [
+    28.71,
+    -16.0
+   ],
+   [
+    30.31,
+    -10.0
+   ],
+   [
+    37.03,
+    -10.0
+   ]
+  ]
+ },
+ "voice": [
+  {
+   "clip": "o01",
+   "at": 1.4
+  },
+  {
+   "clip": "o02",
+   "at": 5.0
+  },
+  {
+   "clip": "o03",
+   "at": 13.6
+  },
+  {
+   "clip": "o04",
+   "at": 26.83
+  }
+ ],
+ "cards": [
+  {
+   "t0": 9.8,
+   "t1": 13.2,
+   "kind": "lower",
+   "big": {
+    "en": "Net payout",
+    "fr": "Le net reversé"
+   },
+   "small": {
+    "en": "month by month, per platform",
+    "fr": "mois par mois, par plateforme"
+   }
+  },
+  {
+   "t0": 26.63,
+   "t1": 36.13,
+   "kind": "sign",
+   "big": {
+    "en": "Full-stack developer",
+    "fr": "Développeur full-stack"
+   },
+   "small": {
+    "en": "The Landlord",
+    "fr": "The Landlord"
+   }
+  }
+ ]
+}

@@ -1,0 +1,399 @@
+/* « Rush des réservations » — The Landlord mini-game. Every rule is scoped under .mg-the-landlord. */
+.mg-the-landlord {
+  --tl-acc: #2bb38a;
+  --tl-acc-2: color-mix(in srgb, var(--tl-acc) 55%, #fff);
+  --tl-bad: #ff5d6c;
+  --tl-warn: #ffb547;
+  --tl-ink: #f3f5fa;
+  --tl-ink-2: rgba(243, 245, 250, 0.74);
+  --tl-ink-3: rgba(243, 245, 250, 0.5);
+  --tl-line: rgba(255, 255, 255, 0.09);
+  --tl-panel: rgba(16, 20, 31, 0.72);
+  --tl-ease: cubic-bezier(0.2, 0.85, 0.25, 1);
+  --tl-lab: 11.5em;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: tl / size;
+  color: var(--tl-ink);
+  font-family: inherit;
+  line-height: 1.35;
+  text-align: left;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(70% 60% at 88% 0%, color-mix(in srgb, var(--tl-acc) 18%, transparent), transparent 70%),
+    radial-gradient(55% 50% at 0% 100%, color-mix(in srgb, var(--tl-acc) 9%, transparent), transparent 70%),
+    #070910;
+}
+.mg-the-landlord *, .mg-the-landlord *::before, .mg-the-landlord *::after { box-sizing: border-box; }
+.mg-the-landlord [hidden] { display: none !important; }
+.mg-the-landlord h2, .mg-the-landlord h3, .mg-the-landlord p, .mg-the-landlord ul { margin: 0; }
+.mg-the-landlord button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mg-the-landlord kbd {
+  display: inline-grid; place-items: center; min-width: 1.85em; height: 1.85em; padding: 0 0.45em; border-radius: 0.5em;
+  font: inherit; font-size: 0.78em; font-weight: 600; line-height: 1; color: #fff; white-space: nowrap;
+  background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.mg-the-landlord .tl-i { width: 1.2em; height: 1.2em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- game layout ---------- */
+.mg-the-landlord .tl-game {
+  position: absolute; inset: 0;
+  display: grid;
+  grid-template-columns: minmax(15em, 19em) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "hud hud" "queue cal" "queue actions" "status status";
+  gap: 0.9em 1.2em;
+  padding: 1.5em clamp(1em, 2.6cqw, 2.6em) 0.9em;
+  font-size: clamp(12px, min(1.25cqw, 2.35cqh), 24px);
+  transition: filter 0.45s, opacity 0.45s, transform 0.6s var(--tl-ease);
+}
+.mg-the-landlord[data-state="intro"] .tl-game { filter: blur(4px) saturate(0.7); opacity: 0.4; transform: scale(0.97); }
+.mg-the-landlord .tl-timebar { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: rgba(255, 255, 255, 0.06); }
+.mg-the-landlord .tl-timebar > i { display: block; height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--tl-acc) 70%, transparent), var(--tl-acc-2)); transform-origin: left; box-shadow: 0 0 12px var(--tl-acc); }
+.mg-the-landlord.tl-hurry .tl-timebar > i { background: linear-gradient(90deg, rgba(255, 181, 71, 0.6), var(--tl-warn)); box-shadow: 0 0 12px var(--tl-warn); }
+
+/* ---------- HUD ---------- */
+.mg-the-landlord .tl-hud { grid-area: hud; display: flex; align-items: center; gap: 0.6em; flex-wrap: wrap; }
+.mg-the-landlord .tl-stat {
+  display: inline-flex; align-items: center; gap: 0.45em; height: 2.6em; padding: 0 1em; border-radius: 999px; white-space: nowrap;
+  color: var(--tl-ink-2); background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px var(--tl-line);
+  transition: background 0.3s, box-shadow 0.3s, color 0.3s;
+}
+.mg-the-landlord .tl-stat b { color: #fff; font-weight: 600; font-size: 1.2em; font-variant-numeric: tabular-nums; }
+.mg-the-landlord .tl-stat .tl-i { color: var(--tl-acc-2); }
+.mg-the-landlord .tl-time b { min-width: 1.25em; text-align: right; }
+.mg-the-landlord .tl-time.tl-low { color: #ffd9a3; background: rgba(255, 181, 71, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 181, 71, 0.45); }
+.mg-the-landlord .tl-time.tl-low b, .mg-the-landlord .tl-time.tl-low .tl-i { color: var(--tl-warn); }
+.mg-the-landlord .tl-goalbar { display: block; width: 4.6em; height: 0.36em; margin-left: 0.35em; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.mg-the-landlord .tl-goalbar > i { display: block; height: 100%; border-radius: inherit; background: var(--tl-acc); transform-origin: left; transform: scaleX(0); transition: transform 0.45s var(--tl-ease); }
+.mg-the-landlord .tl-goalok { display: none; }
+.mg-the-landlord .tl-nights.tl-met { color: #fff; background: color-mix(in srgb, var(--tl-acc) 24%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tl-acc) 60%, transparent); animation: mg-tl-pulse 0.6s var(--tl-ease); }
+.mg-the-landlord .tl-nights.tl-met .tl-goalok { display: block; }
+.mg-the-landlord .tl-nights.tl-met .tl-goalbar > i { background: var(--tl-acc-2); }
+.mg-the-landlord .tl-score { margin-left: auto; }
+
+/* ---------- panels ---------- */
+.mg-the-landlord .tl-queue, .mg-the-landlord .tl-cal {
+  min-height: 0; border-radius: 22px; background: var(--tl-panel); box-shadow: inset 0 0 0 1px var(--tl-line);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  transition: opacity 0.4s;
+}
+.mg-the-landlord .tl-h {
+  display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.8em;
+  font-size: 0.74em; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tl-ink-2);
+}
+.mg-the-landlord .tl-qcount { color: var(--tl-ink-3); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+
+/* ---------- request queue ---------- */
+.mg-the-landlord .tl-queue { grid-area: queue; display: flex; flex-direction: column; padding: 1.1em 1em; }
+.mg-the-landlord .tl-qlist { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.7em; }
+.mg-the-landlord .tl-qempty { margin: auto; padding: 1em; color: var(--tl-ink-3); font-size: 0.9em; text-align: center; animation: mg-tl-fadein 0.3s 0.4s both; }
+.mg-the-landlord .tl-req {
+  position: relative; flex: none; padding: 0.75em 0.9em 0.9em; border-radius: 16px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.045); box-shadow: inset 0 0 0 1px var(--tl-line);
+  opacity: 0.66; transition: opacity 0.3s, background 0.3s, box-shadow 0.3s, padding 0.3s var(--tl-ease);
+}
+.mg-the-landlord .tl-req.front {
+  opacity: 1; padding: 1em 1em 1.15em;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--tl-acc) 26%, rgba(255, 255, 255, 0.03)), rgba(255, 255, 255, 0.035) 75%);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tl-acc) 72%, transparent), 0 14px 34px -16px color-mix(in srgb, var(--tl-acc) 75%, transparent);
+}
+.mg-the-landlord .tl-req-top { display: flex; align-items: center; gap: 0.55em; min-width: 0; }
+.mg-the-landlord .tl-av {
+  flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%;
+  font-size: 0.9em; font-weight: 700; color: #fff; background: hsl(var(--hue, 160) 50% 40%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.18); transition: width 0.3s var(--tl-ease), height 0.3s var(--tl-ease);
+}
+.mg-the-landlord .tl-req.front .tl-av { width: 2.35em; height: 2.35em; font-size: 1em; }
+.mg-the-landlord .tl-guest { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 1.02em; }
+.mg-the-landlord .tl-req.front .tl-guest { font-size: 1.18em; }
+.mg-the-landlord .tl-src { flex: none; margin-left: auto; padding: 0.28em 0.65em; border-radius: 999px; font-size: 0.68em; font-weight: 600; letter-spacing: 0.02em; }
+.mg-the-landlord .tl-src[data-src="airbnb"] { color: #ffaaad; background: rgba(255, 90, 95, 0.17); }
+.mg-the-landlord .tl-src[data-src="booking"] { color: #b3c8ff; background: rgba(76, 125, 255, 0.2); }
+.mg-the-landlord .tl-src[data-src="direct"] { color: var(--tl-acc-2); background: color-mix(in srgb, var(--tl-acc) 20%, transparent); }
+.mg-the-landlord .tl-tag { margin-left: auto; flex: none; font-size: 0.64em; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tl-ink-3); }
+.mg-the-landlord .tl-tag-now { display: none; padding: 0.3em 0.65em; border-radius: 999px; color: #04150f; background: var(--tl-acc-2); }
+.mg-the-landlord .tl-req.front .tl-tag-now { display: inline-block; }
+.mg-the-landlord .tl-req.front .tl-tag-wait { display: none; }
+.mg-the-landlord .tl-req-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25em 0.55em; margin-top: 0.6em; font-size: 0.92em; color: var(--tl-ink-2); }
+.mg-the-landlord .tl-req-meta b { color: #fff; font-weight: 600; }
+.mg-the-landlord .tl-req.front .tl-req-meta { font-size: 1em; margin-top: 0.75em; }
+.mg-the-landlord .tl-from { white-space: nowrap; }
+.mg-the-landlord .tl-len { display: inline-flex; gap: 3px; }
+.mg-the-landlord .tl-len i { width: 0.85em; height: 0.5em; border-radius: 3px; background: rgba(255, 255, 255, 0.14); }
+.mg-the-landlord .tl-len i.on { background: var(--tl-acc); }
+.mg-the-landlord .tl-req.front .tl-len i { width: 1.05em; height: 0.6em; }
+.mg-the-landlord .tl-ttl { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.06); }
+.mg-the-landlord .tl-req.front .tl-ttl { height: 4px; background: rgba(255, 255, 255, 0.08); }
+.mg-the-landlord .tl-ttl > i { display: block; height: 100%; background: var(--tl-acc-2); transform-origin: left; }
+.mg-the-landlord .tl-req:not(.front) .tl-ttl > i { background: rgba(255, 255, 255, 0.35); }
+.mg-the-landlord .tl-req.tl-hot .tl-ttl > i { background: var(--tl-bad); }
+.mg-the-landlord .tl-req.front.tl-hot { box-shadow: inset 0 0 0 1.5px rgba(255, 93, 108, 0.75), 0 14px 34px -16px rgba(255, 93, 108, 0.6); }
+.mg-the-landlord .tl-enter { animation: mg-tl-enter 0.45s var(--tl-ease) both; }
+.mg-the-landlord .tl-leave { pointer-events: none; z-index: 2; }
+.mg-the-landlord .tl-leave-booked { animation: mg-tl-out-booked 0.42s var(--tl-ease) forwards; }
+.mg-the-landlord .tl-leave-refused { animation: mg-tl-out-refused 0.38s ease-in forwards; }
+.mg-the-landlord .tl-leave-expired { animation: mg-tl-out-expired 0.42s ease-in forwards; }
+
+/* ---------- channel sync footer ---------- */
+.mg-the-landlord .tl-sync { flex: none; display: flex; flex-direction: column; gap: 0.6em; margin-top: 0.9em; padding-top: 0.9em; border-top: 1px solid var(--tl-line); font-size: 0.76em; color: var(--tl-ink-3); }
+.mg-the-landlord .tl-sync-t { display: flex; align-items: center; gap: 0.45em; letter-spacing: 0.04em; }
+.mg-the-landlord .tl-sync-t .tl-i { color: var(--tl-acc-2); }
+.mg-the-landlord .tl-chs { display: flex; flex-wrap: wrap; gap: 0.4em; }
+.mg-the-landlord .tl-ch { display: inline-flex; align-items: center; gap: 0.45em; padding: 0.3em 0.7em; border-radius: 999px; color: var(--tl-ink-2); background: rgba(255, 255, 255, 0.05); }
+.mg-the-landlord .tl-ch i { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--tl-acc); box-shadow: 0 0 6px var(--tl-acc); }
+.mg-the-landlord .tl-sync.tl-ping .tl-sync-t .tl-i { animation: mg-tl-spin 0.7s var(--tl-ease); }
+.mg-the-landlord .tl-sync.tl-ping .tl-ch { animation: mg-tl-ch 0.8s ease both; }
+.mg-the-landlord .tl-sync.tl-ping .tl-ch:nth-child(2) { animation-delay: 0.08s; }
+.mg-the-landlord .tl-sync.tl-ping .tl-ch:nth-child(3) { animation-delay: 0.16s; }
+
+/* ---------- calendar ---------- */
+.mg-the-landlord .tl-cal { grid-area: cal; display: flex; flex-direction: column; justify-content: center; padding: 0.9em 1em 1em; }
+.mg-the-landlord .tl-days { flex: none; display: grid; grid-template-columns: var(--tl-lab) repeat(10, minmax(0, 1fr)); padding: 0 0.35em 0.45em; }
+.mg-the-landlord .tl-day { display: flex; flex-direction: column; align-items: center; line-height: 1.1; color: var(--tl-ink-3); }
+.mg-the-landlord .tl-day small { font-size: 0.68em; letter-spacing: 0.08em; text-transform: uppercase; }
+.mg-the-landlord .tl-day b { font-size: 1em; font-weight: 600; color: var(--tl-ink-2); font-variant-numeric: tabular-nums; }
+.mg-the-landlord .tl-day.tl-we small, .mg-the-landlord .tl-day.tl-we b { color: var(--tl-acc-2); }
+.mg-the-landlord .tl-board {
+  flex: 0 1 auto; min-height: 0; display: grid; grid-template-rows: repeat(3, minmax(3.2em, 7.5em)); gap: 0.55em;
+  padding: 0.35em; border-radius: 16px; outline: none; touch-action: manipulation; transition: box-shadow 0.2s;
+}
+.mg-the-landlord .tl-board:focus-visible { box-shadow: 0 0 0 3px #fff; }
+.mg-the-landlord[data-input="pointer"] .tl-board:focus-visible { box-shadow: none; }
+.mg-the-landlord .tl-row { display: grid; grid-template-columns: var(--tl-lab) minmax(0, 1fr); min-height: 0; }
+.mg-the-landlord .tl-home { display: flex; align-items: center; gap: 0.65em; min-width: 0; padding: 0 0.7em 0 0.2em; color: var(--tl-ink-2); cursor: pointer; }
+.mg-the-landlord .tl-hico {
+  flex: none; display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 12px;
+  color: var(--tl-ink-2); background: rgba(255, 255, 255, 0.07); transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.mg-the-landlord .tl-hico .tl-i { width: 1.3em; height: 1.3em; }
+.mg-the-landlord .tl-hname { display: flex; flex-direction: column; min-width: 0; }
+.mg-the-landlord .tl-hname b { overflow: hidden; text-overflow: ellipsis; font-weight: 600; line-height: 1.15; color: var(--tl-ink); }
+.mg-the-landlord .tl-hname small { display: inline-flex; align-items: center; gap: 0.1em; font-size: 0.8em; color: var(--tl-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mg-the-landlord .tl-hfull { display: none; align-items: center; gap: 0.2em; margin-left: 0.5em; font-style: normal; font-weight: 600; color: var(--tl-acc-2); }
+.mg-the-landlord .tl-hfull .tl-i { width: 1em; height: 1em; }
+.mg-the-landlord .tl-full .tl-hfull { display: inline-flex; }
+.mg-the-landlord .tl-row.sel .tl-hico { color: #04150f; background: var(--tl-acc-2); box-shadow: 0 0 18px -4px var(--tl-acc); }
+.mg-the-landlord .tl-row.sel .tl-hname small { color: var(--tl-ink-2); }
+.mg-the-landlord .tl-track {
+  position: relative; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); min-height: 0; border-radius: 12px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.035); box-shadow: inset 0 0 0 1px var(--tl-line); transition: background 0.2s, box-shadow 0.25s;
+}
+.mg-the-landlord .tl-cell { display: block; border-left: 1px solid var(--tl-line); }
+.mg-the-landlord .tl-cell:first-child { border-left: 0; border-radius: 12px 0 0 12px; }
+.mg-the-landlord .tl-cell:last-child { border-radius: 0 12px 12px 0; }
+.mg-the-landlord .tl-cell.tl-we { background-color: rgba(255, 255, 255, 0.03); }
+.mg-the-landlord .tl-cell.tl-off { background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 2px, transparent 2px 7px); }
+.mg-the-landlord .tl-row.sel .tl-track { background: rgba(255, 255, 255, 0.065); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); }
+.mg-the-landlord .tl-full .tl-track { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tl-acc) 75%, transparent), 0 0 26px -8px var(--tl-acc); }
+
+.mg-the-landlord .tl-bar, .mg-the-landlord .tl-ghost {
+  position: absolute; top: 0.4em; bottom: 0.4em; left: calc(var(--s) * 10% + 3px); width: calc(var(--n) * 10% - 6px);
+  display: flex; align-items: center; gap: 0.45em; padding: 0 0.5em; border-radius: 10px; overflow: hidden; white-space: nowrap; font-size: 0.88em;
+  pointer-events: none;
+}
+.mg-the-landlord .tl-bar {
+  z-index: 1; font-weight: 600; color: #03150f;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tl-acc) 88%, #fff), color-mix(in srgb, var(--tl-acc) 86%, #000));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 18px -10px color-mix(in srgb, var(--tl-acc) 80%, #000);
+}
+.mg-the-landlord .tl-bav { flex: none; display: grid; place-items: center; width: 1.65em; height: 1.65em; border-radius: 50%; font-size: 0.85em; background: rgba(3, 21, 15, 0.2); }
+.mg-the-landlord .tl-bname { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mg-the-landlord .tl-bar[data-n="1"] { justify-content: center; padding: 0; }
+.mg-the-landlord .tl-bar[data-n="1"] .tl-bname { display: none; }
+.mg-the-landlord .tl-land { animation: mg-tl-land 0.6s var(--tl-ease) both; }
+.mg-the-landlord .tl-ghost {
+  z-index: 2; justify-content: center; font-weight: 600; color: #fff;
+  border: 2px dashed rgba(255, 255, 255, 0.92); background: color-mix(in srgb, var(--tl-acc) 26%, transparent);
+  transition: left 0.14s var(--tl-ease), width 0.14s var(--tl-ease), background 0.15s, border-color 0.15s, color 0.15s;
+  animation: mg-tl-breathe 1.6s ease-in-out infinite;
+}
+.mg-the-landlord .tl-ghost span { display: inline-flex; align-items: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mg-the-landlord .tl-ghost.bad {
+  color: var(--tl-bad); border-color: var(--tl-bad); animation: none;
+  background: repeating-linear-gradient(135deg, rgba(255, 93, 108, 0.42) 0 6px, rgba(255, 93, 108, 0.2) 6px 12px);
+}
+.mg-the-landlord .tl-ghost .tl-i { width: 1.25em; height: 1.25em; stroke-width: 2.6; }
+.mg-the-landlord .tl-ghost.bad span { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: #1c0b10; box-shadow: 0 0 0 1.5px var(--tl-bad), 0 4px 12px rgba(0, 0, 0, 0.5); }
+.mg-the-landlord .tl-ghost.tl-shake { animation: mg-tl-shake 0.4s ease; }
+.mg-the-landlord .tl-ghost.tl-flash { background: rgba(255, 93, 108, 0.42); }
+.mg-the-landlord .tl-float {
+  position: absolute; z-index: 3; left: calc(var(--at) * 10%); top: 22%; translate: -50% -50%; pointer-events: none; white-space: nowrap;
+  font-size: 1.05em; font-weight: 700; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6), 0 0 18px color-mix(in srgb, var(--tl-acc) 70%, transparent);
+  animation: mg-tl-float 1.05s var(--tl-ease) forwards;
+}
+.mg-the-landlord .tl-float-big { font-size: 1.35em; color: var(--tl-acc-2); }
+
+/* ---------- actions & status ---------- */
+.mg-the-landlord .tl-actions { grid-area: actions; display: flex; align-items: center; justify-content: space-between; gap: 1em; min-width: 0; }
+.mg-the-landlord .tl-hint { color: var(--tl-ink-3); font-size: 0.85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-the-landlord .tl-btns { display: flex; gap: 0.6em; flex: none; }
+.mg-the-landlord .tl-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; height: 2.9em; padding: 0 1.25em; border-radius: 999px;
+  font-weight: 600; white-space: nowrap; transition: transform 0.2s var(--tl-ease), box-shadow 0.2s, background 0.2s, opacity 0.3s;
+}
+.mg-the-landlord .tl-refuse { color: #fff; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+.mg-the-landlord .tl-book { color: #0a0c12; background: #fff; }
+.mg-the-landlord .tl-book kbd { color: #0a0c12; background: rgba(10, 12, 18, 0.08); box-shadow: inset 0 0 0 1px rgba(10, 12, 18, 0.14); }
+.mg-the-landlord .tl-btn:hover:not(:disabled) { transform: scale(1.03); }
+.mg-the-landlord .tl-refuse:hover:not(:disabled) { background: rgba(255, 255, 255, 0.17); }
+.mg-the-landlord .tl-btn:focus-visible { outline: none; }
+.mg-the-landlord .tl-refuse:focus-visible { box-shadow: 0 0 0 3px #fff; transform: scale(1.03); }
+.mg-the-landlord .tl-book:focus-visible { box-shadow: 0 0 0 3px #070910, 0 0 0 6px #fff; transform: scale(1.03); }
+.mg-the-landlord .tl-btn:disabled { opacity: 0.4; cursor: default; }
+.mg-the-landlord .tl-status { grid-area: status; min-height: 1.5em; font-size: 0.9em; color: var(--tl-ink-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- end banner ---------- */
+.mg-the-landlord[data-state="over"] .tl-queue, .mg-the-landlord[data-state="over"] .tl-cal, .mg-the-landlord[data-state="over"] .tl-actions { opacity: 0.45; }
+.mg-the-landlord .tl-banner {
+  position: absolute; z-index: 5; left: 50%; top: 50%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 0.35em;
+  padding: 1.3em 2.6em; border-radius: 24px; text-align: center; white-space: nowrap;
+  background: rgba(10, 13, 21, 0.88); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px -20px var(--tl-acc);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); animation: mg-tl-pop 0.5s var(--tl-ease) both;
+}
+.mg-the-landlord .tl-banner b { font-size: 1.8em; font-weight: 600; }
+.mg-the-landlord .tl-banner span { color: var(--tl-acc-2); font-weight: 500; }
+
+/* ---------- intro card ---------- */
+.mg-the-landlord .tl-intro {
+  position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 1.2em; overflow-y: auto;
+  font-size: clamp(13px, min(1.3cqw, 2.3cqh), 19px); transition: opacity 0.35s, transform 0.35s var(--tl-ease);
+}
+.mg-the-landlord .tl-intro.tl-out { opacity: 0; transform: scale(1.03); pointer-events: none; }
+.mg-the-landlord .tl-card {
+  width: min(100%, 35em); padding: 1.7em 2em 1.8em; border-radius: 24px;
+  background: linear-gradient(180deg, rgba(23, 28, 42, 0.9), rgba(11, 14, 22, 0.94));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 40px 100px -20px rgba(0, 0, 0, 0.75), 0 0 90px -30px color-mix(in srgb, var(--tl-acc) 70%, transparent);
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); animation: mg-tl-pop 0.55s var(--tl-ease) both;
+}
+.mg-the-landlord .tl-art svg { display: block; width: 100%; max-width: 19em; height: auto; margin: 0 auto 1.3em; overflow: visible; }
+.mg-the-landlord .tl-art-row { fill: rgba(255, 255, 255, 0.045); stroke: rgba(255, 255, 255, 0.1); }
+.mg-the-landlord .tl-art-sep { stroke: rgba(255, 255, 255, 0.08); }
+.mg-the-landlord .tl-art-home { fill: rgba(255, 255, 255, 0.1); }
+.mg-the-landlord .tl-art-bar { fill: var(--tl-acc); }
+.mg-the-landlord .tl-art-ghost { fill: color-mix(in srgb, var(--tl-acc) 22%, transparent); stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4; animation: mg-tl-art-ghost 2.6s var(--tl-ease) infinite; }
+.mg-the-landlord .tl-kicker { font-size: 0.72em; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--tl-acc-2); }
+.mg-the-landlord .tl-title { margin: 0.2em 0 0.45em; font-size: 2em; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; }
+.mg-the-landlord .tl-lead { margin-bottom: 1.15em; font-size: 0.95em; line-height: 1.5; color: var(--tl-ink-2); }
+.mg-the-landlord .tl-how { list-style: none; padding: 0; margin-bottom: 0.9em; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em 1.2em; }
+.mg-the-landlord .tl-how li { display: flex; align-items: center; gap: 0.7em; font-size: 0.92em; }
+.mg-the-landlord .tl-how-keys { display: inline-flex; gap: 0.25em; min-width: 4.2em; }
+.mg-the-landlord.tl-touch .tl-how { grid-template-columns: 1fr; }
+.mg-the-landlord .tl-how-ico { flex: none; display: grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: 12px; color: var(--tl-acc-2); background: rgba(255, 255, 255, 0.08); }
+.mg-the-landlord .tl-rule { margin-bottom: 0.35em; font-size: 0.85em; color: var(--tl-ink-3); }
+.mg-the-landlord .tl-goals { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 1em 0 1.4em; }
+.mg-the-landlord .tl-chip { padding: 0.45em 0.9em; border-radius: 12px; font-size: 0.86em; color: var(--tl-ink-2); background: rgba(255, 255, 255, 0.07); }
+.mg-the-landlord .tl-chip-acc { color: #fff; font-weight: 600; background: color-mix(in srgb, var(--tl-acc) 24%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tl-acc) 60%, transparent); }
+.mg-the-landlord .tl-start {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 3.3em; border-radius: 999px;
+  font-size: 1.05em; font-weight: 600; color: #0a0c12; background: #fff; transition: transform 0.25s var(--tl-ease), box-shadow 0.25s;
+}
+.mg-the-landlord .tl-start:hover, .mg-the-landlord .tl-start:focus-visible { outline: none; transform: scale(1.02); box-shadow: 0 0 0 3px #0b0e16, 0 0 0 6px #fff, 0 0 40px rgba(255, 255, 255, 0.22); }
+
+/* ---------- touch: no key caps ---------- */
+.mg-the-landlord.tl-touch .tl-btn kbd { display: none; }
+
+/* ---------- narrow containers (tablet portrait, phones) ---------- */
+@container tl (max-width: 860px) {
+  .mg-the-landlord .tl-game {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas: "hud" "queue" "cal" "actions" "status";
+    align-content: start; align-content: safe center;
+    gap: 0.7em; padding: 1.1em 1em 0.8em; overflow-y: auto;
+    font-size: clamp(12px, 3.6cqw, 16px);
+  }
+  .mg-the-landlord .tl-queue { padding: 0.8em; }
+  .mg-the-landlord .tl-h { margin-bottom: 0.55em; }
+  .mg-the-landlord .tl-qlist { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 6.4em 2.7em; gap: 0.5em; }
+  .mg-the-landlord .tl-qempty { grid-column: 1 / -1; grid-row: 1 / -1; }
+  .mg-the-landlord .tl-req.front { grid-column: 1 / -1; padding: 0.8em 0.9em 0.95em; }
+  .mg-the-landlord .tl-req:not(.front) { display: flex; align-items: center; gap: 0.5em; padding: 0 0.6em; }
+  .mg-the-landlord .tl-req:not(.front) .tl-av { width: 1.7em; height: 1.7em; font-size: 0.8em; }
+  .mg-the-landlord .tl-req:not(.front) .tl-req-top { flex: 1; gap: 0.4em; }
+  .mg-the-landlord .tl-req:not(.front) .tl-req-meta { margin: 0; font-size: 0.82em; flex-wrap: nowrap; }
+  .mg-the-landlord .tl-req:not(.front) .tl-src,
+  .mg-the-landlord .tl-req:not(.front) .tl-tag,
+  .mg-the-landlord .tl-req:not(.front) .tl-from,
+  .mg-the-landlord .tl-req:not(.front) .tl-len { display: none; }
+  .mg-the-landlord .tl-cal { justify-content: flex-start; padding: 0.7em 0.7em 0.75em; }
+  /* rows share the height left by the other blocks (~31em), within 4em-8em */
+  .mg-the-landlord .tl-board { flex: none; grid-template-rows: repeat(3, clamp(4em, (100cqh - 31em) / 3, 8em)); }
+  .mg-the-landlord .tl-sync { display: none; }
+  .mg-the-landlord .tl-status { white-space: normal; min-height: 2.6em; font-size: 0.85em; }
+}
+@container tl (max-width: 620px) {
+  .mg-the-landlord { --tl-lab: 0px; }
+  .mg-the-landlord .tl-corner { display: none; }
+  .mg-the-landlord .tl-days { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .mg-the-landlord .tl-day small { font-size: 0.62em; letter-spacing: 0.02em; }
+  .mg-the-landlord .tl-day b { font-size: 0.9em; }
+  .mg-the-landlord .tl-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(2.6em, 1fr); gap: 0.25em; }
+  .mg-the-landlord .tl-home { gap: 0.45em; padding: 0 0.15em; }
+  .mg-the-landlord .tl-hico { width: 1.55em; height: 1.55em; border-radius: 7px; }
+  .mg-the-landlord .tl-hico .tl-i { width: 1em; height: 1em; }
+  .mg-the-landlord .tl-hname { flex-direction: row; align-items: baseline; gap: 0.55em; font-size: 0.92em; }
+  .mg-the-landlord .tl-track, .mg-the-landlord .tl-cell:first-child, .mg-the-landlord .tl-cell:last-child { border-radius: 9px; }
+  .mg-the-landlord .tl-cell:first-child { border-radius: 9px 0 0 9px; }
+  .mg-the-landlord .tl-cell:last-child { border-radius: 0 9px 9px 0; }
+  .mg-the-landlord .tl-bar, .mg-the-landlord .tl-ghost { top: 0.3em; bottom: 0.3em; left: calc(var(--s) * 10% + 2px); width: calc(var(--n) * 10% - 4px); padding: 0 0.3em; border-radius: 7px; font-size: 0.78em; justify-content: center; }
+  .mg-the-landlord .tl-bav { display: none; }
+  .mg-the-landlord .tl-bar[data-n="1"] .tl-bav { display: grid; width: 1.5em; height: 1.5em; font-size: 0.95em; }
+  .mg-the-landlord .tl-hint { display: none; }
+  .mg-the-landlord .tl-btns { width: 100%; }
+  .mg-the-landlord .tl-btn { flex: 1; }
+  .mg-the-landlord .tl-hud { gap: 0.4em; }
+  .mg-the-landlord .tl-stat { padding: 0 0.75em; height: 2.4em; }
+  .mg-the-landlord .tl-goalbar { width: 2.6em; }
+  .mg-the-landlord .tl-card { padding: 1.3em 1.2em 1.4em; }
+  .mg-the-landlord .tl-how { grid-template-columns: 1fr; }
+  .mg-the-landlord .tl-title { font-size: 1.75em; }
+}
+@container tl (max-width: 400px) {
+  .mg-the-landlord .tl-stat > span { display: none; }
+  .mg-the-landlord .tl-nights > span { display: inline; }
+}
+
+/* ---------- reduced motion: no slides, shakes or floats, only short fades ---------- */
+.mg-the-landlord.tl-reduced .tl-game, .mg-the-landlord.tl-reduced .tl-intro, .mg-the-landlord.tl-reduced .tl-req,
+.mg-the-landlord.tl-reduced .tl-ghost, .mg-the-landlord.tl-reduced .tl-btn, .mg-the-landlord.tl-reduced .tl-start,
+.mg-the-landlord.tl-reduced .tl-goalbar > i, .mg-the-landlord.tl-reduced .tl-av { transition: none; }
+.mg-the-landlord.tl-reduced .tl-card, .mg-the-landlord.tl-reduced .tl-banner, .mg-the-landlord.tl-reduced .tl-ghost,
+.mg-the-landlord.tl-reduced .tl-art-ghost, .mg-the-landlord.tl-reduced .tl-nights.tl-met,
+.mg-the-landlord.tl-reduced .tl-sync.tl-ping .tl-i { animation: none; }
+.mg-the-landlord.tl-reduced[data-state="intro"] .tl-game { transform: none; }
+.mg-the-landlord.tl-reduced .tl-float { animation: mg-tl-fade 1.05s linear forwards; }
+.mg-the-landlord.tl-reduced .tl-btn:hover:not(:disabled), .mg-the-landlord.tl-reduced .tl-start:hover,
+.mg-the-landlord.tl-reduced .tl-start:focus-visible, .mg-the-landlord.tl-reduced .tl-btn:focus-visible { transform: none; }
+
+@keyframes mg-tl-enter { from { opacity: 0; transform: translateY(0.9em) scale(0.96); } }
+@keyframes mg-tl-out-booked { to { opacity: 0; transform: translateX(2.4em) scale(0.94); filter: brightness(1.4); } }
+@keyframes mg-tl-out-refused { to { opacity: 0; transform: translateX(-1.6em) scale(0.96); filter: grayscale(1); } }
+@keyframes mg-tl-out-expired { 30% { filter: hue-rotate(-140deg) saturate(1.6); } to { opacity: 0; transform: translateY(0.8em) scale(0.94); filter: grayscale(1); } }
+@keyframes mg-tl-land {
+  0% { clip-path: inset(0 100% 0 0 round 10px); filter: brightness(1.7); }
+  55% { clip-path: inset(0 0 0 0 round 10px); filter: brightness(1.35); }
+  100% { clip-path: inset(0 0 0 0 round 10px); filter: none; }
+}
+@keyframes mg-tl-breathe { 50% { background-color: color-mix(in srgb, var(--tl-acc) 12%, transparent); } }
+@keyframes mg-tl-shake { 20% { translate: -6px 0; } 40% { translate: 5px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+@keyframes mg-tl-float {
+  0% { opacity: 0; transform: translateY(0.4em) scale(0.8); }
+  18% { opacity: 1; transform: translateY(-0.5em) scale(1.08); }
+  100% { opacity: 0; transform: translateY(-2.3em) scale(1); }
+}
+@keyframes mg-tl-fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes mg-tl-fadein { from { opacity: 0; } }
+@keyframes mg-tl-pop { from { opacity: 0; transform: scale(0.94); } }
+@keyframes mg-tl-pulse { 40% { transform: scale(1.08); } }
+@keyframes mg-tl-spin { to { transform: rotate(360deg); } }
+@keyframes mg-tl-ch { 30% { color: #fff; background: color-mix(in srgb, var(--tl-acc) 32%, transparent); } }
+@keyframes mg-tl-art-ghost {
+  0% { transform: translateX(-56px); opacity: 0; }
+  20% { opacity: 1; }
+  55%, 85% { transform: none; opacity: 1; }
+  100% { transform: none; opacity: 0; }
+}

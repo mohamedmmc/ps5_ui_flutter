@@ -1,0 +1,21 @@
+{
+  "name": "mmc-portfolio",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "weight": "node scripts/weight.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.6",
+    "@fontsource-variable/outfit": "5.3.0",
+    "astro": "7.4.13",
+    "sharp": "0.35.5"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

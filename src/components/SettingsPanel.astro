@@ -1,0 +1,32 @@
+---
+// Settings (gear in the top bar): sound, language, reduced motion, trailers, saved data, system information.
+import Icon from './Icon.astro';
+import { projects, type Lang } from '../data/projects';
+import { t } from '../i18n';
+
+interface Props { lang: Lang; otherHref: string }
+const { lang, otherHref } = Astro.props;
+const u = t(lang);
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+const d = new Date();
+const version = `${String(d.getFullYear()).slice(2)}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+const built = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+---
+<div class="setp" data-settings role="dialog" aria-modal="true" aria-labelledby="set-title" hidden>
+  <div class="setp-in">
+    <header class="setp-head">
+      <h2 id="set-title"><Icon name="gear" />{u.settings}</h2>
+      <button class="tool" type="button" data-settings-close aria-label={u.close}><Icon name="close" /></button>
+    </header>
+    <ul class="set-list">
+      <li><button class="set-row" type="button" data-sound><span class="si"><Icon name="sound" /></span><span class="set-t"><b>{u.setSound}</b><small>{u.setSoundSub}</small></span><span class="sw" aria-hidden="true" /></button></li>
+      <li><a class="set-row" href={otherHref} hreflang={other} lang={other}><span class="si"><Icon name="globe" /></span><span class="set-t"><b>{u.setLang}</b><small>{u.setLangSub}</small></span><span class="sv">{u.otherLangShort}<Icon name="right" /></span></a></li>
+      <li><button class="set-row" type="button" data-set="calm" aria-pressed="false"><span class="si"><Icon name="spark" /></span><span class="set-t"><b>{u.setCalm}</b><small>{u.setCalmSub}</small></span><span class="sw" aria-hidden="true" /></button></li>
+      <li><button class="set-row" type="button" data-set="trailer" aria-pressed="true"><span class="si"><Icon name="play" /></span><span class="set-t"><b>{u.setTrailer}</b><small>{u.setTrailerSub}</small></span><span class="sw" aria-hidden="true" /></button></li>
+      <li><button class="set-row" type="button" data-reset data-l0={u.setResetBtn} data-l1={u.setResetConfirm} data-l2={u.setResetDone}><span class="si"><Icon name="restart" /></span><span class="set-t"><b>{u.setReset}</b><small>{u.setResetSub}</small></span><span class="sv" data-reset-label>{u.setResetBtn}</span></button></li>
+      <li><button class="set-row" type="button" data-switch-os><span class="si"><Icon name="power" /></span><span class="set-t"><b>{u.setOs}</b><small>{u.setOsSub}</small></span><span class="sv">Console<Icon name="right" /></span></button></li>
+      <li><div class="set-row info"><span class="si"><Icon name="info" /></span><span class="set-t"><b>{u.setSystem}</b><small>{u.setSystemSub}</small></span><span class="sv">{u.setVersion} {version}</span></div></li>
+    </ul>
+    <p class="set-foot">{u.setVersion} {version} · {built} · {projects.length} {u.searchGames.toLowerCase()}</p>
+  </div>
+</div>

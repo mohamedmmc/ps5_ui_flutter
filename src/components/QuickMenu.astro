@@ -1,0 +1,31 @@
+---
+// The quick menu (the MMC ring in the bar, Start on a pad): same panel on every page. It holds the tools, not the
+// places: Jeux, Médias, Bibliothèque and Profil are the tabs of the bar (at the bottom of the screen on phones).
+import Icon from './Icon.astro';
+import { type Lang } from '../data/projects';
+import { t, person, cvOf } from '../i18n';
+
+interface Props { lang: Lang; otherHref: string; onConsole?: boolean }
+const { lang, otherHref, onConsole = false } = Astro.props;
+const u = t(lang);
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+---
+<div class="qm-dim" data-qm-dim />
+<div class="qm" data-qm-panel role="dialog" aria-modal="true" aria-label={u.quick} hidden>
+  <div class="qm-top">
+    <div class="qm-cards">
+      <a class="ccard" href={`mailto:${person.email}`}><span class="art"><Icon name="briefcase" /></span><span><small>{u.qAvailable}</small><b>{u.qContactCard}</b></span></a>
+      <a class="ccard" href={cvOf(lang).cv} target="_blank" rel="noopener"><span class="art"><Icon name="doc" /></span><span><small>PDF</small><b>{u.cv}</b></span></a>
+    </div>
+    <div class="qm-clock" aria-hidden="true"><div class="t" data-clock /><div class="d" data-date /></div>
+  </div>
+  <div class="qm-icons">
+    <button class="ci" type="button" data-search-open><Icon name="search" /><span class="lbl">{u.search}</span></button>
+    <button class="ci" type="button" data-settings-open><Icon name="gear" /><span class="lbl">{u.settings}</span></button>
+    <a class="ci" href={otherHref} hreflang={other} lang={other}><Icon name="globe" /><span class="lbl">{u.qLang}</span></a>
+    <button class="ci snd" type="button" data-sound><Icon name="sound" class="on" /><Icon name="mute" class="off" /><span class="lbl">{u.qSound}</span></button>
+    {onConsole && <button class="ci" type="button" data-intro><Icon name="restart" /><span class="lbl">{u.qIntro}</span></button>}
+    <button class="ci" type="button" data-switch-os><Icon name="power" /><span class="lbl">{u.qOs}</span></button>
+    <button class="ci" type="button" data-qm-close aria-label={u.close}><Icon name="close" /><span class="lbl">{u.close}</span></button>
+  </div>
+</div>

@@ -1,0 +1,538 @@
+{
+  "_about": "One vibe per game for the « Nouvelle partie » narration (see the header of generate.mjs). voice = a voice name from the ElevenLabs account (the default library voices are named George, Lily, Brian…) or a voice id. A scene missing from script reads the page's own text.",
+  "the-landlord": {
+    "vibe": "A premium brand film, calm and understated: one stay, from the first search to « Welcome home ».",
+    "voice": "George",
+    "settings": {
+      "stability": 0.72,
+      "similarity_boost": 0.8,
+      "style": 0.08,
+      "speed": 0.9
+    },
+    "lines": [
+      {
+        "id": "l01",
+        "en": "Every stay begins long before the door opens.",
+        "fr": "Chaque séjour commence bien avant que la porte s’ouvre."
+      },
+      {
+        "id": "l02",
+        "en": "It begins with a search… and a home that feels right.",
+        "fr": "Il commence par une recherche… et un logement qui semble fait pour vous."
+      },
+      {
+        "id": "l03",
+        "en": "One app, on iOS, Android and the Web.",
+        "fr": "Une seule app, sur iOS, Android et le Web."
+      },
+      {
+        "id": "l04",
+        "en": "A question, at any hour? Landy, the AI concierge, answers in the app.",
+        "fr": "Une question, à toute heure ? Landy, le concierge IA, répond dans l’app."
+      },
+      {
+        "id": "l05",
+        "en": "Before arrival, check-in happens online. The contract is signed with a finger.",
+        "fr": "Avant l’arrivée, le check-in se fait en ligne. Le contrat se signe du bout du doigt."
+      },
+      {
+        "id": "l06",
+        "en": "The evening before, the way in unlocks: the address, the Wi-Fi, the codes.",
+        "fr": "La veille au soir, l’accès se débloque : l’adresse, le Wi-Fi, les codes."
+      },
+      {
+        "id": "l07",
+        "en": "And when the door finally opens… the screen already knows your name.",
+        "fr": "Et quand la porte s’ouvre enfin… l’écran connaît déjà votre nom."
+      },
+      {
+        "id": "l08",
+        "en": "Behind the scenes, a team prepares every home, room by room.",
+        "fr": "En coulisses, une équipe prépare chaque logement, pièce par pièce."
+      },
+      {
+        "id": "l09",
+        "en": "Bookings from every platform, arrivals, cleanings: everything runs from one place.",
+        "fr": "Les réservations de toutes les plateformes, les arrivées, le ménage : tout se pilote au même endroit."
+      },
+      {
+        "id": "l10",
+        "en": "And owners see every booking, every expense, every payout.",
+        "fr": "Et les propriétaires voient chaque réservation, chaque dépense, chaque versement."
+      },
+      {
+        "id": "l11",
+        "en": "Today, more than 146,000 active users. Two countries. Five languages.",
+        "fr": "Aujourd’hui, plus de 146 000 utilisateurs actifs. Deux pays. Cinq langues."
+      },
+      {
+        "id": "l12",
+        "en": "The Landlord. Welcome home.",
+        "fr": "The Landlord. Bienvenue chez vous."
+      }
+    ]
+  },
+  "the-landlord-tv": {
+    "vibe": "A DLC of The Landlord, same brand film: the TV that welcomes each guest.",
+    "voice": "George",
+    "settings": {
+      "stability": 0.72,
+      "similarity_boost": 0.8,
+      "style": 0.08,
+      "speed": 0.9
+    },
+    "lines": [
+      {
+        "id": "v01",
+        "en": "Every stay begins on the screen.",
+        "fr": "Chaque séjour commence à l’écran."
+      },
+      {
+        "id": "v02",
+        "en": "The TV greets each guest by name, with the night and the weather outside.",
+        "fr": "La télé accueille chaque voyageur par son nom, avec la nuit en cours et la météo dehors."
+      },
+      {
+        "id": "v03",
+        "en": "Wi-Fi in one scan. Snacks, a private chef, a night in the Sahara… with the remote.",
+        "fr": "Le Wi-Fi en un scan. Les snacks, un chef privé, une nuit dans le Sahara… à la télécommande."
+      },
+      {
+        "id": "v04",
+        "en": "In six languages.",
+        "fr": "En six langues."
+      },
+      {
+        "id": "v05",
+        "en": "The Landlord TV.",
+        "fr": "The Landlord TV."
+      }
+    ]
+  },
+  "the-landlord-team": {
+    "vibe": "A DLC of The Landlord, same brand film: the field crew behind every stay.",
+    "voice": "George",
+    "settings": {
+      "stability": 0.72,
+      "similarity_boost": 0.8,
+      "style": 0.08,
+      "speed": 0.9
+    },
+    "lines": [
+      {
+        "id": "m01",
+        "en": "Behind every stay, there is a team.",
+        "fr": "Derrière chaque séjour, il y a une équipe."
+      },
+      {
+        "id": "m02",
+        "en": "Each morning, the round: every home, every room, step by step.",
+        "fr": "Chaque matin, la tournée : chaque logement, chaque pièce, étape par étape."
+      },
+      {
+        "id": "m03",
+        "en": "Photos before and after, a voice memo… and the report is sent.",
+        "fr": "Des photos avant et après, un mémo vocal… et le rapport part."
+      },
+      {
+        "id": "m04",
+        "en": "For the managers, the whole day, live.",
+        "fr": "Pour les gérants, toute la journée, en direct."
+      },
+      {
+        "id": "m05",
+        "en": "The Landlord Team.",
+        "fr": "The Landlord Team."
+      }
+    ]
+  },
+  "the-landlord-manager": {
+    "vibe": "A DLC of The Landlord, same brand film: the back office that runs it all.",
+    "voice": "George",
+    "settings": {
+      "stability": 0.72,
+      "similarity_boost": 0.8,
+      "style": 0.08,
+      "speed": 0.9
+    },
+    "lines": [
+      {
+        "id": "g01",
+        "en": "Everything runs from one place.",
+        "fr": "Tout se pilote depuis un seul endroit."
+      },
+      {
+        "id": "g02",
+        "en": "Bookings from every platform. Arrivals, departures and cleanings, day by day.",
+        "fr": "Les réservations de toutes les plateformes. Les arrivées, les départs et les ménages, jour après jour."
+      },
+      {
+        "id": "g03",
+        "en": "Prices that follow the market. Every home, every claim, every payment.",
+        "fr": "Des prix qui suivent le marché. Chaque logement, chaque réclamation, chaque paiement."
+      },
+      {
+        "id": "g04",
+        "en": "The Landlord Manager.",
+        "fr": "The Landlord Manager."
+      }
+    ]
+  },
+  "the-landlord-owner": {
+    "vibe": "A DLC of The Landlord, same brand film: the owners who entrust their homes.",
+    "voice": "George",
+    "settings": {
+      "stability": 0.72,
+      "similarity_boost": 0.8,
+      "style": 0.08,
+      "speed": 0.9
+    },
+    "lines": [
+      {
+        "id": "o01",
+        "en": "For those who entrust us with their homes.",
+        "fr": "Pour ceux qui nous confient leur maison."
+      },
+      {
+        "id": "o02",
+        "en": "Every night booked, every expense, and the net payout, month after month.",
+        "fr": "Chaque nuit réservée, chaque dépense, et le net reversé, mois après mois."
+      },
+      {
+        "id": "o03",
+        "en": "A calendar for each home… and a stay in your own, in a few clicks.",
+        "fr": "Un calendrier pour chaque logement… et un séjour chez soi, en quelques clics."
+      },
+      {
+        "id": "o04",
+        "en": "The Landlord Owner.",
+        "fr": "The Landlord Owner."
+      }
+    ]
+  },
+  "the-landlord-checkin": {
+    "vibe": "A DLC of The Landlord, same brand film: the welcome that starts before the door.",
+    "voice": "George",
+    "settings": {
+      "stability": 0.72,
+      "similarity_boost": 0.8,
+      "style": 0.08,
+      "speed": 0.9
+    },
+    "lines": [
+      {
+        "id": "c01",
+        "en": "The welcome begins before the door.",
+        "fr": "L’accueil commence avant la porte."
+      },
+      {
+        "id": "c02",
+        "en": "Contact details and ID, in two screens.",
+        "fr": "Coordonnées et pièce d’identité, en deux écrans."
+      },
+      {
+        "id": "c03",
+        "en": "A contract, signed with a finger.",
+        "fr": "Un contrat, signé du doigt."
+      },
+      {
+        "id": "c04",
+        "en": "And the evening before, the way in: the map, the Wi-Fi, the codes.",
+        "fr": "Et la veille au soir, le chemin : la carte, le Wi-Fi, les codes."
+      },
+      {
+        "id": "c05",
+        "en": "The Landlord Check-in.",
+        "fr": "The Landlord Check-in."
+      }
+    ]
+  },
+  "oiia-swing": {
+    "vibe": "Parody: a deadpan blockbuster trailer, dead serious, about a spinning cat and its mortal enemy, the cucumber.",
+    "voice": "Brian",
+    "settings": {
+      "stability": 0.35,
+      "similarity_boost": 0.8,
+      "style": 0.6,
+      "speed": 0.88
+    },
+    "script": {
+      "title": {
+        "en": "In a world where cats always land on their feet… one cat said: no.",
+        "fr": "Dans un monde où les chats retombent toujours sur leurs pattes… un chat a dit : non."
+      },
+      "tagline": {
+        "en": "No fear. No brakes. Just one cat, two ropes, and absolutely no plan.",
+        "fr": "Pas de peur. Pas de freins. Juste un chat, deux cordes, et absolument aucun plan."
+      },
+      "line0": {
+        "en": "Scientists said a cat could not swing from a rope. Nobody asked them. Built with Babylon.js and real Havok physics.",
+        "fr": "Les scientifiques disaient qu’un chat ne pouvait pas se balancer à une corde. Personne ne leur a demandé. Construit avec Babylon.js et une vraie physique Havok."
+      },
+      "line1": {
+        "en": "Every morning, a brand-new city. The same one for everyone. Nobody knows who builds it. The cat does not care.",
+        "fr": "Chaque matin, une toute nouvelle ville. La même pour tout le monde. Personne ne sait qui la construit. Le chat s’en fiche."
+      },
+      "line2": {
+        "en": "Two seconds in the air… and the city starts to dance. The buildings bend. The beat drops. The cat… keeps spinning.",
+        "fr": "Deux secondes en l’air… et la ville se met à danser. Les immeubles se tordent. Le son tombe. Le chat… continue de tourner."
+      },
+      "numbers": {
+        "en": "Sixty seconds. Up to fifteen times the points. Zero chill.",
+        "fr": "Soixante secondes. Jusqu’à quinze fois plus de points. Zéro répit."
+      },
+      "end": {
+        "en": "But every cat has one natural enemy. It is green. It is crunchy. And this time… it fights back. Made by one solo developer, since April 2026.",
+        "fr": "Mais chaque chat a un ennemi naturel. Il est vert. Il est croquant. Et cette fois… il contre-attaque. Créé par un seul développeur, depuis avril 2026."
+      }
+    },
+    "trailer": "scripts/trailer/oiia-swing.json (real footage, the score « The Meowing Drop » from Suno, rendered by scripts/trailer/build.py)"
+  },
+  "guess-the-flag": {
+    "vibe": "A TV quiz-show host.",
+    "voice": "Jessica",
+    "settings": {
+      "stability": 0.4,
+      "similarity_boost": 0.75,
+      "style": 0.55,
+      "speed": 1.05
+    }
+  },
+  "workiversary": {
+    "vibe": "The office-party MC: festive, a little over the top.",
+    "voice": "Laura",
+    "settings": {
+      "stability": 0.4,
+      "similarity_boost": 0.75,
+      "style": 0.6,
+      "speed": 1.05
+    }
+  },
+  "crimson-keep": {
+    "vibe": "A medieval storybook, read by an old bard by the fire.",
+    "voice": "Bill",
+    "settings": {
+      "stability": 0.55,
+      "similarity_boost": 0.8,
+      "style": 0.35,
+      "speed": 0.9
+    }
+  },
+  "nightfarer-ledger": {
+    "vibe": "Dark-fantasy lore, grave and solemn: a woman's voice of old, in archaic English (it seemeth, thou, hath), slow, almost a prayer.",
+    "voice": "Lily",
+    "settings": {
+      "stability": 0.6,
+      "similarity_boost": 0.85,
+      "style": 0.35,
+      "speed": 0.82
+    },
+    "lines": [
+      {
+        "id": "n01",
+        "en": "It seemeth thy runs are swiftly forgotten… as dust upon the wind of Limveld.",
+        "fr": "Il semblerait que tes expéditions s’oublient bien vite… comme la poussière au vent de Limveld."
+      },
+      {
+        "id": "n02",
+        "en": "Yet one keepeth a ledger.",
+        "fr": "Pourtant, quelqu’un tient un registre."
+      },
+      {
+        "id": "n03",
+        "en": "Show it but a likeness of thy battle… and every word is read, upon thine own device.",
+        "fr": "Montre-lui seulement l’image de ton combat… et chaque mot est lu, sur ton propre appareil."
+      },
+      {
+        "id": "n04",
+        "en": "Where it doubteth, it asketh. It shall not guess.",
+        "fr": "Là où il doute, il demande. Jamais il ne devine."
+      },
+      {
+        "id": "n05",
+        "en": "Each Nightlord felled, each companion at thy side… all is written.",
+        "fr": "Chaque Seigneur de la nuit abattu, chaque compagnon à tes côtés… tout est écrit."
+      },
+      {
+        "id": "n06",
+        "en": "Speak of what thou seest upon landing, and of five hundred and twenty fates, it findeth thine.",
+        "fr": "Dis ce que tu vois à l’atterrissage, et parmi cinq cent vingt destins, il trouve le tien."
+      },
+      {
+        "id": "n07",
+        "en": "Even when the very earth doth shift.",
+        "fr": "Même lorsque la terre elle-même se dérobe."
+      },
+      {
+        "id": "n08",
+        "en": "Thy relics, read from thy chalice, their true odds laid bare. One in three million, eight hundred thousand.",
+        "fr": "Tes reliques, lues dans ton calice, leurs vraies chances mises à nu. Une sur trois millions huit cent mille."
+      },
+      {
+        "id": "n09",
+        "en": "Every foe, its vigour and its weakness, known ere the night descendeth.",
+        "fr": "Chaque ennemi, sa vigueur et sa faiblesse, connus avant que la nuit ne tombe."
+      },
+      {
+        "id": "n10",
+        "en": "Fifteen tongues. No eye upon thee.",
+        "fr": "Quinze langues. Aucun regard sur toi."
+      },
+      {
+        "id": "n11",
+        "en": "The Nightfarer Ledger.",
+        "fr": "The Nightfarer Ledger."
+      }
+    ]
+  },
+  "cyber-cv": {
+    "vibe": "A cyberpunk system voice: cold and synthetic.",
+    "voice": "River",
+    "settings": {
+      "stability": 0.9,
+      "similarity_boost": 0.7,
+      "style": 0.0,
+      "speed": 1.05
+    }
+  },
+  "mmcai": {
+    "vibe": "A starship computer reporting for duty.",
+    "voice": "Aria",
+    "settings": {
+      "stability": 0.8,
+      "similarity_boost": 0.75,
+      "style": 0.1,
+      "speed": 1.0
+    }
+  },
+  "mousecraft": {
+    "vibe": "A product keynote: minimal, hushed superlatives.",
+    "voice": "Eric",
+    "settings": {
+      "stability": 0.7,
+      "similarity_boost": 0.8,
+      "style": 0.25,
+      "speed": 0.93
+    }
+  },
+  "max-muscle-coaching": {
+    "vibe": "A gym hype coach.",
+    "voice": "Liam",
+    "settings": {
+      "stability": 0.35,
+      "similarity_boost": 0.75,
+      "style": 0.65,
+      "speed": 1.08
+    }
+  },
+  "tesa-fighting-league": {
+    "vibe": "A fighting-game announcer.",
+    "voice": "Charlie",
+    "settings": {
+      "stability": 0.3,
+      "similarity_boost": 0.8,
+      "style": 0.7,
+      "speed": 1.05
+    }
+  },
+  "lost-and-found": {
+    "vibe": "A film-noir detective: every lost thing has a story.",
+    "voice": "Roger",
+    "settings": {
+      "stability": 0.55,
+      "similarity_boost": 0.8,
+      "style": 0.4,
+      "speed": 0.92
+    }
+  },
+  "bausch-lomb-africa-summit": {
+    "vibe": "A medical congress: premium and corporate.",
+    "voice": "Matilda",
+    "settings": {
+      "stability": 0.8,
+      "similarity_boost": 0.8,
+      "style": 0.05,
+      "speed": 0.97
+    }
+  },
+  "dr-chami-sofien": {
+    "vibe": "The night-shift doctor: calm and reassuring.",
+    "voice": "Will",
+    "settings": {
+      "stability": 0.75,
+      "similarity_boost": 0.8,
+      "style": 0.1,
+      "speed": 0.95
+    }
+  },
+  "dar3d-boutique": {
+    "vibe": "A craftsman proud of the workshop.",
+    "voice": "Chris",
+    "settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.75,
+      "style": 0.35,
+      "speed": 1.0
+    }
+  },
+  "randev": {
+    "vibe": "A business pitch: brisk and upbeat.",
+    "voice": "Sarah",
+    "settings": {
+      "stability": 0.55,
+      "similarity_boost": 0.75,
+      "style": 0.3,
+      "speed": 1.05
+    }
+  },
+  "artisan-d-art": {
+    "vibe": "A crafts documentary: warm and attentive.",
+    "voice": "Lily",
+    "settings": {
+      "stability": 0.65,
+      "similarity_boost": 0.8,
+      "style": 0.2,
+      "speed": 0.94
+    }
+  },
+  "esprit-app": {
+    "vibe": "Archive footage: a school yearbook, nostalgic.",
+    "voice": "Alice",
+    "settings": {
+      "stability": 0.65,
+      "similarity_boost": 0.8,
+      "style": 0.2,
+      "speed": 0.95
+    }
+  },
+  "eurorent-a-car": {
+    "vibe": "A retro car-dealer advert.",
+    "voice": "Charlie",
+    "settings": {
+      "stability": 0.4,
+      "similarity_boost": 0.75,
+      "style": 0.55,
+      "speed": 1.06
+    }
+  },
+  "4in-shield": {
+    "vibe": "A security briefing: precise and protective.",
+    "voice": "Daniel",
+    "settings": {
+      "stability": 0.8,
+      "similarity_boost": 0.8,
+      "style": 0.05,
+      "speed": 0.97
+    }
+  },
+  "witch-undo-the-spell": {
+    "vibe": "A fairy tale told at bedtime.",
+    "voice": "Lily",
+    "settings": {
+      "stability": 0.6,
+      "similarity_boost": 0.8,
+      "style": 0.35,
+      "speed": 0.92
+    }
+  }
+}

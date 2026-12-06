@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import TopBar from '../components/TopBar.astro';
+import QuickMenu from '../components/QuickMenu.astro';
+import BottomTabs from '../components/BottomTabs.astro';
+import SearchPanel from '../components/SearchPanel.astro';
+import SettingsPanel from '../components/SettingsPanel.astro';
+import { t, paths } from '../i18n';
+import { ogPath } from '../lib/seo';
+const fr = t('fr');
+const en = t('en');
+---
+<Base lang="en" title={`${en.notFoundTitle} · Mohamed Melek Chtourou`} description={en.notFoundText} path="/404.html" altPath="/404.html" ogImage={ogPath('home-en')} noindex>
+  <main class="stage nf" style="--accent:#7aa7ff">
+    <div class="tint" /><div class="shade" />
+    {/* The console's top bar here too (in English, the default language; no tab is lit: this screen is none of them). */}
+    <TopBar lang="en" otherHref={paths.home.fr} />
+    <div>
+      <p class="kicker">Error 404 · Erreur 404</p>
+      <h1 class="p-title" style="margin-top:14px">{en.notFoundTitle}</h1>
+      <p class="p-tag" style="margin-inline:auto">{en.notFoundText}</p>
+      <p class="p-tag" style="margin-inline:auto;margin-top:6px" lang="fr">{fr.notFoundText}</p>
+      <div class="actions" style="justify-content:center">
+        <a class="btn-play" href={paths.home.en}><Icon name="home" />{en.notFoundCta}</a>
+        <a class="btn-more" href={paths.home.fr} lang="fr"><Icon name="globe" />{fr.notFoundCta}</a>
+      </div>
+    </div>
+  </main>
+  <BottomTabs lang="en" />
+  <QuickMenu lang="en" otherHref={paths.home.fr} />
+  <SearchPanel lang="en" />
+  <SettingsPanel lang="en" otherHref={paths.home.fr} />
+  <div id="curtain" />
+  <script type="application/json" id="page-data" set:html={JSON.stringify({ lang: 'en', home: paths.home.en })} />
+  <script>
+    import { initSystemPage } from '../scripts/system';
+    // Under Windows XP (src/scripts/os.ts) the console page is not run.
+    if (!/\bos-(xp|mac)\b/.test(document.documentElement.className)) initSystemPage();
+  </script>
+</Base>

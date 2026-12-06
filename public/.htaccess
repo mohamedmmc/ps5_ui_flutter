@@ -1,0 +1,109 @@
+# mohamedmelekchtourou.com — static Astro build (upload the content of dist/ to the web root).
+# Every module-specific block is guarded so a host without that module does not answer 500.
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
+AddDefaultCharset utf-8
+
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType video/mp4 .mp4
+  AddType image/svg+xml .svg
+  AddType font/woff2 .woff2
+  AddType text/javascript .js .mjs
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # www -> bare host, and http -> https, each in a single hop (also behind a proxy that sets X-Forwarded-Proto)
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L,NE]
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
+
+  # /index.html and /foo/index.html -> the clean URL (THE_REQUEST avoids a loop with DirectoryIndex)
+  RewriteCond %{THE_REQUEST} \s/+((?:[^\s?]*/)?)index\.html[\s?]
+  RewriteRule ^ /%1 [R=301,L,NE]
+
+  # Directories without an index page (e.g. /og/, /media/) -> 404 instead of a listing
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html !-f
+  RewriteRule ^ - [R=404,L]
+
+  # Old Flutter routes -> new pages
+  # Former slug of Workiversary (renamed project) -> its page, in one hop (before the /en/ rule)
+  RewriteRule ^projets/celebrio/?$ /projets/workiversary/ [R=301,L]
+  RewriteRule ^(?:en/)?projects/celebrio/?$ /projects/workiversary/ [R=301,L]
+  # English moved from /en/ to the root (default language): /en/x -> /x
+  RewriteRule ^en(?:/(.*))?$ /$1 [R=301,L,NE]
+  RewriteRule ^dashboard/?$ / [R=301,L]
+  RewriteRule ^user-select/?$ / [R=301,L]
+  RewriteRule ^dashboard/game/landlord/?$ /projets/the-landlord/ [R=301,L]
+  RewriteRule ^dashboard/game/lost_and_found/?$ /projets/lost-and-found/ [R=301,L]
+  RewriteRule ^dashboard/game/tesa/?$ /projets/tesa-fighting-league/ [R=301,L]
+  RewriteRule ^dashboard/game/artisan/?$ /projets/artisan-d-art/ [R=301,L]
+  RewriteRule ^dashboard/game/max_muscle/?$ /projets/max-muscle-coaching/ [R=301,L]
+  RewriteRule ^dashboard/game/esprit_app/?$ /projets/esprit-app/ [R=301,L]
+  RewriteRule ^dashboard/game/randev/?$ /projets/randev/ [R=301,L]
+  RewriteRule ^dashboard/game/[^/]+/?$ /#projets [R=301,L,NE]
+  # Pages of the previous main site (Bootstrap, /pages/projects/*.html) -> new pages
+  RewriteRule ^pages/projects/thelandlord\.html$ /projets/the-landlord/ [R=301,L]
+  RewriteRule ^pages/projects/tesa\.html$ /projets/tesa-fighting-league/ [R=301,L]
+  RewriteRule ^pages/projects/artisanDart\.html$ /projets/artisan-d-art/ [R=301,L]
+  RewriteRule ^pages/projects/randev\.html$ /projets/randev/ [R=301,L]
+  RewriteRule ^pages/projects/espritApp\.html$ /projets/esprit-app/ [R=301,L]
+  RewriteRule ^pages/projects/lost(&|%26)found\.html$ /projets/lost-and-found/ [R=301,L]
+  RewriteRule ^pages/ /bibliotheque/ [R=301,L]
+  # Old Flutter build files that no longer exist (flutter_bootstrap.js / flutter.js / main.dart.js are small reload stubs in the web root)
+  RewriteRule ^(manifest\.json|version\.json|canvaskit/.*|assets/.*|icons/.*)$ / [R=301,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Everything comes from this site; inline styles are allowed (per-project accent colours), inline scripts only by hash.
+  # The script hash placeholder is filled in at build time by the csp-hashes integration in astro.config.mjs.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' __CSP_SCRIPT_HASHES__; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+  Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on' || req('X-Forwarded-Proto') == 'https'"
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "^(flutter_service_worker|flutter_bootstrap|flutter|main\.dart)\.js$">
+    Header set Cache-Control "no-store"
+  </FilesMatch>
+  <FilesMatch "^flutter_service_worker\.js$">
+    Header set Service-Worker-Allowed "/"
+  </FilesMatch>
+  # Hashed build assets never change
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType video/mp4 "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_brotli.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain text/xml text/javascript application/javascript application/json application/ld+json application/manifest+json application/xml image/svg+xml image/x-icon
+  </IfModule>
+</IfModule>
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml text/javascript application/javascript application/json application/ld+json application/manifest+json application/xml image/svg+xml image/x-icon
+  </IfModule>
+</IfModule>

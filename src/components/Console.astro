@@ -1,0 +1,188 @@
+---
+import Icon from './Icon.astro';
+import QuickMenu from './QuickMenu.astro';
+import BottomTabs from './BottomTabs.astro';
+import TopBar from './TopBar.astro';
+import SearchPanel from './SearchPanel.astro';
+import SettingsPanel from './SettingsPanel.astro';
+import { projects, games, classics, dlcOf, pitchOf, type Lang } from '../data/projects';
+import { t, paths, person } from '../i18n';
+import { stageMedia, showShape, responsive } from '../lib/media';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = t(lang);
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+// The row holds the games; DLC live inside their main game, retired projects in the classics shelf.
+const live = games;
+const archived = classics;
+const media = new Map(await Promise.all(projects.map(async (p) => [p.slug, await stageMedia(p)] as const)));
+const linkLabel = u.linkLabel as Record<string, string>;
+const states = u.states as Record<string, string>;
+const data = live.map((p) => ({
+  slug: p.slug,
+  name: p.name,
+  href: paths.project(lang, p.slug),
+  accent: p.accent,
+  // The hero is a status line, a two-line pitch and « Jouer »: the key figure moved to the first card under it.
+  kicker: `${states[p.state]} · ${p.year}`,
+  state: p.state,
+  tagline: pitchOf(p)[lang],
+  link: p.links[0] ? { href: p.links[0].url, label: p.links[0].label ?? linkLabel[p.links[0].kind] } : null,
+  dlc: dlcOf(p.slug).length,
+  hub: {
+    key: p.metric ? { value: p.metric.value[lang], label: p.metric.label[lang], href: `${paths.project(lang, p.slug)}#resultats` } : null,
+    videos: (p.videos ?? []).slice(0, 2).map((v) => ({ src: v.src, poster: v.poster.replace(/\.webp$/, '-card.webp'), title: v.title[lang] })),
+    shots: { n: p.gallery.length, label: u.shotsCount(p.gallery.length) },
+  },
+}));
+// The game hub under the row (filled by console.ts for the selected game): about, DLC, screenshots.
+for (const [k, p] of live.entries()) {
+  const shots = await Promise.all(
+    p.gallery.slice(0, 6).map(async (img) => {
+      const r = await responsive(img, img.width > img.height ? [480, 960] : [240, 480], 74);
+      return { src: r.src, srcset: r.srcset, wide: img.width > img.height };
+    }),
+  );
+  const trailer = (p.videos ?? []).find((v) => v.orientation === 'landscape') ?? null;
+  Object.assign(data[k], {
+    more: {
+      summary: p.summary[lang],
+      facts: p.facts.map((f) => [f.label[lang], f.value[lang]]),
+      tech: p.tech,
+      shots,
+      dlc: dlcOf(p.slug).map((d) => ({ name: d.name, href: paths.project(lang, d.slug), icon: media.get(d.slug)!.tileSmall, kicker: `${u.dlc} · ${d.category[lang]}`, tagline: d.tagline[lang] })),
+    },
+    trailer: trailer ? { src: trailer.src, poster: trailer.poster } : null,
+  });
+}
+const libItem = (p: (typeof projects)[number]) => ({ name: p.name, href: paths.project(lang, p.slug), icon: media.get(p.slug)!.tile, meta: `${p.category[lang]} · ${p.year}`, dlc: dlcOf(p.slug).length, tile: p.tileBg });
+const first = data[0];
+const dlcTotal = projects.filter((p) => p.parent).length;
+const folders = [
+  { name: u.libraryTile, kicker: `${u.folderKicker} · ${live.length} ${u.libraryGames.toLowerCase()} · ${dlcTotal} ${u.dlc}`, tagline: u.librarySub, href: paths.library[lang], play: u.openFolder, items: live.map(libItem) },
+  { name: u.libraryClassics, kicker: `${u.folderKicker} · ${archived.length}`, tagline: u.archivesSub, href: `${paths.library[lang]}#classiques`, play: u.openFolder, items: archived.map(libItem) },
+];
+const profiles = (u.profiles as unknown as string[][]).map(([id, label, slug, msg]) => ({ id, label, slug, msg }));
+const homeOther = paths.home[other];
+---
+<main id="main">
+<div class="stage enter" id="console" style={`--accent:${first.accent}`} data-lang={lang}>
+  {live.map((p, i) => <div class:list={['bg', { on: i === 0 }]} data-bg={i} style={`background-image:url(${media.get(p.slug)!.bg})`} />)}
+  <div class="tint" />
+  <div class="shade" />
+
+  <TopBar lang={lang} active="games" self="#console" otherHref={homeOther} />
+
+  <h1 class="sr-only">{person.name} · {u.role}</h1>
+
+  <div class="shows" aria-hidden="true">
+    {live.map((p, i) => (
+      <div class:list={['show', `show--${showShape(p)}`, { on: i === 0 }]} data-show={i}>
+        {media.get(p.slug)!.shows.map((s, k) =>
+          i === 0
+            ? <img class={['a', 'b', 'c'][k]} src={s.src} srcset={s.srcset} sizes={showShape(p) === 'portrait' ? '(max-width: 960px) 30vw, 16vw' : '(max-width: 960px) 90vw, 46vw'} width={s.width} height={s.height} alt="" fetchpriority={k === 0 ? 'high' : 'auto'} decoding="async" />
+            : <img class={['a', 'b', 'c'][k]} data-src={s.src} data-srcset={s.srcset} sizes={showShape(p) === 'portrait' ? '(max-width: 960px) 30vw, 16vw' : '(max-width: 960px) 90vw, 46vw'} width={s.width} height={s.height} alt="" decoding="async" />
+        )}
+      </div>
+    ))}
+  </div>
+
+  <nav class="row-wrap" aria-label={u.navProjects}>
+    <ul class="row" data-row>
+      {live.map((p, i) => (
+        <li class:list={['tile', { focus: i === 0 }]} style={`--i:${i};--tile:${p.tileBg}`}>
+          <a href={paths.project(lang, p.slug)} data-tile={i} aria-label={p.name} tabindex={i === 0 ? 0 : -1} aria-current={i === 0 ? 'true' : undefined} data-astro-prefetch>
+            <span class="glow" />
+            <span class="face"><img src={media.get(p.slug)!.tile} width="150" height="150" alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" /></span>
+            {dlcOf(p.slug).length > 0 && <span class="dlc-chip" aria-hidden="true">+{dlcOf(p.slug).length}<span> {u.dlc}</span></span>}
+            <span class="label">{p.name}{dlcOf(p.slug).length > 0 && <span class="lbl-dlc">+{dlcOf(p.slug).length} {u.dlc}</span>}</span>
+            <span class="tip" aria-hidden="true">{p.name}</span>
+          </a>
+        </li>
+      ))}
+      <li class="tile folder" style={`--i:${live.length}`}>
+        <a href={paths.library[lang]} data-folder={0} aria-label={u.libraryTile} tabindex="-1"><span class="face"><Icon name="grid" /></span><span class="label">{u.libraryTile}</span><span class="tip" aria-hidden="true">{u.libraryTile}</span></a>
+      </li>
+      <li class="tile folder" style={`--i:${live.length + 1}`}>
+        <a href={`${paths.library[lang]}#classiques`} data-folder={1} aria-label={u.libraryClassics} tabindex="-1"><span class="face"><Icon name="folder" /></span><span class="label">{u.libraryClassics}</span><span class="tip" aria-hidden="true">{u.libraryClassics}</span></a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="dock">
+  <section class="hero">
+    <div class="hero-in" data-hero>
+      <p class="kicker status" data-h="kicker" data-state={first.state}>{first.kicker}</p>
+      <p class="title" data-h="name">{first.name}</p>
+      <p class="tagline" data-h="tagline">{first.tagline}</p>
+      <div class="actions">
+        <a class="btn-play" href={first.href} data-h="play" data-astro-prefetch><Icon name="play" /><span data-h="playlabel">{u.play}</span></a>
+        <a class:list={['btn-more', { hidden: !first.link }]} href={first.link?.href ?? '#'} data-h="link" target="_blank" rel="noopener" hidden={!first.link}><Icon name="link" /><span data-h="linklabel">{first.link?.label}</span></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="hub" data-hub role="group" aria-label={first.name} hidden={!first.hub.key && !first.hub.videos.length && !first.hub.shots.n}>
+    {first.hub.key && (
+      <a class="hcard key" href={first.hub.key.href}><small>{u.hubKey}</small><b class:list={['kv', { long: first.hub.key.value.length > 8 }]}>{first.hub.key.value}</b><span class="kl">{first.hub.key.label}</span></a>
+    )}
+    {first.hub.videos.map((v) => (
+      <button class="hcard media" type="button" data-video={v.src} data-title={v.title}>
+        <span class="hc-img" style={`--bgimg:url(${v.poster})`}><span class="pdot"><Icon name="play" /></span></span><span class="hc-band"><small>{u.hubVideo}</small><b>{v.title}</b></span>
+      </button>
+    ))}
+    {first.hub.shots.n > 0 && (
+      <a class="hcard media" href={`${first.href}#medias`}>
+        <span class="hc-img fan">{first.more.shots.slice(0, 3).map((x) => <img src={x.src} srcset={x.srcset} sizes="120px" alt="" loading="lazy" decoding="async" class:list={{ wide: x.wide }} />)}</span><span class="hc-band"><small>{u.hubGallery}</small><b>{first.hub.shots.label}</b></span>
+      </a>
+    )}
+  </div>
+  </div>
+  <div class="hints" aria-hidden="true">
+    <span class="hk"><span class="kc">←</span><span class="kc">→</span>{u.hintNav}</span>
+    <span class="hk"><span class="kc">{u.keyEnter}</span>{u.hintOk}</span>
+    <span class="hk"><span class="kc">{u.keyEsc}</span>{u.hintMenu}</span>
+  </div>
+</div>
+
+  <section class="ghub" id="hub" aria-labelledby="gh-title">
+    <h2 id="gh-title" class="sr-only" data-gh-title>{first.name}</h2>
+    <div class="ghub-in" data-ghub></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>© {new Date().getFullYear()} {person.name} · {u.footer}</span>
+  <span><a href={homeOther} hreflang={other} lang={other}>{u.otherLang}</a> · <a href={person.github} rel="me">GitHub</a> · <a href={person.linkedin} rel="me">LinkedIn</a></span>
+</footer>
+
+<BottomTabs lang={lang} active="games" self="#console" />
+<QuickMenu lang={lang} otherHref={homeOther} onConsole />
+<SearchPanel lang={lang} />
+<SettingsPanel lang={lang} otherHref={homeOther} />
+<div id="curtain" />
+<dialog class="lb vbox" data-vbox aria-label={u.hubVideo}>
+  <div class="lb-in"><video controls playsinline muted loop preload="none" data-vbox-video></video></div>
+  <button class="lb-btn lb-close" type="button" data-vbox-close aria-label={u.close}><Icon name="close" /></button>
+  <div class="lb-count" data-vbox-title />
+</dialog>
+
+<script type="application/json" id="console-data" set:html={JSON.stringify({
+  lang,
+  projects: data,
+  profiles,
+  folders,
+  ui: {
+    press: u.press, who: u.who, skip: u.skip, power: u.qOs, welcome: u.welcome, copied: u.copied,
+    role: u.role, roleLabel: u.roleLabel, name: person.name, available: u.available, location: u.location,
+    hubVideo: u.hubVideo, hubGallery: u.hubGallery, hubKey: u.hubKey, play: u.play,
+    hubAbout: u.hubAbout, hubMore: u.hubMore, hubShots: u.hubShots,
+    restWake: u.restWake, dlc: u.dlc, dlcTitle: u.dlcTitle, dlcSub: u.dlcSub('{n}'), libraryOpen: u.libraryOpen, stack: u.stack, numbers: u.numbers,
+  },
+})} />
+<script>
+  import { initConsole } from '../scripts/console';
+  // Under Windows XP (src/scripts/os.ts) the console page is not run.
+  if (!/\bos-(xp|mac)\b/.test(document.documentElement.className)) initConsole();
+</script>

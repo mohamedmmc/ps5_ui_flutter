@@ -1,0 +1,68 @@
+---
+// Game library: five shelves, one per audience (src/data/projects.ts SHELVES), each a rail of real covers.
+// The Landlord comes first as a collection: its big cover, then its five apps at their real format.
+import QuickMenu from './QuickMenu.astro';
+import BottomTabs from './BottomTabs.astro';
+import TopBar from './TopBar.astro';
+import SearchPanel from './SearchPanel.astro';
+import SettingsPanel from './SettingsPanel.astro';
+import Jaquette, { type Size } from './Jaquette.astro';
+import { SHELVES, shelfOf, type Lang, type Project } from '../data/projects';
+import { t, paths, person } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = t(lang);
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+const home = paths.home[lang];
+// Anchors stay the same in both languages (#classiques was already shared).
+const anchor = { landlord: 'the-landlord', clients: 'clients', player: 'joueur', home: 'maison', classics: 'classiques' } as const;
+const shelves = SHELVES.map((s) => ({ id: s.id, list: shelfOf(s.id), label: u.shelves[s.id] }));
+const sizeOf = (p: Project, k: number): Size => {
+  if (p.shelf === 'classics') return 'classic';
+  if (p.shelf !== 'landlord') return 'std';
+  if (k === 0) return 'lead';
+  return p.shape === 'tv' ? 'tv' : p.shape === 'portrait' ? 'phone' : 'web';
+};
+---
+<div class="stage sys-top">
+  <TopBar lang={lang} active="library" otherHref={paths.library[other]} />
+</div>
+
+<main class="sys lib" id="main">
+  <header class="lib-head reveal">
+    <h1>{u.navLibrary}</h1>
+    <nav class="lib-anchors" aria-label={u.navLibrary}>
+      {shelves.map((s) => <a class="pill" href={`#${anchor[s.id]}`}>{s.label.pill} · {s.list.length}</a>)}
+    </nav>
+  </header>
+
+  {shelves.map((s, k) => (
+    <section class:list={['shelf', `shelf--${s.id}`]} id={anchor[s.id]} aria-labelledby={`h-${s.id}`}>
+      <h2 id={`h-${s.id}`}>{s.label.title(s.list.length)}</h2>
+      {s.id === 'classics' && <p class="sys-lead">{u.classicsLead}</p>}
+      <ul class="rail" data-grid>
+        {s.list.map((p, i) => (
+          <li class="reveal" style={`--d:${Math.min(i, 6) * 40}ms`}><Jaquette lang={lang} p={p} size={sizeOf(p, i)} eager={k < 2} /></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</main>
+
+<footer class="foot">
+  <span>© {new Date().getFullYear()} {person.name} · {u.footer}</span>
+  <span><a href={paths.library[other]} hreflang={other} lang={other}>{u.otherLang}</a> · <a href={home}>{u.back}</a></span>
+</footer>
+<BottomTabs lang={lang} active="library" />
+<QuickMenu lang={lang} otherHref={paths.library[other]} />
+<SearchPanel lang={lang} />
+<SettingsPanel lang={lang} otherHref={paths.library[other]} />
+<div id="curtain" />
+
+<script type="application/json" id="page-data" set:html={JSON.stringify({ lang, home })} />
+<script>
+  import { initSystemPage } from '../scripts/system';
+  // Under Windows XP (src/scripts/os.ts) the console page is not run.
+  if (!/\bos-(xp|mac)\b/.test(document.documentElement.className)) initSystemPage();
+</script>

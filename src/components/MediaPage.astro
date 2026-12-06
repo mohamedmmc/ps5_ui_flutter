@@ -1,0 +1,342 @@
+---
+// « Médias » (the console's Media tab): the world carousel (one animated wallpaper per world, moving on by itself),
+// then the eight trailers (played full screen with sound and subtitles, each ending at the door of its game), the
+// screen recordings shelved by game, the three soundtracks, and behind the scenes of the wallpapers (credits written
+// once). « Regarder » shows a world full screen as a lock screen; « Utiliser ce fond » takes it to a Mac or to XP.
+import { Image } from 'astro:assets';
+import { existsSync, readFileSync } from 'node:fs';
+import Icon from './Icon.astro';
+import QuickMenu from './QuickMenu.astro';
+import BottomTabs from './BottomTabs.astro';
+import TopBar from './TopBar.astro';
+import SearchPanel from './SearchPanel.astro';
+import SettingsPanel from './SettingsPanel.astro';
+import { projects, type Lang } from '../data/projects';
+import { wallpapers, mediaUi, downloadUrl, soundtracks } from '../data/media';
+import { stageMedia } from '../lib/media';
+import { t, paths, person } from '../i18n';
+import photo from '../assets/me/melek.jpg';
+import '../styles/media.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = t(lang);
+const ui = mediaUi[lang];
+const dl = ui.dl;
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+const home = paths.home[lang];
+const isTrailer = (src: string) => src.startsWith('/media/trailer/');
+const tiles = new Map(await Promise.all(projects.map(async (p) => [p.slug, (await stageMedia(p)).tileSmall] as const)));
+// The screen recordings, shelved by game (the trailers have their own shelf).
+const shelves = projects.map((p) => ({ p, clips: (p.videos ?? []).filter((v) => !isTrailer(v.src)) })).filter((x) => x.clips.length);
+const clipCount = shelves.reduce((k, x) => k + x.clips.length, 0);
+// The trailers: the length comes from the manifest the trailer was built with (scripts/trailer).
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+const trailers = projects.filter((p) => existsSync(`public/media/trailer/${p.slug}/trailer.mp4`)).map((p) => {
+  let dur = 0;
+  try { dur = JSON.parse(readFileSync(`public/media/voice/en/${p.slug}.json`, 'utf8')).trailer?.duration ?? 0; } catch {}
+  const dir = `/media/trailer/${p.slug}`;
+  return {
+    slug: p.slug, name: p.name, href: paths.project(lang, p.slug), accent: p.accent, tile: tiles.get(p.slug)!,
+    poster: existsSync(`public${dir}/poster-card.webp`) ? `${dir}/poster-card.webp` : `${dir}/poster.webp`,
+    dur: dur ? mmss(dur) : '',
+    // What cinematic.ts needs (it loads the trailer from /media/voice/en/<slug>.json, the rest is its fallback).
+    cine: {
+      org: p.org[lang], name: p.name, kicker: `${p.category[lang]} · ${p.year}`, tagline: p.tagline[lang], images: [], portrait: false, lines: [],
+      metric: p.metric ? { value: p.metric.value[lang], label: p.metric.label[lang] } : null, facts: [], role: p.role[lang], period: p.period[lang],
+      first: '', icon: tiles.get(p.slug), slug: p.slug, lang, accent: p.accent,
+    },
+  };
+});
+const tracks = soundtracks.map((x) => ({ ...x, tile: tiles.get(x.slug)!, href: paths.project(lang, x.slug), time: mmss(x.dur) }));
+const apple = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 27C44 23 36 20 28 21C12 23 4 36 4 52C4 72 16 94 28 96C35 97 40 93 50 93C60 93 65 97 72 96C82 94 90 80 94 70C84 65 78 56 79 46C80 38 85 32 90 29C84 22 76 20 70 21C62 21 56 24 50 27ZM50 22C49 12 56 4 66 2C67 12 60 20 50 22Z" fill="currentColor"/></svg>';
+const flag = '<svg viewBox="0 0 100 92" aria-hidden="true"><path d="M9 14.5C18.5 8.5 30 8 44.5 13.5L40 44C27 38.6 16.5 39 4.5 45z" fill="#f25022"/><path d="M49 15.5C61 20.5 75 21 93.5 13.5L89 45C72.5 51.5 58.5 50.5 44.8 46z" fill="#7fba00"/><path d="M4 49.5C16 43.6 27 43.3 39.4 48.5L35 80C23 74.6 12 75 -0.4 81z" fill="#00a4ef"/><path d="M44.2 50.5C57 55 71 56 88.4 49.5L84 81C67 87.5 52.6 86.5 39.8 82z" fill="#ffb900"/></svg>';
+const n = wallpapers.length;
+const start = Math.max(0, wallpapers.findIndex((w) => w.id === 'shinjuku-neon'));
+const first = wallpapers[start];
+const fill = (s: string, i: number) => s.replace('{i}', String(i + 1)).replace('{n}', String(n));
+const withTitle = (s: string, title: string) => s.replace('{t}', title);
+const stageData = {
+  start,
+  live: ui.live,
+  lock: ui.lock,
+  watchFull: ui.watchFull,
+  downloadFor: ui.downloadFor,
+  autoPause: ui.autoPause,
+  autoPlay: ui.autoPlay,
+  mb: dl.mb,
+  get: dl.get,
+  copied: dl.copied,
+  worlds: wallpapers.map((w) => ({
+    id: w.id, fx: w.fx, video: w.video, videoSmall: w.videoSmall, poster: w.poster,
+    title: w.title[lang], desc: w.description[lang], note: w.note?.[lang] ?? '', date: w.date[lang],
+    credits: w.credits ? { note: w.credits.note[lang], items: w.credits.items.map((c) => ({ title: c.title, author: c.author, url: c.url })) } : null,
+    download: w.download ? { url: downloadUrl(w.download.file), file: w.download.file, mb: w.download.mb, movMb: w.download.movMb } : null,
+  })),
+};
+---
+<div class="stage sys-top">
+  <TopBar lang={lang} active="media" otherHref={paths.media[other]} />
+</div>
+
+<main class="sys media" id="main">
+  <h1 class="mw-sr">{u.mediaTitle}</h1>
+  <section class="mw" data-mw tabindex="0" aria-roledescription={ui.roledesc} aria-label={ui.label}>
+    <div class="mw-media" data-mw-media>
+      <img class="mw-still" src={first.poster} alt="" width="1920" height="1202" fetchpriority="high" decoding="async" />
+    </div>
+    <div class="mw-shade" aria-hidden="true"></div>
+    <div class="mw-ui">
+      <div class="mw-info">
+        <p class="kicker mw-kicker"><span>{ui.kickerMac} · <span data-mw-date>{first.date[lang]}</span></span></p>
+        <h2 class="mw-title"><span class="mw-sr" data-mw-title-sr>{first.title[lang]}</span><span aria-hidden="true" data-mw-title>{first.title[lang]}</span></h2>
+        <div class="mw-body" data-mw-body>
+          <p class="mw-desc" data-mw-desc>{first.description[lang]}</p>
+          <p class="mw-note" data-mw-note>{first.note?.[lang]}</p>
+          <div class="md-actions">
+            <button class="btn-play" type="button" data-mw-lock-open aria-label={withTitle(ui.watchFull, first.title[lang])}><Icon name="play" />{u.watch}</button>
+            <div class="mw-use">
+              <button class="btn-more mw-get" type="button" data-mw-use aria-haspopup="menu" aria-expanded="false" aria-controls="mw-use-menu"><Icon name="wallpaper" />{ui.use}</button>
+              <div class="mw-menu" id="mw-use-menu" role="menu" aria-label={ui.use} data-mw-use-menu hidden>
+                <button type="button" role="menuitem" data-mw-use-mac aria-disabled={first.download ? undefined : 'true'}><Icon name="download" /><span><b>{ui.useMac}</b><small data-mw-use-mac-sub data-yes={ui.useMacSub} data-no={ui.useMacNo}>{first.download ? ui.useMacSub : ui.useMacNo}</small></span></button>
+                <button type="button" role="menuitem" data-mw-use-xp><span class="flag" set:html={flag} /><span><b>{ui.useXp}</b><small>{ui.useXpSub}</small></span></button>
+                <button type="button" role="menuitem" data-mw-use-macos><span class="flag" set:html={apple} /><span><b>{ui.useMacos}</b><small>{ui.useMacosSub}</small></span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <nav class="mw-nav" aria-label={ui.choose}>
+        <div class="mw-navtop">
+          <button class="mw-auto" type="button" data-mw-auto aria-label={ui.autoPause}>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z" fill="currentColor" /></svg>
+          </button>
+        </div>
+        <ol class="mw-rail">
+          {wallpapers.map((w, i) => (
+            <li>
+              <button class="mw-card" type="button" data-mw-go={i} aria-current={String(i === start)} aria-label={`${w.title[lang]}, ${fill(ui.world, i)}`}>
+                <img src={w.thumb} alt="" width="480" height="300" decoding="async" />
+                <span class="nm">{w.title[lang]}</span><span class="bar" />
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </div>
+    <button class="mw-arrow prev" type="button" data-mw-prev aria-label={ui.prev}><Icon name="left" /></button>
+    <button class="mw-arrow next" type="button" data-mw-next aria-label={ui.next}><Icon name="right" /></button>
+    <p class="mw-sr" aria-live="polite" data-mw-live></p>
+  </section>
+
+  <nav class="md-jump" aria-label={ui.jump}>
+    <a class="pill" href="#bandes-annonces"><Icon name="film" />{ui.trailers} · {trailers.length}</a>
+    <a class="pill" href="#videos"><Icon name="play" />{u.mediaVideos} · {clipCount}</a>
+    <a class="pill" href="#musique"><Icon name="music" />{ui.music} · {tracks.length}</a>
+    <a class="pill" href="#fonds"><Icon name="wallpaper" />{ui.behind}</a>
+  </nav>
+
+  <section class="sys-sec" id="bandes-annonces" aria-labelledby="h-trail">
+    <h2 id="h-trail">{ui.trailers} · {trailers.length}</h2>
+    <p class="sys-lead">{ui.trailersSub}</p>
+    <ul class="md-row md-trailers">
+      {trailers.map((x, i) => (
+        <li class="reveal" style={`--d:${Math.min(i, 6) * 50}ms`}>
+          <button class="md-tr" type="button" data-trailer={i} style={`--accent:${x.accent}`} aria-label={`${x.name} · ${ui.trailers} · ${x.dur}`}>
+            <span class="md-tr-img"><img src={x.poster} alt="" loading="lazy" decoding="async" /><span class="pdot"><Icon name="play" /></span>{x.dur && <span class="md-dur">{x.dur}</span>}</span>
+            <span class="md-tr-name"><img src={x.tile} width="32" height="32" alt="" loading="lazy" decoding="async" /><b>{x.name}</b></span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="sys-sec" id="videos" aria-labelledby="h-vids">
+    <h2 id="h-vids">{u.mediaVideos} · {clipCount}</h2>
+    <p class="sys-lead">{ui.videosSub}</p>
+    {shelves.map(({ p, clips }) => (
+      <div class="md-game">
+        <a class="md-ghead" href={paths.project(lang, p.slug)}>
+          <img src={tiles.get(p.slug)} width="40" height="40" alt="" loading="lazy" decoding="async" />
+          <span><b>{p.name}</b><small>{ui.openGame} ›</small></span>
+          <em>{clips.length}</em>
+        </a>
+        <ul class="md-row">
+          {clips.map((v) => (
+            <li>
+              <button class:list={['md-clip', v.orientation]} type="button" data-play={v.src} data-title={`${p.name} · ${v.title[lang]}`} data-poster={v.poster} data-game={paths.project(lang, p.slug)} data-game-label={withTitle(ui.openX, p.name)}>
+                <span class="md-cimg"><img src={v.poster} alt="" loading="lazy" decoding="async" /><span class="pdot"><Icon name="play" /></span></span>
+                <span class="md-ct"><b>{v.title[lang]}</b></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <section class="sys-sec" id="musique" aria-labelledby="h-music">
+    <h2 id="h-music">{ui.music} · {tracks.length}</h2>
+    <p class="sys-lead">{ui.musicSub}</p>
+    <ul class="md-tracks" data-tracks>
+      {tracks.map((x, i) => (
+        <li class="md-track reveal" style={`--d:${i * 60}ms`} data-track={i}>
+          <button class="md-tplay" type="button" data-track-play={x.file} data-label-play={withTitle(ui.listen, x.title)} data-label-pause={withTitle(ui.pauseX, x.title)} aria-label={withTitle(ui.listen, x.title)}>
+            <img src={x.tile} width="56" height="56" alt="" loading="lazy" decoding="async" />
+            <span class="md-tico"><Icon name="play" /><Icon name="pause" /></span>
+          </button>
+          <span class="md-tmeta"><b>{x.title}</b><a href={x.href}>{x.from}</a></span>
+          <span class="md-tbar" aria-hidden="true"><i data-track-bar /></span>
+          <span class="md-ttime" data-track-time data-total={x.time}>{x.time}</span>
+        </li>
+      ))}
+    </ul>
+    <audio preload="none" data-track-audio></audio>
+  </section>
+
+  <section class="sys-sec" id="fonds" aria-labelledby="h-wall">
+    <h2 id="h-wall">{ui.behind} · {n}</h2>
+    <p class="sys-lead">{u.mediaWallSub}</p>
+    <div class="md-walls">
+      {wallpapers.map((w, i) => (
+        <article class="md-wall reveal" style={`--d:${i * 80}ms`}>
+          <button class="md-thumb" type="button" data-mw-lock-open={i} aria-label={withTitle(ui.watchFull, w.title[lang])}>
+            <img src={w.poster} alt="" loading="lazy" decoding="async" /><span class="pdot"><Icon name="play" /></span>
+          </button>
+          <div class="md-txt">
+            <h3>{w.title[lang]}</h3>
+            <p class="md-tech"><b>{u.technique}</b> {w.technique[lang]}</p>
+            <div class="chips">{w.tech.map((x) => <span class="chip">{x}</span>)}</div>
+            <p class="md-meta">{u.mediaClip} · {w.clip[lang]} · {w.date[lang]}</p>
+            {(w.note || w.credits) && (
+              <p class="md-meta md-credit">{w.note?.[lang]} {w.credits && <>{w.credits.note[lang]} {w.credits.items.map((c, k) => <>{k > 0 && ', '}<a href={c.url} target="_blank" rel="noopener">{c.title} · {c.author}</a></>)}</>}</p>
+            )}
+            {w.download && <button class="btn-more mw-get sm" type="button" data-mw-dl-open={i} aria-label={withTitle(ui.downloadFor, w.title[lang])}><Icon name="download" />{ui.useMac}<small>{w.download.mb} {dl.mb}</small></button>}
+          </div>
+        </article>
+      ))}
+    </div>
+    <!-- The visitor's own drawing from XP's Paint (localStorage mmc-xp-paint), shown first when there is one (media.ts). -->
+    <template data-paint-tpl>
+      <article class="md-wall md-paint">
+        <div class="md-thumb md-paint-img"><img alt={u.paintAlt} /></div>
+        <div class="md-txt">
+          <h3>{u.paintTitle}</h3>
+          <p class="md-tech"><b>{u.technique}</b> {u.paintTech}</p>
+          <p class="md-meta">{u.paintSub}</p>
+          <div class="md-paint-btns">
+            <button class="btn-more mw-get sm" type="button" data-paint-xp><Icon name="wallpaper" />{u.paintUse}</button>
+            <a class="btn-more mw-get sm" data-paint-save download="paint-mmc.png"><Icon name="download" />{u.paintSave}</a>
+          </div>
+        </div>
+      </article>
+    </template>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>© {new Date().getFullYear()} {person.name} · {u.footer}</span>
+  <span><a href={paths.media[other]} hreflang={other} lang={other}>{u.otherLang}</a> · <a href={home}>{u.back}</a></span>
+</footer>
+
+<dialog class="lb vbox md-player" data-player aria-label={u.watch}>
+  <div class="lb-in"><video controls playsinline muted loop preload="none" data-player-video></video></div>
+  <button class="lb-btn lb-close" type="button" data-player-close aria-label={u.close}><Icon name="close" /></button>
+  <div class="lb-count"><span data-player-title /> <a class="pill md-go" data-player-game hidden></a></div>
+</dialog>
+
+<dialog class="mw-lock" data-mw-lock aria-label={withTitle(ui.lock, first.title[lang])}>
+  <div class="mw-lock-bg" aria-hidden="true"></div>
+  <div class="mw-lock-view" data-mw-lock-view aria-hidden="true">
+    <div class="mw-lock-shade"></div>
+  </div>
+  <div class="mw-clock" aria-hidden="true">
+    <p class="mw-clock-date" data-date></p>
+    <div class="mw-clock-time"><canvas data-mw-clock-canvas></canvas><span data-mw-clock-text></span></div>
+  </div>
+  <p class="mw-lock-name" aria-hidden="true"><b data-mw-lock-name>{first.title[lang]}</b><span>{ui.lockHint}</span></p>
+  <div class="mw-lock-me">
+    <Image class="mw-lock-av" src={photo} width={144} height={144} alt="" format="webp" />
+    <b>{person.name}</b>
+    <button class="mw-lock-back" type="button" data-mw-lock-close>{ui.lockBack}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M10.5 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+  </div>
+</dialog>
+
+<dialog class="mw-dl" data-mw-dl aria-labelledby="mw-dl-h">
+  <div class="mw-dl-in">
+    <button class="mw-dl-x" type="button" data-mw-dl-close aria-label={dl.close}><Icon name="close" /></button>
+    <header class="mw-dl-head">
+      <div class="mw-shot" aria-hidden="true">
+        <img class="mw-shot-img" alt="" data-mw-dl-poster />
+        <video class="mw-shot-vid" muted playsinline loop preload="none" tabindex="-1" data-mw-dl-video></video>
+        <div class="mw-shot-lock"><span data-date></span><b data-clock></b></div>
+      </div>
+      <div class="mw-dl-intro">
+        <p class="kicker">{dl.kicker}</p>
+        <h2 id="mw-dl-h" data-mw-tpl={dl.title}>{withTitle(dl.title, first.title[lang])}</h2>
+        <p class="mw-dl-lead">{dl.lead}</p>
+        <ul class="mw-dl-needs">
+          <li>{dl.needs}</li>
+          <li data-mw-dl-size>{first.download?.mb} {dl.mb}</li>
+          <li>{dl.time}</li>
+        </ul>
+        <a class="btn-play mw-dl-get" href={first.download ? downloadUrl(first.download.file) : undefined} download={first.download?.file} data-mw-dl-get><Icon name="download" /><span data-mw-dl-get-label>{dl.get} · {first.download?.mb} {dl.mb}</span></a>
+        <p class="mw-dl-notmac" data-mw-dl-notmac hidden>{dl.notMac} <button class="mw-dl-copy" type="button" data-mw-dl-copy>{dl.copy}</button></p>
+      </div>
+    </header>
+    <ol class="mw-dl-steps">
+      {dl.steps.map((s, i) => (
+        <li style={`--i:${i}`}>
+          <span class="mw-dl-n" aria-hidden="true">{i + 1}</span>
+          <div>
+            <b data-mw-tpl={s.t}>{withTitle(s.t, first.title[lang])}</b>
+            <p data-mw-tpl={s.d}>{withTitle(s.d, first.title[lang])}</p>
+            {s.keys && <p class="mw-keys">{s.keys.map((k) => <kbd>{k}</kbd>)}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="mw-term" aria-hidden="true">
+      <div class="mw-term-bar"><i /><i /><i /><span>Terminal · {dl.steps[3].t}</span></div>
+      <pre><span class="mw-term-p">~ %</span> <span data-mw-term-cmd></span><span class="mw-term-caret" />{'\n'}<span class="mw-term-out" data-mw-term-out></span></pre>
+    </div>
+    {dl.installerFr && <p class="mw-dl-small">{dl.installerFr}</p>}
+    <details class="mw-dl-good">
+      <summary>{dl.good}</summary>
+      <ul>{dl.goodItems.map((g) => <li>{g}</li>)}</ul>
+    </details>
+    <p class="mw-dl-credit" data-mw-dl-credit></p>
+  </div>
+</dialog>
+
+<dialog class="md-end" data-tr-end aria-labelledby="md-end-h">
+  <div class="md-end-bg" data-tr-end-bg aria-hidden="true"></div>
+  <div class="md-end-in">
+    <p class="kicker">{ui.endKicker}</p>
+    <h2 id="md-end-h"><img data-tr-end-tile width="56" height="56" alt="" /><span data-tr-end-name></span></h2>
+    <div class="md-end-acts">
+      <a class="btn-play" data-tr-end-open href="#"><Icon name="play" /><span>{ui.openGame}</span></a>
+      <button class="btn-more" type="button" data-tr-end-next><Icon name="right" /><span><span>{ui.next}</span><small data-tr-end-next-name></small></span></button>
+    </div>
+    <div class="md-end-small">
+      <button class="pill" type="button" data-tr-end-replay><Icon name="restart" />{ui.replay}</button>
+      <button class="pill" type="button" data-tr-end-close><Icon name="close" />{u.close}</button>
+    </div>
+  </div>
+</dialog>
+
+<BottomTabs lang={lang} active="media" />
+<QuickMenu lang={lang} otherHref={paths.media[other]} />
+<SearchPanel lang={lang} />
+<SettingsPanel lang={lang} otherHref={paths.media[other]} />
+<div id="curtain" />
+
+<script type="application/json" id="page-data" set:html={JSON.stringify({ lang, home })} />
+<script type="application/json" id="mw-data" set:html={JSON.stringify(stageData)} />
+<script type="application/json" id="tr-data" set:html={JSON.stringify({ trailers: trailers.map((x) => ({ name: x.name, href: x.href, tile: x.tile, poster: x.poster, cine: x.cine })), ui: { skipHold: u.skipHold, cineSkip: u.cineSkip } })} />
+<script>
+  import { initMediaPage } from '../scripts/media';
+  // Under Windows XP (src/scripts/os.ts) the console page is not run.
+  if (!/\bos-(xp|mac)\b/.test(document.documentElement.className)) initMediaPage();
+</script>

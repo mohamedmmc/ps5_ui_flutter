@@ -1,0 +1,39 @@
+---
+// Search (magnifier in the top bar, or « / »): every game and DLC by name, category, year, technology or client,
+// plus the system screens. The index is built here at build time, so it works on every page without a request.
+import Icon from './Icon.astro';
+import { projects, parentOf, type Lang } from '../data/projects';
+import { t, paths } from '../i18n';
+import { stageMedia } from '../lib/media';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = t(lang);
+const items = await Promise.all(
+  projects.map(async (p) => {
+    const parent = parentOf(p);
+    const kicker = [parent ? u.dlcOf(parent.name) : p.archived ? u.libraryClassics : null, p.category[lang], String(p.year)].filter(Boolean).join(' · ');
+    return {
+      n: p.name,
+      h: paths.project(lang, p.slug),
+      i: (await stageMedia(p)).tileSmall,
+      k: kicker,
+      s: [p.name, kicker, p.org[lang], ...p.tech, ...p.platforms].join(' '),
+    };
+  }),
+);
+const pages = [
+  { n: u.navLibrary, h: paths.library[lang], k: u.librarySub, s: `${u.navLibrary} ${u.libraryGames} ${u.libraryClassics} ${u.dlc}` },
+  { n: u.navMedia, h: paths.media[lang], k: u.mediaSub, s: `${u.navMedia} vidéo video wallpaper fond écran Metal Blender shader` },
+  { n: u.profileTitle, h: paths.profile[lang], k: u.role, s: `${u.profileTitle} bio CV ${u.skills}` },
+  { n: u.contactTitle, h: `${paths.profile[lang]}#contact`, k: u.contactSub, s: `${u.contactTitle} email LinkedIn GitHub WhatsApp CV` },
+];
+---
+<div class="srch" data-search role="dialog" aria-modal="true" aria-label={u.search} hidden>
+  <div class="srch-in">
+    <label class="srch-box"><Icon name="search" /><input type="search" data-search-input placeholder={u.searchPlaceholder} aria-label={u.search} autocomplete="off" spellcheck="false" enterkeyhint="go" /></label>
+    <div class="srch-res" data-search-results aria-live="polite"></div>
+    <p class="srch-hint" aria-hidden="true">{u.searchHint}</p>
+  </div>
+</div>
+<script type="application/json" data-search-data set:html={JSON.stringify({ items, pages, empty: u.searchEmpty, games: u.searchGames, screens: u.searchPages })} />

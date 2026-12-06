@@ -1,0 +1,172 @@
+{
+ "_": "The Landlord Team: the Flutter app on the iOS Simulator, signed in as the fictional cleaner Yasmine (demo round moved to today), filmed with Flutter slowed 3x and played back at 60 fps.",
+ "fps": 60,
+ "size": [
+  1600,
+  900
+ ],
+ "duration": 35.07,
+ "grade": "warm",
+ "poster": 8.0,
+ "shots": [
+  {
+   "t": 0,
+   "phones": [
+    {
+     "file": "previews/footage/tl-team60.mp4",
+     "in": 0.0
+    }
+   ],
+   "bg": "src/assets/projects/the-landlord/web-stays.webp",
+   "fadeIn": 0.6,
+   "_": "Behind every stay, there is a team."
+  },
+  {
+   "t": 4.6,
+   "xfade": 0.4,
+   "phones": [
+    {
+     "file": "previews/footage/tl-team60.mp4",
+     "in": 5.0
+    }
+   ],
+   "bg": "src/assets/projects/the-landlord/web-stays.webp",
+   "_": "Each morning, the round: every home, every room, step by step."
+  },
+  {
+   "t": 12.4,
+   "xfade": 0.4,
+   "phones": [
+    {
+     "file": "previews/footage/tl-team60.mp4",
+     "in": 16.0
+    }
+   ],
+   "bg": "src/assets/projects/the-landlord/web-stays.webp",
+   "_": "Photos before and after, a voice memo… and the report is sent."
+  },
+  {
+   "t": 18.0,
+   "xfade": 0.4,
+   "phones": [
+    {
+     "file": "previews/footage/tl-team60.mp4",
+     "in": 1.0
+    }
+   ],
+   "bg": "src/assets/projects/the-landlord/web-stays.webp",
+   "_": "For the managers, the whole day, live (a mission verified by the manager)."
+  },
+  {
+   "t": 24.12,
+   "xfade": 0.8,
+   "logo": "scripts/trailer/assets/the-landlord-logo-white.png",
+   "bg": "#245d4f",
+   "logoY": 0.4,
+   "logoIn": 0.5,
+   "logoSize": 460,
+   "grade": "none",
+   "fadeOut": 1.6,
+   "_": "The Landlord Team."
+  }
+ ],
+ "music": {
+  "file": "scripts/voice/scores/the-landlord.mp3",
+  "segments": [
+   {
+    "src": 1.81,
+    "end": 26.13,
+    "at": 0,
+    "fadeIn": 0.15,
+    "fadeOut": 0.4
+   },
+   {
+    "src": 172.45,
+    "end": 183.6,
+    "at": 23.92,
+    "fadeIn": 0.4
+   }
+  ],
+  "level": [
+   [
+    0,
+    -10
+   ],
+   [
+    0.8,
+    -10
+   ],
+   [
+    1.6,
+    -15.5
+   ],
+   [
+    21.51,
+    -15.5
+   ],
+   [
+    25.22,
+    -16.0
+   ],
+   [
+    27.81,
+    -16.0
+   ],
+   [
+    29.41,
+    -10.0
+   ],
+   [
+    35.07,
+    -10.0
+   ]
+  ]
+ },
+ "voice": [
+  {
+   "clip": "m01",
+   "at": 1.2
+  },
+  {
+   "clip": "m02",
+   "at": 4.8
+  },
+  {
+   "clip": "m03",
+   "at": 12.6
+  },
+  {
+   "clip": "m04",
+   "at": 18.6
+  },
+  {
+   "clip": "m05",
+   "at": 26.02
+  }
+ ],
+ "cards": [
+  {
+   "t0": 7.2,
+   "t1": 10.6,
+   "kind": "num",
+   "big": "33",
+   "small": {
+    "en": "steps per cleaning",
+    "fr": "étapes par ménage"
+   }
+  },
+  {
+   "t0": 25.82,
+   "t1": 34.17,
+   "kind": "sign",
+   "big": {
+    "en": "Flutter & backend developer",
+    "fr": "Développeur Flutter & backend"
+   },
+   "small": {
+    "en": "The Landlord",
+    "fr": "The Landlord"
+   }
+  }
+ ]
+}

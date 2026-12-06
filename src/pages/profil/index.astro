@@ -1,0 +1,14 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ProfilePage from '../../components/ProfilePage.astro';
+import { t, paths } from '../../i18n';
+import { profileLd, ogPath } from '../../lib/seo';
+import photo from '../../assets/me/melek.jpg';
+const lang = 'fr';
+const u = t(lang);
+const img = await getImage({ src: photo, width: 600, format: 'jpeg' });
+---
+<Base lang={lang} title={`${u.profileTitle} · Mohamed Melek Chtourou · ${u.role}`} description={u.profileDesc} path={paths.profile[lang]} altPath={paths.profile.en} ogImage={ogPath('home-fr')} ogType="profile" jsonLd={profileLd(lang, img.src)} bodyClass="system">
+  <ProfilePage lang={lang} />
+</Base>

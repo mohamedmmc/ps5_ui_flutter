@@ -1,0 +1,673 @@
+/* « Réservation express » mini-game (The Landlord). Every rule is scoped under .mg-the-landlord, every class is tlx-. */
+.mg-the-landlord {
+  --tlx-accent: #2bb38a;
+  --tlx-bad: #ff5d6c;
+  --tlx-low: #ff8a5c;
+  --tlx-ink: #f3f5fa;
+  --tlx-ink-2: rgba(243, 245, 250, 0.74);
+  --tlx-ink-3: rgba(243, 245, 250, 0.52);
+  --tlx-line: rgba(255, 255, 255, 0.11);
+  --tlx-ease: cubic-bezier(0.2, 0.85, 0.25, 1);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: tlx / size;
+  color: var(--tlx-ink);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: left;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mg-the-landlord *,
+.mg-the-landlord *::before,
+.mg-the-landlord *::after { box-sizing: border-box; }
+.mg-the-landlord,
+.mg-the-landlord:focus,
+.mg-the-landlord:focus-visible { outline: none; }
+.mg-the-landlord [hidden] { display: none !important; }
+.mg-the-landlord p,
+.mg-the-landlord h2,
+.mg-the-landlord ul,
+.mg-the-landlord ol { margin: 0; padding: 0; }
+.mg-the-landlord img { display: block; max-width: none; }
+.mg-the-landlord button {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+.mg-the-landlord .tlx-i {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mg-the-landlord .tlx-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mg-the-landlord .tlx-intro,
+.mg-the-landlord .tlx-play { position: absolute; inset: 0; }
+
+/* ---------- intro: how to play ---------- */
+.mg-the-landlord .tlx-intro {
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 3cqmin, 32px);
+  overflow-y: auto;
+}
+.mg-the-landlord .tlx-card {
+  position: relative;
+  width: min(720px, 100%);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4cqw, 40px);
+  padding: clamp(20px, 4cqmin, 36px);
+  border-radius: 26px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.095), rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--tlx-line);
+  box-shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+.mg-the-landlord .tlx-art { display: grid; place-items: center; padding: 6px; }
+.mg-the-landlord .tlx-mini {
+  width: clamp(120px, 22cqmin, 176px);
+  aspect-ratio: 828 / 1410;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #1a1f26;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 0 5px #07090d, 0 0 0 6px rgba(255, 255, 255, 0.1),
+    0 26px 50px -18px rgba(0, 0, 0, 0.85), 0 0 70px -10px color-mix(in srgb, var(--tlx-accent) 45%, transparent);
+  transform: rotate(-3deg);
+}
+.mg-the-landlord .tlx-mini img { width: 100%; height: 100%; object-fit: cover; }
+.mg-the-landlord .tlx-kicker {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tlx-accent);
+}
+.mg-the-landlord .tlx-title {
+  margin: 6px 0 8px;
+  font-size: clamp(28px, 5.4cqmin, 40px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.mg-the-landlord .tlx-lead { font-size: clamp(15px, 2.3cqmin, 17px); color: var(--tlx-ink-2); }
+.mg-the-landlord .tlx-rules {
+  list-style: none;
+  display: grid;
+  gap: 7px;
+  margin-top: clamp(14px, 2.6cqmin, 20px);
+}
+.mg-the-landlord .tlx-rules li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 13px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 15px;
+  line-height: 1.3;
+}
+.mg-the-landlord .tlx-rules .tlx-i { width: 20px; height: 20px; color: var(--tlx-accent); }
+.mg-the-landlord .tlx-touchonly { display: none !important; }
+@media (hover: none) and (pointer: coarse) {
+  .mg-the-landlord .tlx-kbonly { display: none !important; }
+  .mg-the-landlord .tlx-touchonly { display: flex !important; }
+}
+.mg-the-landlord kbd {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-bottom-width: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+.mg-the-landlord .tlx-bonus { margin-top: 11px; font-size: 13.5px; color: var(--tlx-ink-3); }
+.mg-the-landlord .tlx-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 56px;
+  min-width: 210px;
+  margin-top: clamp(14px, 2.8cqmin, 22px);
+  padding: 0 32px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #0a0c12;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.25s var(--tlx-ease), box-shadow 0.25s;
+}
+.mg-the-landlord .tlx-start .tlx-i { width: 20px; height: 20px; }
+.mg-the-landlord .tlx-start:focus { outline: none; }
+.mg-the-landlord .tlx-start:hover,
+.mg-the-landlord .tlx-start:focus-visible,
+.mg-the-landlord.tlx-kb .tlx-start:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px #0b0e16, 0 0 0 6px #fff, 0 0 40px color-mix(in srgb, var(--tlx-accent) 45%, transparent);
+  transform: scale(1.03);
+}
+@container tlx (max-width: 560px) {
+  .mg-the-landlord .tlx-card { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .mg-the-landlord .tlx-art { display: none; }
+  .mg-the-landlord .tlx-rules { text-align: left; }
+}
+@container tlx (max-height: 640px) {
+  .mg-the-landlord .tlx-card { padding: 18px 20px 20px; }
+  .mg-the-landlord .tlx-title { font-size: 27px; margin: 4px 0 6px; }
+  .mg-the-landlord .tlx-lead { font-size: 14.5px; }
+  .mg-the-landlord .tlx-rules { margin-top: 12px; gap: 6px; }
+  .mg-the-landlord .tlx-rules li { padding: 7px 12px; font-size: 14px; }
+  .mg-the-landlord .tlx-bonus { font-size: 12.5px; margin-top: 8px; }
+  .mg-the-landlord .tlx-start { height: 52px; margin-top: 14px; }
+}
+@container tlx (max-height: 540px) {
+  .mg-the-landlord .tlx-bonus { display: none; }
+  .mg-the-landlord .tlx-mini { width: 116px; }
+}
+@container tlx (max-height: 420px) {
+  .mg-the-landlord .tlx-art { display: none; }
+  .mg-the-landlord .tlx-card { grid-template-columns: minmax(0, 1fr); padding: 14px 18px; }
+  .mg-the-landlord .tlx-title { font-size: 24px; margin: 2px 0 4px; }
+  .mg-the-landlord .tlx-lead { font-size: 14px; }
+  .mg-the-landlord .tlx-rules { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-top: 10px; }
+  .mg-the-landlord .tlx-rules li { padding: 6px 11px; font-size: 13.5px; }
+  .mg-the-landlord .tlx-start { height: 46px; margin-top: 10px; }
+}
+
+/* ---------- play: mission bar above the phone ---------- */
+.mg-the-landlord .tlx-play {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(8px, 1.8cqh, 18px);
+  padding: clamp(10px, 2.2cqh, 24px) clamp(12px, 3cqw, 32px) clamp(10px, 2.2cqh, 24px);
+}
+.mg-the-landlord .tlx-mission {
+  position: relative;
+  justify-self: center;
+  width: min(760px, 100%);
+  padding: 11px 18px 15px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.095), rgba(255, 255, 255, 0.045));
+  border: 1px solid var(--tlx-line);
+  box-shadow: 0 18px 50px -24px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+.mg-the-landlord .tlx-mrow { display: flex; align-items: center; gap: 14px; min-height: 26px; }
+.mg-the-landlord .tlx-step {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--tlx-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.mg-the-landlord .tlx-step b { font-size: 17px; font-weight: 600; color: #fff; }
+.mg-the-landlord .tlx-where:not(:empty) {
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--tlx-ink-3);
+}
+.mg-the-landlord .tlx-pips { list-style: none; display: flex; gap: 6px; flex: none; }
+.mg-the-landlord .tlx-pips li {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 0.25s, box-shadow 0.25s, transform 0.25s var(--tlx-ease);
+}
+.mg-the-landlord .tlx-pips li.tlx-cur {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--tlx-accent), 0 0 10px color-mix(in srgb, var(--tlx-accent) 50%, transparent);
+  transform: scale(1.2);
+}
+.mg-the-landlord .tlx-pips li.tlx-done { background: var(--tlx-accent); }
+.mg-the-landlord .tlx-clock {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex: none;
+  font-size: 15px;
+  color: var(--tlx-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mg-the-landlord .tlx-clock .tlx-i { width: 18px; height: 18px; color: var(--tlx-accent); }
+.mg-the-landlord .tlx-secs { min-width: 3.6em; font-size: 18px; font-weight: 600; color: #fff; text-align: right; }
+.mg-the-landlord .tlx-clock.tlx-low .tlx-i,
+.mg-the-landlord .tlx-clock.tlx-low .tlx-secs { color: var(--tlx-low); }
+.mg-the-landlord .tlx-pen {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tlx-bad);
+  opacity: 0;
+  pointer-events: none;
+}
+.mg-the-landlord .tlx-pen.tlx-show { animation: tlx-pen 0.9s var(--tlx-ease) forwards; }
+@keyframes tlx-pen {
+  0% { opacity: 0; transform: translateY(-6px); }
+  20% { opacity: 1; transform: none; }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(4px); }
+}
+.mg-the-landlord .tlx-task {
+  margin-top: 5px;
+  font-size: clamp(18px, 3.1cqmin, 25px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  color: #fff;
+  text-wrap: balance;
+}
+.mg-the-landlord .tlx-task.tlx-in { animation: tlx-task 0.36s var(--tlx-ease) backwards; }
+@keyframes tlx-task {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: none; }
+}
+.mg-the-landlord .tlx-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.mg-the-landlord .tlx-fill {
+  height: 100%;
+  background: var(--tlx-accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--tlx-accent) 60%, transparent);
+  transform-origin: left center;
+  transition: background-color 0.3s;
+}
+.mg-the-landlord .tlx-track.tlx-low .tlx-fill {
+  background: var(--tlx-low);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--tlx-low) 60%, transparent);
+}
+
+/* ---------- the phone: the real screenshot, letterboxed, never larger than its pixels ---------- */
+.mg-the-landlord .tlx-stage {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  container: tlxs / size;
+  display: grid;
+  place-items: center;
+}
+.mg-the-landlord .tlx-phone,
+.mg-the-landlord .tlx-rail,
+.mg-the-landlord .tlx-legend {
+  --pw: min(calc(100cqw - 28px), calc((100cqh - 20px) * 0.587234), 828px);
+}
+.mg-the-landlord .tlx-phone {
+  position: relative;
+  width: var(--pw);
+  aspect-ratio: 828 / 1410;
+  border-radius: calc(var(--pw) * 0.07);
+  background: #f4f2ee;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 0 0 calc(var(--pw) * 0.014 + 1px) #07090d,
+    0 0 0 calc(var(--pw) * 0.014 + 2px) rgba(255, 255, 255, 0.1), 0 40px 90px -30px rgba(0, 0, 0, 0.85),
+    0 0 120px -30px color-mix(in srgb, var(--tlx-accent) 40%, transparent);
+}
+/* Portrait (the width limits the phone): it sits right under the mission, the spare room goes below. */
+@container tlxs (max-aspect-ratio: 828 / 1410) {
+  .mg-the-landlord .tlx-phone { align-self: start; margin-top: 8px; }
+}
+.mg-the-landlord .tlx-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  isolation: isolate;
+}
+.mg-the-landlord .tlx-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.mg-the-landlord .tlx-shot.tlx-on { opacity: 1; }
+.mg-the-landlord .tlx-shot.tlx-enter { z-index: 2; }
+.mg-the-landlord .tlx-shot.tlx-leave { z-index: 1; }
+/* Open: the next screen grows out of the tapped element; the old one recedes. */
+.mg-the-landlord .tlx-screen[data-go='open'] .tlx-enter { animation: tlx-open 0.46s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.mg-the-landlord .tlx-screen[data-go='open'] .tlx-leave { animation: tlx-recede 0.46s ease both; transform-origin: var(--ox) var(--oy); }
+@keyframes tlx-open {
+  from { clip-path: inset(var(--ct) var(--cr) var(--cb) var(--cl) round 14px); opacity: 0.5; }
+  to { clip-path: inset(0 0 0 0 round 0); opacity: 1; }
+}
+@keyframes tlx-recede {
+  to { transform: scale(0.94); filter: brightness(0.55); }
+}
+/* Scroll: the listing page moves on to its amenities. */
+.mg-the-landlord .tlx-screen[data-go='scroll'] .tlx-enter { animation: tlx-scroll-in 0.54s cubic-bezier(0.65, 0, 0.25, 1) both; }
+.mg-the-landlord .tlx-screen[data-go='scroll'] .tlx-leave { animation: tlx-scroll-out 0.54s cubic-bezier(0.65, 0, 0.25, 1) both; }
+@keyframes tlx-scroll-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes tlx-scroll-out { to { transform: translateY(-100%); } }
+
+/* Hotspots: invisible buttons over the real elements (in % of the phone, so they follow any size). */
+.mg-the-landlord .tlx-spots { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.mg-the-landlord .tlx-spot,
+.mg-the-landlord .tlx-okfx,
+.mg-the-landlord .tlx-ko { border-radius: calc(var(--pw) * var(--r, 12) / 828); }
+.mg-the-landlord .tlx-spot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 0.16s, background-color 0.16s;
+}
+.mg-the-landlord .tlx-spot:focus { outline: none; }
+.mg-the-landlord .tlx-spot:focus-visible,
+.mg-the-landlord.tlx-kb .tlx-spot:focus {
+  outline: none;
+  background: color-mix(in srgb, var(--tlx-accent) 14%, transparent);
+  /* Dark, accent, then white: readable on the app's light cream as well as over a photo. */
+  box-shadow: 0 0 0 2px rgba(6, 10, 14, 0.9), 0 0 0 5px var(--tlx-accent), 0 0 0 7px #fff,
+    0 0 30px 10px color-mix(in srgb, var(--tlx-accent) 55%, transparent);
+}
+.mg-the-landlord .tlx-spot[aria-disabled='true'] { cursor: default; }
+/* Hint after a few idle seconds: the right element breathes softly. */
+.mg-the-landlord .tlx-spot.tlx-hint::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px var(--tlx-accent), 0 0 22px 6px color-mix(in srgb, var(--tlx-accent) 55%, transparent);
+  pointer-events: none;
+  animation: tlx-hint 1.5s ease-in-out infinite;
+}
+@keyframes tlx-hint {
+  0%, 100% { opacity: 0.3; transform: scale(0.985); }
+  50% { opacity: 1; transform: scale(1.025); }
+}
+
+.mg-the-landlord .tlx-fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.mg-the-landlord .tlx-okfx {
+  position: absolute;
+  background: color-mix(in srgb, var(--tlx-accent) 22%, transparent);
+  box-shadow: 0 0 0 3px var(--tlx-accent), 0 0 30px 8px color-mix(in srgb, var(--tlx-accent) 55%, transparent);
+  animation: tlx-okfx 0.8s ease-out forwards;
+}
+@keyframes tlx-okfx {
+  0% { opacity: 0; transform: scale(0.92); }
+  18% { opacity: 1; transform: scale(1.04); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+.mg-the-landlord .tlx-okfx.tlx-gone { animation: tlx-gone 0.18s ease-out forwards; }
+@keyframes tlx-gone { from { opacity: 1; } to { opacity: 0; } }
+.mg-the-landlord .tlx-okfx-ic {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--tlx-accent);
+  color: #04140e;
+  stroke-width: 3;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.mg-the-landlord .tlx-ko {
+  position: absolute;
+  background: rgba(255, 93, 108, 0.16);
+  box-shadow: 0 0 0 3px var(--tlx-bad), 0 0 26px 6px rgba(255, 93, 108, 0.5);
+  animation: tlx-ko 0.85s ease-out forwards;
+}
+@keyframes tlx-ko {
+  0% { opacity: 0; transform: none; }
+  12% { opacity: 1; transform: translateX(-5px); }
+  24% { transform: translateX(5px); }
+  36% { transform: translateX(-3px); }
+  48% { transform: translateX(2px); }
+  62% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+.mg-the-landlord .tlx-ko-t {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 7px);
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--tlx-bad);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.mg-the-landlord .tlx-ko.tlx-below .tlx-ko-t { bottom: auto; top: calc(100% + 7px); }
+.mg-the-landlord .tlx-tap {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  border: 2px solid rgba(20, 30, 40, 0.45);
+  background: rgba(255, 255, 255, 0.35);
+  animation: tlx-tap 0.5s ease-out forwards;
+}
+@keyframes tlx-tap {
+  from { opacity: 1; transform: scale(0.5); }
+  to { opacity: 0; transform: scale(1.3); }
+}
+
+/* End of the run (idle behind the host's result card). */
+.mg-the-landlord .tlx-stamp {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: inherit;
+  background: rgba(6, 10, 16, 0.55);
+}
+.mg-the-landlord .tlx-stamp-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 24px;
+  border-radius: 22px;
+  background: rgba(12, 16, 24, 0.94);
+  border: 1px solid var(--tlx-line);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  text-align: center;
+}
+.mg-the-landlord .tlx-stamp-ic .tlx-i {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 6px;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--tlx-low);
+  color: #1a0b05;
+  stroke-width: 2.4;
+}
+.mg-the-landlord .tlx-stamp.tlx-won .tlx-stamp-ic .tlx-i { background: var(--tlx-accent); color: #04140e; stroke-width: 3; }
+.mg-the-landlord .tlx-stamp-in b { font-size: 19px; font-weight: 600; color: #fff; }
+.mg-the-landlord .tlx-stamp-in small { font-size: 14px; color: var(--tlx-ink-2); font-variant-numeric: tabular-nums; }
+.mg-the-landlord .tlx-stamp.tlx-in { animation: tlx-fade 0.3s ease both; }
+.mg-the-landlord .tlx-stamp.tlx-in .tlx-stamp-in { animation: tlx-stamp 0.45s var(--tlx-ease) both; }
+@keyframes tlx-fade { from { opacity: 0; } }
+@keyframes tlx-stamp { from { opacity: 0; transform: scale(0.86); } }
+
+/* ---------- journey rail (left) and controls (right), wide screens only ---------- */
+.mg-the-landlord .tlx-rail,
+.mg-the-landlord .tlx-legend {
+  display: none;
+  position: absolute;
+  top: 50%;
+  width: 236px;
+  transform: translateY(-50%);
+}
+.mg-the-landlord .tlx-rail { right: calc(50% + var(--pw) / 2 + 44px); }
+.mg-the-landlord .tlx-legend { left: calc(50% + var(--pw) / 2 + 44px); }
+@container tlxs (min-width: 900px) and (min-aspect-ratio: 8 / 5) {
+  .mg-the-landlord .tlx-rail,
+  .mg-the-landlord .tlx-legend { display: block; }
+}
+.mg-the-landlord .tlx-legend ul { list-style: none; display: grid; gap: 10px; }
+.mg-the-landlord .tlx-legend li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--tlx-ink-2);
+}
+.mg-the-landlord .tlx-legend .tlx-i { width: 18px; height: 18px; margin-top: 1px; color: var(--tlx-accent); }
+.mg-the-landlord .tlx-legend kbd { font-size: 12px; padding: 0 5px; }
+.mg-the-landlord .tlx-rail-title {
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tlx-ink-3);
+}
+.mg-the-landlord .tlx-rail-list { list-style: none; display: grid; gap: 4px; }
+.mg-the-landlord .tlx-rail-list li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  color: var(--tlx-ink-3);
+  transition: background 0.25s, color 0.25s;
+}
+.mg-the-landlord .tlx-rail-n,
+.mg-the-landlord .tlx-rail-ok {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mg-the-landlord .tlx-rail-n { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2); }
+.mg-the-landlord .tlx-rail-ok { display: none; padding: 6px; background: var(--tlx-accent); color: #04140e; stroke-width: 3; }
+.mg-the-landlord .tlx-rail-t { display: grid; min-width: 0; line-height: 1.25; }
+.mg-the-landlord .tlx-rail-t b { font-size: 14.5px; font-weight: 500; }
+.mg-the-landlord .tlx-rail-t small { font-size: 12px; color: var(--tlx-ink-3); }
+.mg-the-landlord .tlx-rail-list li.tlx-cur { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.mg-the-landlord .tlx-rail-list li.tlx-cur .tlx-rail-n {
+  box-shadow: inset 0 0 0 2px var(--tlx-accent), 0 0 12px color-mix(in srgb, var(--tlx-accent) 45%, transparent);
+  color: #fff;
+}
+.mg-the-landlord .tlx-rail-list li.tlx-done { color: var(--tlx-ink-2); }
+.mg-the-landlord .tlx-rail-list li.tlx-done .tlx-rail-n { display: none; }
+.mg-the-landlord .tlx-rail-list li.tlx-done .tlx-rail-ok { display: grid; }
+.mg-the-landlord .tlx-rail-note {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tlx-line);
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--tlx-ink-3);
+}
+.mg-the-landlord .tlx-rail-note .tlx-i { width: 18px; height: 18px; color: var(--tlx-accent); }
+
+/* ---------- smaller screens ---------- */
+@container tlx (max-width: 520px) {
+  .mg-the-landlord .tlx-where { display: none; }
+  /* Room for two lines, so the phone (and its hotspots) does not move from one mission to the next. */
+  .mg-the-landlord .tlx-task { min-height: 2.4em; }
+  .mg-the-landlord .tlx-mission { padding: 9px 14px 13px; border-radius: 18px; }
+  .mg-the-landlord .tlx-mrow { gap: 10px; }
+  .mg-the-landlord .tlx-pips { gap: 5px; }
+  .mg-the-landlord .tlx-pips li { width: 8px; height: 8px; }
+}
+@container tlx (max-width: 380px) {
+  .mg-the-landlord .tlx-step-word { display: none; }
+}
+@container tlx (max-height: 560px) {
+  .mg-the-landlord .tlx-mission { padding-top: 8px; padding-bottom: 11px; }
+  .mg-the-landlord .tlx-task { margin-top: 3px; font-size: 18px; }
+}
+/* Short landscape (phone on its side): the mission sits beside the phone. */
+@container tlx (max-height: 460px) and (min-aspect-ratio: 3 / 2) {
+  .mg-the-landlord .tlx-play {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .mg-the-landlord .tlx-mission { justify-self: end; width: min(420px, 100%); }
+  .mg-the-landlord .tlx-stage { height: 100%; }
+  .mg-the-landlord .tlx-step-word,
+  .mg-the-landlord .tlx-where { display: none; }
+  .mg-the-landlord .tlx-task { min-height: 0; }
+}
+
+/* ---------- reduced motion: no movement, no shake, no flash ---------- */
+.mg-the-landlord.tlx-reduced *,
+.mg-the-landlord.tlx-reduced *::before,
+.mg-the-landlord.tlx-reduced *::after,
+.mg-the-landlord.tlx-dead *,
+.mg-the-landlord.tlx-dead *::before,
+.mg-the-landlord.tlx-dead *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.mg-the-landlord.tlx-reduced .tlx-mini,
+.mg-the-landlord.tlx-reduced .tlx-start:hover,
+.mg-the-landlord.tlx-reduced .tlx-start:focus-visible,
+.mg-the-landlord.tlx-reduced .tlx-pips li.tlx-cur { transform: none; }
+.mg-the-landlord.tlx-reduced .tlx-spot.tlx-hint::after { opacity: 0.85; }
+.mg-the-landlord.tlx-reduced .tlx-pen.tlx-show { opacity: 1; }
+.mg-the-landlord.tlx-reduced .tlx-ko { opacity: 1; }
+.mg-the-landlord.tlx-reduced .tlx-okfx { opacity: 1; }

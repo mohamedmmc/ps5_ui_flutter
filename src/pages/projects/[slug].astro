@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectPage from '../../components/ProjectPage.astro';
+import { projects, type Project } from '../../data/projects';
+import { paths } from '../../i18n';
+import { projectLd, ogPath, projectMeta } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Project };
+const lang = 'en';
+const meta = projectMeta(lang, p);
+---
+<Base lang={lang} title={meta.title} description={meta.description} path={paths.project(lang, p.slug)} altPath={paths.project('fr', p.slug)} ogImage={ogPath(`en-${p.slug}`)} ogType="article" jsonLd={projectLd(lang, p, ogPath(`en-${p.slug}`))} bodyClass="project">
+  <ProjectPage lang={lang} p={p} />
+</Base>

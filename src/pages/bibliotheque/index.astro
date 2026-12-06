@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import LibraryPage from '../../components/LibraryPage.astro';
+import { t, paths } from '../../i18n';
+import { libraryLd, ogPath } from '../../lib/seo';
+const lang = 'fr';
+const u = t(lang);
+---
+<Base lang={lang} title={`${u.libraryTitle} · Mohamed Melek Chtourou`} description={u.libraryDesc} path={paths.library[lang]} altPath={paths.library.en} ogImage={ogPath('home-fr')} jsonLd={libraryLd(lang)} bodyClass="system">
+  <LibraryPage lang={lang} />
+</Base>

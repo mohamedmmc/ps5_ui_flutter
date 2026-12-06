@@ -1,0 +1,337 @@
+{
+  "_about": "The Landlord trailer (the « Nouvelle partie » cinematic): one stay, from the first search to the arrival; it ends on « The Landlord. ». Calm: long shots, cross-dissolves, slow pushes, no cut on the beat. Voice: George. Music: « Warm Resolving Chord » (Suno), 83.15 BPM, beat 0.7216 s; its lift (107.84 s in the track) opens at 40.0 s, right after « …the screen already knows your name ». Footage: the project's own videos (data already masked) and screenshots. Rendered by scripts/trailer/build.py.",
+  "slug": "the-landlord",
+  "duration": 78.5,
+  "size": [
+    1600,
+    900
+  ],
+  "grade": "warm",
+  "poster": 37.5,
+  "music": {
+    "file": "scripts/voice/scores/the-landlord.mp3",
+    "segments": [
+      {
+        "_": "quiet intro and the piano verse; cross-fades over 1.5 s (centred on a bar) into the build-up",
+        "src": 0.0,
+        "end": 27.782,
+        "at": 1.424,
+        "fadeIn": 0.5,
+        "fadeOut": 1.5
+      },
+      {
+        "_": "the settling, the breath, the lift (107.84 in the track) at 40.0, the full theme; it dissolves over 2 s into the final chord",
+        "src": 95.546,
+        "end": 135.44,
+        "at": 27.706,
+        "fadeIn": 1.5,
+        "fadeOut": 2.0
+      },
+      {
+        "_": "the final chord swells, blooms just after « The Landlord » and dies out",
+        "src": 171.0,
+        "end": 183.6,
+        "at": 65.6,
+        "fadeIn": 2.0,
+        "fadeOut": 0.6
+      }
+    ],
+    "_level": "dB, ridden slowly: the voice always well on top; the song's breath before the lift is brought up a little and the fader comes back down as the lift arrives, so it grows instead of jumping; the final bloom let through",
+    "level": [
+      [
+        0,
+        -10
+      ],
+      [
+        1.6,
+        -10
+      ],
+      [
+        3.0,
+        -15
+      ],
+      [
+        28.0,
+        -15
+      ],
+      [
+        29.4,
+        -18
+      ],
+      [
+        36.8,
+        -18
+      ],
+      [
+        38.0,
+        -12
+      ],
+      [
+        39.85,
+        -12
+      ],
+      [
+        40.7,
+        -19.5
+      ],
+      [
+        64.9,
+        -19.5
+      ],
+      [
+        66.6,
+        -17
+      ],
+      [
+        68.85,
+        -17
+      ],
+      [
+        70.4,
+        -8
+      ],
+      [
+        78.5,
+        -8
+      ]
+    ]
+  },
+  "voice": [
+    {
+      "clip": "l01",
+      "at": 3.0
+    },
+    {
+      "clip": "l02",
+      "at": 7.0
+    },
+    {
+      "clip": "l03",
+      "at": 11.7
+    },
+    {
+      "clip": "l04",
+      "at": 15.9
+    },
+    {
+      "clip": "l05",
+      "at": 22.4
+    },
+    {
+      "clip": "l06",
+      "at": 28.8
+    },
+    {
+      "clip": "l07",
+      "at": 35.6
+    },
+    {
+      "clip": "l08",
+      "at": 41.9
+    },
+    {
+      "clip": "l09",
+      "at": 47.0
+    },
+    {
+      "clip": "l10",
+      "at": 53.7
+    },
+    {
+      "clip": "l11",
+      "at": 58.6
+    },
+    {
+      "clip": "l12",
+      "at": 68.0,
+      "in": 0.0,
+      "out": 0.77,
+      "en": "The Landlord.",
+      "fr": "The Landlord.",
+      "_": "only « The Landlord. »: the line is cut in the silence before « Welcome home »"
+    }
+  ],
+  "_shots": "t = cut point on the timeline; xfade = length of the dissolve centred on it (0 = a cut). file = a video of the project (in = its start, speed < 1 = slower), image = a still, phones = screens floating over a blurred backdrop (bg), logo = the end card. zoom/cx/cy/push as in the OIIA edit. Everything plays at its own speed: the web app and the check-in were filmed frame by frame at 60 fps; the back-office screens are held still (no slow camera moves).",
+  "shots": [
+    {
+      "t": 0.0,
+      "file": "previews/footage/tl-hero60.mp4",
+      "in": 0.0,
+      "fadeIn": 1.6,
+      "_": "Every stay begins long before the door opens. (the web app's video hero, filmed frame by frame at 60 fps)"
+    },
+    {
+      "t": 6.4,
+      "xfade": 1.0,
+      "file": "previews/footage/tl-list60.mp4",
+      "in": 0.5,
+      "_": "It begins with a search… and a home that feels right. (the homes, 60 fps)"
+    },
+    {
+      "t": 11.2,
+      "xfade": 0.8,
+      "phones": [
+        {
+          "file": "previews/footage/tl-phone60.mp4",
+          "in": 0.4
+        }
+      ],
+      "bg": "src/assets/projects/the-landlord/web-stays.webp",
+      "_": "One app, on iOS, Android and the Web. (welcome, then « Good evening », 60 fps)"
+    },
+    {
+      "t": 15.4,
+      "xfade": 0.8,
+      "phones": [
+        {
+          "image": "src/assets/projects/the-landlord/app-explore.webp"
+        }
+      ],
+      "bg": "src/assets/projects/the-landlord/web-selection.webp",
+      "_": "Landy, the AI concierge"
+    },
+    {
+      "t": 21.8,
+      "xfade": 0.8,
+      "phones": [
+        {
+          "file": "previews/footage/ci-sign60.mp4",
+          "in": 0.4
+        }
+      ],
+      "bg": "src/assets/projects/the-landlord/web-property.webp",
+      "_": "the contract signed with a finger (60 fps, demo booking)"
+    },
+    {
+      "t": 28.2,
+      "xfade": 0.8,
+      "phones": [
+        {
+          "file": "previews/footage/ci-success60.mp4",
+          "in": 0.4
+        }
+      ],
+      "bg": "src/assets/projects/the-landlord/web-property.webp",
+      "_": "the way in unlocks (60 fps, codes masked)"
+    },
+    {
+      "t": 34.8,
+      "xfade": 1.2,
+      "file": "public/media/projects/the-landlord-tv/welcome.mp4",
+      "in": 7.6,
+      "zoom": 1.12,
+      "cx": 0.47,
+      "cy": 0.44,
+      "_": "the screen already knows your name (the music opens at 40.0)"
+    },
+    {
+      "t": 41.4,
+      "xfade": 0.8,
+      "phones": [
+        {
+          "file": "public/media/projects/the-landlord-team/round.mp4",
+          "in": 17.77
+        }
+      ],
+      "bg": "src/assets/projects/the-landlord/web-home.webp",
+      "_": "a team prepares every home, room by room (a still moment of the checklist)"
+    },
+    {
+      "t": 46.6,
+      "xfade": 0.8,
+      "image": "previews/footage/manager-dash.png",
+      "_": "Bookings from every platform (the dashboard, held still)"
+    },
+    {
+      "t": 50.0,
+      "xfade": 0.6,
+      "image": "previews/footage/manager-cal.png",
+      "_": "arrivals, cleanings: everything runs from one place (the calendar, held still)"
+    },
+    {
+      "t": 53.2,
+      "xfade": 0.8,
+      "file": "public/media/projects/the-landlord-owner/tour.mp4",
+      "in": 4.57,
+      "_": "owners see every booking, every expense, every payout (a still moment of the dashboard)"
+    },
+    {
+      "t": 58.0,
+      "xfade": 1.0,
+      "image": "src/assets/projects/the-landlord-tv/home-sahara.webp",
+      "grade": "dim",
+      "_": "the numbers (a dark TV screen, blurred: the cards read on it)"
+    },
+    {
+      "t": 65.4,
+      "xfade": 1.4,
+      "logo": "scripts/trailer/assets/the-landlord-logo-white.png",
+      "bg": "#245d4f",
+      "logoY": 0.4,
+      "logoIn": 0.6,
+      "grade": "none",
+      "fadeOut": 1.8,
+      "_": "The Landlord. (the logo of the app's splash screen, on its green)",
+      "logoSize": 460
+    }
+  ],
+  "cards": [
+    {
+      "t0": 16.4,
+      "t1": 21.0,
+      "kind": "lower",
+      "big": "Landy",
+      "small": {
+        "en": "AI concierge · OpenAI API",
+        "fr": "concierge IA · API OpenAI"
+      }
+    },
+    {
+      "t0": 59.6,
+      "t1": 62.3,
+      "kind": "num",
+      "big": {
+        "en": "146,000+",
+        "fr": "146 000+"
+      },
+      "small": {
+        "en": "active users",
+        "fr": "utilisateurs actifs"
+      }
+    },
+    {
+      "t0": 62.4,
+      "t1": 63.45,
+      "kind": "num",
+      "big": "2",
+      "small": {
+        "en": "countries",
+        "fr": "pays"
+      }
+    },
+    {
+      "t0": 63.5,
+      "t1": 65.3,
+      "kind": "num",
+      "big": "5",
+      "small": {
+        "en": "languages",
+        "fr": "langues"
+      }
+    },
+    {
+      "t0": 68.9,
+      "t1": 77.4,
+      "kind": "sign",
+      "big": {
+        "en": "Developer & Product Manager",
+        "fr": "Développeur & Product Manager"
+      },
+      "small": {
+        "en": "since March 2024",
+        "fr": "depuis mars 2024"
+      }
+    }
+  ],
+  "fps": 60
+}

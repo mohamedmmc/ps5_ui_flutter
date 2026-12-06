@@ -1,0 +1,13 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Console from '../components/Console.astro';
+import { t } from '../i18n';
+import { homeLd, ogPath } from '../lib/seo';
+import photo from '../assets/me/melek.jpg';
+const u = t('en');
+const img = await getImage({ src: photo, width: 600, format: 'jpeg' });
+---
+<Base lang="en" title={u.homeTitle} description={u.homeDesc} path="/" altPath="/fr/" ogImage={ogPath('home-en')} ogType="profile" jsonLd={homeLd('en', img.src)} bodyClass="home">
+  <Console lang="en" />
+</Base>

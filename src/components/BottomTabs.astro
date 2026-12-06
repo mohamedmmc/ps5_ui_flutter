@@ -1,0 +1,22 @@
+---
+// Phones: the four tabs of the top bar in a bar fixed at the bottom of the screen, within thumb reach, above the
+// home indicator. Rendered at page level (next to the quick menu), outside the hero's stacking layer, so the page
+// never slides over it. Hidden above 960 px, where the top bar shows the tabs.
+import Icon from './Icon.astro';
+import { t } from '../i18n';
+import { navTabs, type Tab } from '../lib/nav';
+import type { Lang } from '../data/projects';
+
+interface Props { lang: Lang; active?: Tab | null; self?: string; inGame?: boolean }
+const { lang, active = null, self = '#top', inGame = false } = Astro.props;
+const lit = (id: Tab) => id === active;
+---
+<nav class="btabs" aria-label={t(lang).navMain}>
+  {navTabs(lang).map((x) => (
+    <a
+      class:list={['btab', { active: lit(x.id) }]}
+      href={lit(x.id) && !inGame ? self : x.href}
+      aria-current={lit(x.id) ? (inGame ? 'true' : 'page') : undefined}
+    ><Icon name={x.icon} /><span>{x.label}</span></a>
+  ))}
+</nav>

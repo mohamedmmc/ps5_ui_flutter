@@ -1,0 +1,164 @@
+{
+ "_": "The Landlord TV: the Android TV app on its demo server (fictional guest), filmed with animations slowed 3x and played back at 60 fps.",
+ "fps": 60,
+ "size": [
+  1600,
+  900
+ ],
+ "duration": 37.03,
+ "grade": "warm",
+ "poster": 3.5,
+ "shots": [
+  {
+   "t": 0,
+   "take": "tl-tv60",
+   "in": 0.9,
+   "fadeIn": 0.9,
+   "_": "Every stay begins on the screen."
+  },
+  {
+   "t": 4.4,
+   "xfade": 0.5,
+   "take": "tl-tv60",
+   "in": 3.0,
+   "zoom": 1.45,
+   "cx": 0.3,
+   "cy": 0.52,
+   "_": "The TV greets each guest by name, with the night and the weather outside."
+  },
+  {
+   "t": 9.4,
+   "take": "tl-tv60",
+   "in": 7.4,
+   "_": "Wi-Fi in one scan."
+  },
+  {
+   "t": 12.0,
+   "take": "tl-tv60",
+   "in": 12.2,
+   "_": "Snacks… with the remote (two dishes into the order)."
+  },
+  {
+   "t": 16.6,
+   "take": "tl-tv60",
+   "in": 20.7,
+   "_": "the language picker"
+  },
+  {
+   "t": 18.0,
+   "take": "tl-tv60",
+   "in": 22.1,
+   "_": "In six languages (Arabic, right to left: a night in the Sahara)."
+  },
+  {
+   "t": 24.25,
+   "xfade": 0.8,
+   "logo": "scripts/trailer/assets/the-landlord-logo-white.png",
+   "bg": "#245d4f",
+   "logoY": 0.4,
+   "logoIn": 0.5,
+   "logoSize": 460,
+   "grade": "none",
+   "fadeOut": 1.6,
+   "_": "The Landlord TV."
+  }
+ ],
+ "music": {
+  "file": "scripts/voice/scores/the-landlord.mp3",
+  "segments": [
+   {
+    "src": 0.0,
+    "end": 24.45,
+    "at": 0,
+    "fadeOut": 0.4
+   },
+   {
+    "src": 170.62,
+    "end": 183.6,
+    "at": 24.05,
+    "fadeIn": 0.4
+   }
+  ],
+  "level": [
+   [
+    0,
+    -10
+   ],
+   [
+    0.8,
+    -10
+   ],
+   [
+    1.6,
+    -15.0
+   ],
+   [
+    20.53,
+    -15.0
+   ],
+   [
+    26.03,
+    -16.0
+   ],
+   [
+    28.76,
+    -16.0
+   ],
+   [
+    30.36,
+    -10.0
+   ],
+   [
+    37.03,
+    -10.0
+   ]
+  ]
+ },
+ "voice": [
+  {
+   "clip": "v01",
+   "at": 1.0
+  },
+  {
+   "clip": "v02",
+   "at": 4.4
+  },
+  {
+   "clip": "v03",
+   "at": 9.9
+  },
+  {
+   "clip": "v04",
+   "at": 18.6
+  },
+  {
+   "clip": "v05",
+   "at": 26.83
+  }
+ ],
+ "cards": [
+  {
+   "t0": 18.6,
+   "t1": 21.6,
+   "kind": "num",
+   "big": "6",
+   "small": {
+    "en": "languages, Arabic included",
+    "fr": "langues, dont l’arabe"
+   }
+  },
+  {
+   "t0": 26.63,
+   "t1": 36.13,
+   "kind": "sign",
+   "big": {
+    "en": "Creator and developer",
+    "fr": "Créateur et développeur"
+   },
+   "small": {
+    "en": "The Landlord",
+    "fr": "The Landlord"
+   }
+  }
+ ]
+}

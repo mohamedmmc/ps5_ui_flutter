@@ -1,0 +1,36 @@
+---
+// The console's top bar, the same on every screen: the tabs (Jeux, Médias, Bibliothèque, Profil) with the
+// current one lit, then the tools. On phones the tabs move to the bottom of the screen (BottomTabs.astro, rendered
+// at page level so it stays above the page) and the profile pill takes the left of the bar.
+import SysTools from './SysTools.astro';
+import { t } from '../i18n';
+import { navTabs, type Tab } from '../lib/nav';
+import type { Lang } from '../data/projects';
+
+interface Props {
+  lang: Lang;
+  /** The tab to light; none on the 404. */
+  active?: Tab | null;
+  /** The same screen in the other language. */
+  otherHref: string;
+  /** Where the lit tab leads: the top of the console on the console, the top of the page elsewhere. */
+  self?: string;
+  /** A project page: Jeux is lit (the game is part of it) but still leads back to the console. */
+  inGame?: boolean;
+}
+const { lang, active = null, otherHref, self = '#top', inGame = false } = Astro.props;
+const u = t(lang);
+const lit = (id: Tab) => id === active;
+---
+<header class="topbar">
+  <nav class="tabs" aria-label={u.navMain}>
+    {navTabs(lang).map((x) => (
+      <a
+        class:list={['tab', { active: lit(x.id) }]}
+        href={lit(x.id) && !inGame ? self : x.href}
+        aria-current={lit(x.id) ? (inGame ? 'true' : 'page') : undefined}
+      >{x.label}</a>
+    ))}
+  </nav>
+  <SysTools lang={lang} otherHref={otherHref} />
+</header>

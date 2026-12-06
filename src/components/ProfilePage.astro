@@ -1,0 +1,138 @@
+---
+// Profile screen, as a console's player card: an animated wallpaper as the cover, the name in large, the CV and an
+// email at hand, a band of four big numbers; then the bio, the skills (a click searches the projects that use one),
+// the games played (role, platforms, period, key number) and the contact cards (« friends »).
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import QuickMenu from './QuickMenu.astro';
+import BottomTabs from './BottomTabs.astro';
+import TopBar from './TopBar.astro';
+import SearchPanel from './SearchPanel.astro';
+import SettingsPanel from './SettingsPanel.astro';
+import { projects, games, dlcOf, type Lang } from '../data/projects';
+import { wallpapers } from '../data/media';
+import { t, paths, person, cvOf } from '../i18n';
+import { stageMedia } from '../lib/media';
+import photo from '../assets/me/melek.jpg';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = t(lang);
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+const home = paths.home[lang];
+const media = new Map(await Promise.all(games.map(async (p) => [p.slug, await stageMedia(p)] as const)));
+// The cover: one of Mohamed's animated wallpapers (Médias), the light phone cut; its still frame without motion.
+const cover = wallpapers.find((w) => w.id === 'graphite') ?? wallpapers[0];
+// Skills as pills. A skill that some project uses opens the search on it, with the number of those projects; the
+// count follows the search panel's own matching (every word, accents ignored).
+const norm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const haystacks = projects.map((p) => norm([p.name, p.category[lang], String(p.year), p.org[lang], ...p.tech, ...p.platforms].join(' ')));
+const main = ['Flutter', 'Node.js'];
+const skillGroups = u.skillGroups.map(([label, list]) => ({
+  label,
+  items: list.split(', ').map((term) => {
+    const words = norm(term).split(/\s+/).filter(Boolean);
+    return { term, n: haystacks.filter((h) => words.every((w) => h.includes(w))).length, main: main.includes(term) };
+  }),
+}));
+---
+<div class="stage sys-top">
+  <TopBar lang={lang} active="profile" otherHref={paths.profile[other]} />
+</div>
+
+<main class="sys pf" id="main">
+  <section class="pf-card reveal">
+    <video class="pf-cover" muted loop playsinline preload="none" poster={cover.poster} aria-hidden="true" tabindex="-1" data-pf-cover><source src={cover.videoSmall} type="video/mp4" /></video>
+    <div class="pf-head">
+      <Image class="pf-avatar" src={photo} widths={[180, 360]} sizes="180px" alt={person.name} format="webp" />
+      <div class="pf-id">
+        <span class="avail">{u.profileOnline} · {u.available}</span>
+        <h1>{person.name}</h1>
+        <p class="pf-role">{u.role} · {u.location}</p>
+        <div class="pf-cta">
+          <a class="btn-play" href={cvOf(lang).cv} target="_blank" rel="noopener"><Icon name="doc" /><span>{u.cv}</span></a>
+          <a class="btn-more" href={`mailto:${person.email}`}><Icon name="mail" /><span>{u.writeEmail}</span></a>
+        </div>
+      </div>
+    </div>
+    <dl class="pf-stats">{u.stats.map(([v, l]) => <div><dt>{l}</dt><dd>{v}</dd></div>)}</dl>
+  </section>
+
+  <div class="pf-grid">
+    <section class="panel pf-about reveal" style="--d:60ms" aria-labelledby="h-about">
+      <h2 id="h-about">{u.profileTitle}</h2>
+      {u.bio.map((b) => <p>{b}</p>)}
+    </section>
+    <section class="panel pf-skills reveal" style="--d:120ms" aria-labelledby="h-skills">
+      <h2 id="h-skills">{u.skills}</h2>
+      <p class="pf-hint">{u.skillsHint}</p>
+      {skillGroups.map((g) => (
+        <div class="skg">
+          <h3>{g.label}</h3>
+          <ul class="skp-list">
+            {g.items.map((it) => (
+              <li>{it.n > 0
+                ? <button class:list={['skp', { main: it.main }]} type="button" data-search-open={it.term} aria-haspopup="dialog">{it.term}<small>{it.n}</small></button>
+                : <span class:list={['skp', { main: it.main }]}>{it.term}</span>}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  </div>
+
+  <section class="sys-sec" aria-labelledby="h-games">
+    <h2 id="h-games">{u.profileGames} · {games.length}</h2>
+    <ul class="pf-played">
+      {games.map((p, i) => (
+        <li class="reveal" style={`--d:${Math.min(i, 8) * 40}ms`}>
+          <a class="played" href={paths.project(lang, p.slug)} style={`--tile:${p.tileBg}`} data-astro-prefetch>
+            <img src={media.get(p.slug)!.tileSmall} width="64" height="64" alt="" loading="lazy" decoding="async" />
+            <span class="pl-name"><b>{p.name}{dlcOf(p.slug).length > 0 && <em>+{dlcOf(p.slug).length} {u.dlc}</em>}</b><small>{p.role[lang]}</small></span>
+            <span class="pl-meta"><span>{p.platforms.join(' · ')}</span><span>{p.period[lang]}</span></span>
+            {p.metric ? <span class="pl-num"><b>{p.metric.value[lang]}</b><small>{p.metric.label[lang]}</small></span> : <span class="pl-num" aria-hidden="true" />}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="sys-sec" id="contact" aria-labelledby="h-contact">
+    <h2 id="h-contact">{u.contactTitle}</h2>
+    <p class="sys-lead">{u.contactSub}</p>
+    <div class="contact">
+      <button class="ccard" type="button" data-copy={person.email}><span class="art"><Icon name="mail" /></span><span><small>{u.email}</small><b>{person.email}</b></span></button>
+      <a class="ccard" href={person.linkedin} target="_blank" rel="noopener me"><span class="art"><Icon name="linkedin" /></span><span><small>LinkedIn</small><b>mohamedmelekchtourou</b></span></a>
+      <a class="ccard" href={person.github} target="_blank" rel="noopener me"><span class="art"><Icon name="github" /></span><span><small>GitHub</small><b>mohamedmmc</b></span></a>
+      <a class="ccard" href={person.whatsapp} target="_blank" rel="noopener"><span class="art"><Icon name="chat" /></span><span><small>{u.phone}</small><b>{person.phone}</b></span></a>
+      <a class="ccard" href={cvOf(lang).cv} target="_blank" rel="noopener"><span class="art"><Icon name="doc" /></span><span><small>PDF</small><b>{u.cv}</b></span></a>
+      <a class="ccard" href={cvOf(lang).cvAts} target="_blank" rel="noopener"><span class="art"><Icon name="doc" /></span><span><small>PDF</small><b>{u.cvAts}</b></span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>© {new Date().getFullYear()} {person.name} · {u.footer}</span>
+  <span><a href={paths.profile[other]} hreflang={other} lang={other}>{u.otherLang}</a> · <a href={person.github} rel="me">GitHub</a> · <a href={person.linkedin} rel="me">LinkedIn</a></span>
+</footer>
+<BottomTabs lang={lang} active="profile" />
+<QuickMenu lang={lang} otherHref={paths.profile[other]} />
+<SearchPanel lang={lang} />
+<SettingsPanel lang={lang} otherHref={paths.profile[other]} />
+<div id="curtain" />
+
+<script type="application/json" id="page-data" set:html={JSON.stringify({ lang, home, copied: u.copied })} />
+<script>
+  import { initSystemPage } from '../scripts/system';
+  import { reduced } from '../scripts/ui';
+  // Under Windows XP (src/scripts/os.ts) the console page is not run.
+  if (!/\bos-(xp|mac)\b/.test(document.documentElement.className)) {
+    initSystemPage();
+    // The cover moves only while it is on screen, never with reduced motion or Data Saver (its still frame stays).
+    const v = document.querySelector<HTMLVideoElement>('[data-pf-cover]');
+    const save = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (v && !reduced() && !save) {
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }).observe(v);
+    }
+  }
+</script>

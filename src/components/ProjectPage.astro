@@ -1,0 +1,437 @@
+---
+// A project is a game. Title screen (its trailer plays muted in the key art, a card of who / what / where, the
+// menu), chapter select, then five chapters that show before they tell: the brief, the media (trailer first), the
+// gameplay as a skills menu with its screenshots, the results with the stack by layer, the add-ons as covers, and
+// the credits, which end on the developer: profile, CV, contact. Escape or the chapter pill pauses the game.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import QuickMenu from './QuickMenu.astro';
+import BottomTabs from './BottomTabs.astro';
+import TopBar from './TopBar.astro';
+import SearchPanel from './SearchPanel.astro';
+import SettingsPanel from './SettingsPanel.astro';
+import Jaquette, { type Size } from './Jaquette.astro';
+import { projects, games, classics, dlcOf, parentOf, playable, type Lang, type Project } from '../data/projects';
+import { t, paths, person, cvOf } from '../i18n';
+import { stageMedia, responsive, fixed, showShape } from '../lib/media';
+import { byLayer } from '../lib/stack';
+import { blocksOf } from '../lib/formats';
+import { blocksHtml, type BlockUi } from '../scripts/blocks';
+import photo from '../assets/me/melek.jpg';
+
+interface Props { lang: Lang; p: Project }
+const { lang, p } = Astro.props;
+const u = t(lang);
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+const m = await stageMedia(p);
+const portrait = p.shape === 'portrait';
+const shape = showShape(p);
+const logo = shape === 'logo';
+const shots = await Promise.all(
+  p.gallery.map(async (img) => {
+    const wide = img.width > img.height;
+    return {
+      wide,
+      kind: wide ? (p.shape === 'tv' ? 'tv' : 'web') : 'app',
+      thumb: await fixed(img, wide ? 320 : 160, 72),
+      scene: (await responsive(img, wide ? [1280] : [720], 80)).src,
+      full: (await responsive(img, wide ? [1920] : [1200], 82)).src,
+    };
+  }),
+);
+const linkLabel = u.linkLabel as Record<string, string>;
+// The website is in the menu (« Version en ligne »): the pills below it only carry the stores and the code.
+const links = p.links.filter((l) => l.kind !== 'website').map((l) => ({ ...l, text: l.label ?? linkLabel[l.kind], icon: l.kind === 'github' ? 'github' : 'store' }));
+const parent = parentOf(p);
+const addons = dlcOf(p.slug);
+const family = parent ? [parent, ...dlcOf(parent.slug)] : addons.length ? [p, ...addons] : null;
+const order = family ?? (p.archived ? classics : games);
+const at = order.findIndex((x) => x.slug === p.slug);
+const next = order[(at + 1) % order.length];
+const others = await Promise.all(
+  projects.filter((x) => x.slug !== p.slug).map(async (x) => ({ x, icon: (await stageMedia(x)).tileSmall })),
+);
+const home = paths.home[lang];
+// The real thing, when it is online: a game is played there, an app is opened there.
+const live = p.links.find((l) => l.kind === 'website');
+const liveHost = live ? new URL(live.url).host.replace(/^www\./, '') : '';
+const playFirst = !!live && playable(p);
+const liveText = playable(p) ? u.playOnline : p.appCategory === 'GameApplication' ? u.openSite : u.liveVersion;
+
+// ---------- the media: the trailer first, then the other videos, then every screenshot ----------
+const vids = [...(p.videos ?? [])].sort((a, b) => Number(b.src.includes('/media/trailer/')) - Number(a.src.includes('/media/trailer/')));
+const media = [
+  ...vids.map((v) => ({ kind: 'cine', title: v.title[lang], thumb: v.poster, scene: v.poster, video: v.src, portrait: v.orientation === 'portrait' })),
+  ...shots.map((s, i) => ({ kind: s.kind, title: u.shotAlt(p.name, i + 1), thumb: s.thumb, scene: s.scene, full: s.full, portrait: !s.wide })),
+];
+const kindsHere = ['cine', 'web', 'tv', 'app'].filter((k) => media.some((x) => x.kind === k));
+const tabName: Record<string, string> = { all: u.mtAll, cine: u.mtCine, web: u.mtWeb, tv: u.mtTv, app: u.mtApp };
+const first = media[0];
+// The trailer that plays muted in the key art (a landscape one: a phone clip would be lost in it).
+const loop = vids.find((v) => v.orientation === 'landscape');
+
+// ---------- gameplay: the features with their screenshots ----------
+const feats = await Promise.all(
+  p.features.map(async (f) => ({
+    title: f.title[lang],
+    text: f.text[lang],
+    tall: f.img ? f.img.height > f.img.width : false,
+    img: f.img ? await responsive(f.img, f.img.width > f.img.height ? [720, 1280] : [360, 640], 78) : null,
+    blur: f.img ? await fixed(f.img, 64, 50) : null,
+  })),
+);
+const withShots = feats.some((f) => f.img);
+
+// ---------- results: the big number, the real numbers (no sentence, no repeat), the stack by layer ----------
+const metricValue = p.metric?.value[lang];
+const nums = p.facts
+  // A number with at most a short unit (« 2 600+ », « 19 », « 24 Mo »), never a sentence that happens to start with one.
+  .filter((f) => /^[^\d\s]{0,2}\s?\d[\d\s\u00a0\u202f.,]*\s?[^\s\d]{0,4}$/.test(f.value[lang].trim()) && f.value[lang] !== metricValue)
+  .slice(0, 4);
+const layers = byLayer(p.tech, lang);
+
+// ---------- add-ons: their covers at their real format ----------
+const shelf = parent ? [parent, ...dlcOf(parent.slug).filter((x) => x.slug !== p.slug)] : addons;
+const sizeOf = (x: Project): Size => (x === parent ? 'lead' : x.shape === 'tv' ? 'tv' : x.shape === 'portrait' ? 'phone' : 'web');
+
+// ---------- the templates of this project (steps, roles, compare, diagram, hotspots…), placed by chapter ----------
+const blocks = await blocksOf(p.slug, lang);
+const bui: BlockUi = {
+  ...u.bk,
+  link: (s) => `href="${paths.project(lang, s)}"`,
+  ext: (url) => `href="${url}" target="_blank" rel="noopener"`,
+  nameOf: (s) => projects.find((x) => x.slug === s)?.name ?? s,
+  icon: m.tile,
+};
+// a media block with no media chapter goes to the gameplay
+const placed = (where: string) => blocks.filter((b) => (b.at === 'media' && !media.length ? 'gameplay' : b.at) === where);
+const blocksAt = (where: string) => blocksHtml(placed(where), bui);
+const titleBlocks = placed('title');
+
+// Chapters, in reading order. The id is also the anchor, the number is the position.
+const chapters = [
+  { id: 'brief', title: u.chBrief, sub: u.chBriefSub },
+  ...(media.length ? [{ id: 'medias', title: u.chMedia, sub: u.chMediaSub }] : []),
+  { id: 'gameplay', title: u.chPlay, sub: u.chPlaySub },
+  { id: 'resultats', title: u.chResults, sub: u.chResultsSub },
+  ...(addons.length ? [{ id: 'dlc', title: u.dlcTitle, sub: u.chDlcSub }] : parent ? [{ id: 'dlc', title: u.dlcTitle, sub: u.chMainSub }] : []),
+  { id: 'credits', title: u.chCredits, sub: u.chCreditsSub },
+];
+const num = (id: string) => chapters.findIndex((c) => c.id === id) + 1;
+const avatar = await fixed(photo, 360, 78);
+// Each card of the chapter select shows what the chapter holds; a chapter of words shows its words.
+const face = async (id: string): Promise<{ img?: string; big?: string; small?: string }> => {
+  if (id === 'brief') return logo ? { big: p.name, small: p.category[lang] } : { img: m.card };
+  if (id === 'medias') return { img: first.kind === 'cine' ? first.thumb : shots[0]?.scene };
+  if (id === 'gameplay') { const f = feats.find((x) => x.img); return f ? { img: f.img!.src } : { big: feats[0]?.title, small: feats[1]?.title }; }
+  if (id === 'resultats') return metricValue ? { big: metricValue, small: p.metric!.label[lang] } : nums[0] ? { big: nums[0].value[lang], small: nums[0].label[lang] } : { big: layers[0]?.items.slice(0, 2).join(' · '), small: u.resStack };
+  if (id === 'dlc') return { img: await fixed((shelf[0] ?? p).cover, 640, 72) };
+  return { img: avatar, small: person.name };
+};
+const faces = await Promise.all(chapters.map((c) => face(c.id)));
+
+// The cinematic is built from the project's own data (no invented line).
+// A highlight as a subtitle: the part before « : », or the first clause that fits two lines.
+const short = (s: string, max = 120) => {
+  const head = s.split(/ : |: /)[0];
+  if (head.length <= max) return head.replace(/[.;,]$/, '');
+  const clause = head.slice(0, max).match(/^(.{50,}?)[,;](?=[^,;]*$)/)?.[1] ?? head.slice(0, head.lastIndexOf(' ', max));
+  return clause.replace(/[.;,]$/, '') + '…';
+};
+const cine = {
+  org: p.org[lang],
+  name: p.name,
+  kicker: `${p.category[lang]} · ${p.year}`,
+  tagline: p.tagline[lang],
+  // A project without screenshots gets a montage of words and numbers, never its icon blown up as a « screen ».
+  images: shots.slice(0, 4).map((s) => s.full),
+  portrait: portrait,
+  lines: p.highlights[lang].slice(0, 3).map((h) => short(h)),
+  metric: p.metric ? { value: p.metric.value[lang], label: p.metric.label[lang] } : null,
+  facts: p.facts.slice(0, 3).map((f) => [f.label[lang], f.value[lang]]),
+  role: p.role[lang],
+  period: p.period[lang],
+  first: `${u.chapter} 1 · ${u.chBrief}`,
+  icon: m.tile,
+  slug: p.slug,
+  lang,
+};
+---
+<div style={`--accent:${p.accent}`}>
+<main id="main">
+<div class:list={['stage', 'p-stage', { 'p-logo': logo }]} id="console">
+  <div class="bg on" style={`background-image:url(${m.bg})`} />
+  <div class="tint" />
+  <div class="shade" />
+  <TopBar lang={lang} active="games" inGame otherHref={paths.project(other, p.slug)} />
+
+  {titleBlocks.length ? (
+    <div class="shows has-dg"><Fragment set:html={blocksHtml(titleBlocks, bui)} /></div>
+  ) : (
+  <div class="shows" aria-hidden="true">
+    <div class:list={['show', `show--${shape}`, 'on']}>
+      {m.shows.map((s, k) => <img class={['a', 'b', 'c'][k]} src={s.src} srcset={s.srcset} sizes={shape === 'portrait' ? '(max-width: 960px) 30vw, 16vw' : '(max-width: 960px) 90vw, 46vw'} width={s.width} height={s.height} alt="" fetchpriority={k === 0 ? 'high' : 'auto'} decoding="async" />)}
+    </div>
+  </div>
+  )}
+
+  <div class="p-hero">
+    <nav aria-label={u.breadcrumbLabel}><ol class="crumbs">
+      <li><a href={home}>{u.back}</a></li>
+      {parent
+        ? <li><a href={paths.project(lang, parent.slug)}>{parent.name}</a></li>
+        : <li><a href={p.archived ? `${paths.library[lang]}#classiques` : paths.library[lang]}>{p.archived ? u.libraryClassics : u.navLibrary}</a></li>}
+      <li aria-current="page">{p.name}</li>
+    </ol></nav>
+    <p class="kicker">
+      {parent && <span><a class="dlc-tag" href={paths.project(lang, parent.slug)}>{u.dlcOf(parent.name)}</a></span>}
+      <span>{p.category[lang]}</span><span>{p.year}</span>
+      {addons.length > 0 && <span><a class="dlc-tag" href="#dlc">+{addons.length} {u.dlc}</a></span>}
+    </p>
+    <h1 class="p-title">{p.name}</h1>
+    <p class="p-tag">{p.tagline[lang]}</p>
+
+    <dl class="fiche">
+      {p.metric && <div class="fi-main"><dt>{p.metric.label[lang]}</dt><dd>{p.metric.value[lang]}</dd></div>}
+      <div><dt>{u.roleLabel}</dt><dd>{p.role[lang]}</dd></div>
+      <div><dt>{u.platforms}</dt><dd>{p.platforms.join(' · ')}</dd></div>
+      <div><dt>{u.status}</dt><dd class="fi-state" data-state={p.state}>{u.states[p.state]}</dd></div>
+    </dl>
+
+    <nav class="gmenu" aria-label={u.gameMenu} data-gmenu>
+      {playFirst && <a class="gm-item primary live" href={live!.url} target="_blank" rel="noopener"><Icon name="globe" /><span>{liveText}</span><small>{liveHost}</small></a>}
+      <button class:list={['gm-item', { primary: !playFirst }]} type="button" data-cine><Icon name="play" /><span>{u.newGame}</span></button>
+      {live && !playFirst && <a class="gm-item live" href={live.url} target="_blank" rel="noopener"><Icon name="globe" /><span>{liveText}</span><small>{liveHost}</small></a>}
+      <a class="gm-item" href="#brief" data-continue hidden><Icon name="right" /><span>{u.continueGame}</span><small data-continue-label /></a>
+      <a class="gm-item" href="#chapitres"><Icon name="grid" /><span>{u.chapters}</span><small>{chapters.length}</small></a>
+      {media.length > 0 && <a class="gm-item" href="#medias" data-tab="photo"><Icon name="spark" /><span>{u.chPhoto}</span><small>{shots.length || media.length}</small></a>}
+      <a class="gm-item" href={home} data-quit><Icon name="power" /><span>{u.quit}</span></a>
+    </nav>
+
+    {links.length > 0 && (
+      <div class="glinks">
+        {links.map((l) => <a class="btn-more" href={l.url} target="_blank" rel="noopener"><Icon name={l.icon} />{l.text}</a>)}
+      </div>
+    )}
+  </div>
+</div>
+
+<section class="chsel" id="chapitres" aria-labelledby="h-chapitres">
+  <h2 id="h-chapitres">{u.chapterSelect}</h2>
+  <ol class="chsel-row">
+    {chapters.map((c, k) => (
+      <li>
+        <a class="chcard" href={`#${c.id}`} data-ch={c.id}>
+          <span class:list={['chimg', { type: !faces[k].img, me: c.id === 'credits' }]}>
+            {faces[k].img
+              ? <img src={faces[k].img} alt="" loading="lazy" decoding="async" />
+              : <><b>{faces[k].big}</b><small>{faces[k].small}</small></>}
+          </span>
+          <span class="chtxt"><small>{u.chapter} {k + 1}</small><b>{c.title}</b><span>{c.sub}</span></span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<div class="chaps">
+  <section class="chap" id="brief" aria-labelledby="h-brief">
+    <header class="chap-head"><span class="chap-n">{u.chapter} {num('brief')}</span><h2 id="h-brief">{u.chBrief}</h2></header>
+    <p class="lead">{p.summary[lang]}</p>
+    {p.news && <div class="news"><b>{p.news.title[lang]}</b><p>{p.news.text[lang]}</p></div>}
+  </section>
+
+  {media.length > 0 && (
+    <section class="chap" id="medias" aria-labelledby="h-medias">
+      <header class="chap-head"><span class="chap-n">{u.chapter} {num('medias')}</span><h2 id="h-medias">{u.chMedia}</h2><span class="chap-count">{media.length}</span></header>
+      {placed('media').length > 0 && <Fragment set:html={blocksAt('media')} />}
+      <div class="mt" data-mt>
+        {kindsHere.length > 1 && (
+          <div class="mt-tabs" role="group" aria-label={u.mtTabs}>
+            {['all', ...kindsHere].map((k) => (
+              <button class="pill" type="button" data-tab={k} aria-pressed={k === 'all' ? 'true' : 'false'}>{tabName[k]}<small>{k === 'all' ? media.length : media.filter((x) => x.kind === k).length}</small></button>
+            ))}
+          </div>
+        )}
+        <div class:list={['mt-scene', { portrait: first.portrait }]} data-mt-scene>
+          <img class="mt-blur" src={first.thumb} alt="" aria-hidden="true" data-mt-blur />
+          <img class="mt-img" src={first.scene} alt={first.title} data-mt-img decoding="async" />
+          <button class="mt-play" type="button" data-mt-play hidden={first.kind !== 'cine'} aria-label={`${u.vPlay} · ${first.title}`}><Icon name="play" /></button>
+          <button class="mt-zoom" type="button" data-mt-zoom hidden={first.kind === 'cine'} aria-label={u.openShot(1)}><Icon name="full" /></button>
+          <p class="mt-cap" data-mt-cap>{first.title}</p>
+        </div>
+        <div class="mt-strip" data-mt-strip role="group" aria-label={u.mtStrip}>
+          {media.map((x, k) => (
+            <button class:list={['mt-th', { portrait: x.portrait }]} type="button" data-k={k} data-kind={x.kind} aria-pressed={k === 0 ? 'true' : 'false'} aria-label={x.title}>
+              <img src={x.thumb} alt="" loading="lazy" decoding="async" />
+              {x.kind === 'cine' && <span class="mt-badge"><Icon name="play" /></span>}
+            </button>
+          ))}
+        </div>
+        <template data-mt-ctrl>
+          <div class="mt-ctrl">
+            <button type="button" data-v="toggle" aria-label={u.vPause}><Icon name="pause" /></button>
+            <input type="range" min="0" max="1000" value="0" step="1" data-v="seek" aria-label={u.vSeek} />
+            <span class="mt-time" data-v="time">0:00</span>
+            <button type="button" data-v="mute" aria-label={u.vMute}><Icon name="sound" /></button>
+            <button type="button" data-v="full" aria-label={u.vFull}><Icon name="full" /></button>
+          </div>
+        </template>
+      </div>
+    </section>
+  )}
+
+  <section class="chap" id="gameplay" aria-labelledby="h-gameplay">
+    <header class="chap-head"><span class="chap-n">{u.chapter} {num('gameplay')}</span><h2 id="h-gameplay">{u.chPlay}</h2></header>
+    {placed('gameplay').length > 0 && <Fragment set:html={blocksAt('gameplay')} />}
+    {withShots ? (
+      <div class:list={['skills', { tall: feats.every((f) => f.tall) }]} data-skills>
+        <ol class="sk-list" aria-label={u.playMenu}>
+          {feats.map((f, k) => (
+            <li><button class="sk-item" type="button" data-k={k} aria-pressed={k === 0 ? 'true' : 'false'}><b>{f.title}</b><span>{f.text}</span></button></li>
+          ))}
+        </ol>
+        <div class="sk-screen" aria-live="polite">
+          {feats.map((f, k) => f.img && (
+            <figure class:list={['sk-shot', { on: k === 0, tall: f.tall }]} data-k={k}>
+              {f.tall && <img class="sk-blur" src={f.blur} alt="" aria-hidden="true" />}
+              <img class="sk-img" src={f.img.src} srcset={f.img.srcset} sizes={f.tall ? '(max-width: 960px) 60vw, 320px' : '(max-width: 960px) 92vw, 720px'} width={f.img.width} height={f.img.height} alt={f.title} loading="lazy" decoding="async" />
+            </figure>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <ol class="sk-plain">{feats.map((f) => <li><b>{f.title}</b><span>{f.text}</span></li>)}</ol>
+    )}
+  </section>
+
+  <section class="chap" id="resultats" aria-labelledby="h-resultats">
+    <header class="chap-head"><span class="chap-n">{u.chapter} {num('resultats')}</span><h2 id="h-resultats">{u.chResults}</h2></header>
+    {(p.metric || nums.length > 0) && (
+      <div class="res">
+        {p.metric && <div class="res-big"><b data-count>{p.metric.value[lang]}</b><span>{p.metric.label[lang]}</span></div>}
+        {nums.length > 0 && <dl class="res-nums">{nums.map((f) => <div><dd data-count>{f.value[lang]}</dd><dt>{f.label[lang]}</dt></div>)}</dl>}
+      </div>
+    )}
+    {placed('results').length > 0 && <Fragment set:html={blocksAt('results')} />}
+    <h3 class="res-h">{u.resStack}</h3>
+    <dl class="layers">
+      {layers.map((l) => <div class="layer"><dt>{l.name}</dt><dd>{l.items.map((x) => <span class="chip">{x}</span>)}</dd></div>)}
+    </dl>
+    <details class="res-log">
+      <summary><span>{u.resLog}</span><small>{p.highlights[lang].length}</small><Icon name="down" /></summary>
+      <ul class="hl">{p.highlights[lang].map((h) => <li>{h}</li>)}</ul>
+    </details>
+  </section>
+
+  {shelf.length > 0 && (
+    <section class="chap p-dlc" id="dlc" aria-labelledby="h-dlc">
+      <header class="chap-head"><span class="chap-n">{u.chapter} {num('dlc')}</span><h2 id="h-dlc">{u.dlcTitle}</h2><span class="chap-count">{shelf.length}</span></header>
+      {placed('dlc').length > 0 ? <Fragment set:html={blocksAt('dlc')} /> : <p class="chap-lead">{parent ? u.chMainSub : u.dlcSub(p.name)}</p>}
+      <ul class="rail dlc-rail">
+        {shelf.map((x) => <li><Jaquette lang={lang} p={x} size={sizeOf(x)} /></li>)}
+      </ul>
+    </section>
+  )}
+
+  <section class="chap credits-roll" id="credits" aria-labelledby="h-credits">
+    <header class="chap-head"><span class="chap-n">{u.chapter} {num('credits')}</span><h2 id="h-credits">{u.chCredits}</h2></header>
+    <div class="roll">
+      <p class="roll-k">{u.credProduction}</p>
+      <p class="roll-v">{p.org[lang]}</p>
+      <p class="roll-k">{u.credDev}</p>
+      <p class="roll-v">{person.name}</p>
+      <p class="roll-k">{u.roleLabel}</p>
+      <p class="roll-v">{p.role[lang]}</p>
+      <p class="roll-k">{u.period}</p>
+      <p class="roll-v">{p.period[lang]}</p>
+      {p.credits && (
+        <>
+          <p class="roll-k">{u.credits}</p>
+          <p class="roll-v roll-note">{p.credits.note[lang]}</p>
+          {p.credits.items.length > 0 && (
+            <ul class="roll-list">{p.credits.items.map((c) => <li><a href={c.url} target="_blank" rel="noopener">{c.title}</a> · {c.author} · {c.license}</li>)}</ul>
+          )}
+        </>
+      )}
+      <p class="roll-end">{u.credThanks}</p>
+      <div class="roll-me">
+        <Image class="roll-av" src={photo} widths={[96, 192]} sizes="96px" alt="" format="webp" loading="lazy" />
+        <b>{person.name}</b>
+        <span>{u.role}</span>
+      </div>
+      <nav class="gmenu roll-menu" aria-label={u.credYou}>
+        <a class="gm-item primary" href={paths.profile[lang]}><Icon name="user" /><span>{u.navProfile}</span></a>
+        <a class="gm-item" href={cvOf(lang).cv} target="_blank" rel="noopener"><Icon name="doc" /><span>{u.cv}</span></a>
+        <a class="gm-item" href={`mailto:${person.email}`}><Icon name="mail" /><span>{u.writeEmail}</span></a>
+      </nav>
+      <div class="roll-actions">
+        <button class="pill" type="button" data-cine><Icon name="restart" />{u.credReplay}</button>
+        <a class="pill" href={paths.project(lang, next.slug)} rel="next" data-astro-prefetch>{u.credNext} · {next.name}<Icon name="right" /></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="sec" aria-labelledby="h-others" style="padding-top:8px">
+  <div class="sec-head"><h2 id="h-others" style="font-size:24px">{u.otherGames}</h2></div>
+  <nav class="others" aria-label={u.otherGames}>
+    {others.map(({ x, icon }) => (
+      <a href={paths.project(lang, x.slug)}><img src={icon} width="112" height="112" alt="" loading="lazy" decoding="async" />{x.name}</a>
+    ))}
+  </nav>
+</section>
+</main>
+<footer class="foot">
+  <span>© {new Date().getFullYear()} {person.name} · {u.footer}</span>
+  <span><a href={paths.project(other, p.slug)} hreflang={other} lang={other}>{u.otherLang}</a> · <a href={home}>{u.back}</a></span>
+</footer>
+
+<button class="chhud" type="button" data-chhud aria-label={u.pauseOpen} tabindex="-1"><span data-chhud-n /><b data-chhud-t>{p.name}</b><Icon name="pause" /></button>
+
+<div class="pause" data-pause hidden role="dialog" aria-modal="true" aria-labelledby="pause-t">
+  <div class="pause-in">
+    <p class="pause-k">{p.name}</p>
+    <h2 id="pause-t">{u.pauseTitle}</h2>
+    <nav class="gmenu" aria-label={u.gameMenu}>
+      <button class="gm-item primary" type="button" data-resume><Icon name="play" /><span>{u.resume}</span><small data-pause-at /></button>
+      <a class="gm-item" href="#chapitres"><Icon name="grid" /><span>{u.chapters}</span><small>{chapters.length}</small></a>
+      {media.length > 0 && <a class="gm-item" href="#medias" data-tab="photo"><Icon name="spark" /><span>{u.chPhoto}</span></a>}
+      {live && <a class="gm-item" href={live.url} target="_blank" rel="noopener"><Icon name="globe" /><span>{liveText}</span><small>{liveHost}</small></a>}
+      <a class="gm-item" href={paths.profile[lang]}><Icon name="user" /><span>{u.navProfile}</span></a>
+      <a class="gm-item" href={home} data-quit><Icon name="power" /><span>{u.quit}</span></a>
+    </nav>
+  </div>
+</div>
+
+<dialog class="lb" data-lb aria-label={u.gallery}>
+  <div class="lb-in"><img data-lb-img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" /></div>
+  <button class="lb-btn lb-close" type="button" data-lb-close aria-label={u.close}><Icon name="close" /></button>
+  <button class="lb-btn lb-prev" type="button" data-lb-prev aria-label={u.prev}><Icon name="left" /></button>
+  <button class="lb-btn lb-next" type="button" data-lb-next aria-label={u.next}><Icon name="right" /></button>
+  <div class="lb-count" data-lb-count />
+</dialog>
+</div>
+<BottomTabs lang={lang} active="games" inGame />
+<QuickMenu lang={lang} otherHref={paths.project(other, p.slug)} />
+<SearchPanel lang={lang} />
+<SettingsPanel lang={lang} otherHref={paths.project(other, p.slug)} />
+<div id="curtain" />
+
+<script type="application/json" id="page-data" set:html={JSON.stringify({
+  lang, org: p.org[lang], presents: u.presents, home, slug: p.slug, accent: p.accent, icon: m.tile, name: p.name,
+  chapters: chapters.map((c, k) => ({ id: c.id, n: k + 1, title: c.title })),
+  ui: {
+    chapter: u.chapter, skipHold: u.skipHold, cineSkip: u.cineSkip,
+    quit: u.quit, close: u.close, play: u.vPlay, pause: u.vPause, mute: u.vMute, unmute: u.vUnmute,
+    openShot: u.openShot(999),
+  },
+  media,
+  loop: loop ? { src: loop.src, poster: loop.poster } : null,
+  cine,
+})} />
+<script>
+  import { initProject } from '../scripts/project';
+  // Under Windows XP (src/scripts/os.ts) the console page is not run.
+  if (!/\bos-(xp|mac)\b/.test(document.documentElement.className)) initProject();
+</script>

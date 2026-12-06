@@ -1,0 +1,115 @@
+---
+import '@fontsource-variable/outfit';
+import '../styles/global.css';
+import '../styles/motion.css';
+import '../styles/system.css';
+import { SITE, person } from '../i18n';
+import { projects, type Lang } from '../data/projects';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Path of this page, e.g. "/projets/the-landlord/" */
+  path: string;
+  /** Path of the same page in the other language */
+  altPath: string;
+  ogImage: string;
+  ogType?: 'website' | 'profile' | 'article';
+  jsonLd?: object[];
+  bodyClass?: string;
+  noindex?: boolean;
+}
+const { lang, title, description, path, altPath, ogImage, ogType = 'website', jsonLd = [], bodyClass = '', noindex = false } = Astro.props;
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+const url = new URL(path, SITE).href;
+const frUrl = new URL(lang === 'fr' ? path : altPath, SITE).href;
+const enUrl = new URL(lang === 'en' ? path : altPath, SITE).href;
+const og = new URL(ogImage, SITE).href;
+// The few real numbers the boot manager's BIOS screen lists, on both systems (the XP content itself is fetched by XP only).
+const osStats = {
+  projects: projects.length,
+  dlc: projects.filter((p) => p.parent).length,
+  users: projects.find((p) => p.slug === 'the-landlord')?.metric?.value[lang] ?? '',
+};
+---
+<!doctype html>
+<html lang={lang} data-lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+    {!noindex && <link rel="canonical" href={url} />}
+    {!noindex && <link rel="alternate" hreflang="fr" href={frUrl} />}
+    {!noindex && <link rel="alternate" hreflang="en" href={enUrl} />}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={enUrl} />}
+    <meta name="author" content={person.name} />
+    <meta name="theme-color" content="#05070c" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={person.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content={title} />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
+    <meta property="og:locale:alternate" content={other === 'fr' ? 'fr_FR' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    <meta name="twitter:image:alt" content={title} />
+    {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    <script is:inline>
+      (function () {
+        var d = document.documentElement, p = location.pathname;
+        d.classList.add('js');
+        try { if (localStorage.getItem('mmc-sound') === 'off') d.classList.add('muted'); } catch (e) {}
+        // « Animations réduites » in Settings: same effect as the system setting.
+        try { if (localStorage.getItem('mmc-calm') === '1') d.classList.add('calm'); } catch (e) {}
+        // Which system runs this visit: the console (default), Windows XP or Mac OS X (fan-made tributes). ?os= picks one and
+        // remembers it. Under XP or the Mac the console stays in the page (crawlers, no-JS) but is never painted: src/scripts/os.ts mounts the system.
+        var os = 'console';
+        try {
+          var q = (/[?&]os=(console|xp|mac)(?:&|$)/.exec(location.search) || [])[1];
+          if (q) localStorage.setItem('mmc-os', q);
+          var m = localStorage.getItem('mmc-os');
+          if (m === 'xp' || m === 'mac') os = m;
+        } catch (e) {}
+        if (os !== 'console') d.classList.add('os-' + os);
+        // Keep the first paint black when the boot intro (home) or the studio splash (project launch) is about to cover it,
+        // so the page never flashes underneath. console.ts / project.ts lift it; the timer is a safety net.
+        if (os === 'console') try {
+          var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || d.classList.contains('calm');
+          var home = /^\/(fr\/)?$/.test(p);
+          if (home && (/[?&]intro=1/.test(location.search) || (!calm && !location.hash && !navigator.webdriver && sessionStorage.getItem('mmc-boot') !== '1'))) d.classList.add('booting');
+          var slug = (p.match(/^\/(?:projets|projects)\/([^/]+)\/$/) || [])[1];
+          if (slug && !calm && Date.now() - Number(sessionStorage.getItem('mmc-launch') || 0) < 6000 && (JSON.parse(sessionStorage.getItem('mmc-splashed') || '[]') || []).indexOf(slug) < 0) d.classList.add('launching');
+        } catch (e) {}
+        if (d.classList.contains('booting') || d.classList.contains('launching')) setTimeout(function () { d.classList.remove('booting', 'launching'); }, 3500);
+        // A skipped cross-document view transition rejects its promises: keep that out of the console.
+        var quiet = function (e) { var v = e.viewTransition, no = function () {}; if (!v) return; v.ready.catch(no); v.finished.catch(no); if (v.updateCallbackDone) v.updateCallbackDone.catch(no); };
+        addEventListener('pagereveal', quiet);
+        addEventListener('pageswap', quiet);
+      })();
+    </script>
+  </head>
+  <body class={bodyClass}>
+    <slot />
+    <script type="application/json" id="os-stats" set:html={JSON.stringify(osStats)} />
+    <script>
+      import '../scripts/os';
+    </script>
+  </body>
+</html>

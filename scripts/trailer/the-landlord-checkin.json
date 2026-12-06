@@ -1,0 +1,175 @@
+{
+ "_": "The Landlord Check-in: the online check-in (local app), fictional booking DEMOPF01 and guest Claire Martin; the real flat’s codes and Wi-Fi masked before capture.",
+ "fps": 60,
+ "size": [
+  1600,
+  900
+ ],
+ "duration": 28.4,
+ "grade": "warm",
+ "poster": 9.5,
+ "shots": [
+  {
+   "t": 0,
+   "phones": [
+    {
+     "file": "previews/footage/tl-ci60.mp4",
+     "in": 0.2
+    }
+   ],
+   "bg": "src/assets/projects/the-landlord/web-stays.webp",
+   "fadeIn": 0.6,
+   "_": "The welcome begins before the door."
+  },
+  {
+   "t": 3.6,
+   "xfade": 0.4,
+   "phones": [
+    {
+     "file": "previews/footage/tl-ci60.mp4",
+     "in": 3.2
+    }
+   ],
+   "bg": "src/assets/projects/the-landlord/web-stays.webp",
+   "_": "Contact details and ID, in two screens."
+  },
+  {
+   "t": 8.0,
+   "xfade": 0.4,
+   "phones": [
+    {
+     "file": "previews/footage/tl-ci60.mp4",
+     "in": 12.4
+    }
+   ],
+   "bg": "src/assets/projects/the-landlord/web-stays.webp",
+   "_": "A contract, signed with a finger."
+  },
+  {
+   "t": 11.2,
+   "xfade": 0.4,
+   "phones": [
+    {
+     "file": "previews/footage/tl-ci60.mp4",
+     "in": 18.0
+    }
+   ],
+   "bg": "src/assets/projects/the-landlord/web-stays.webp",
+   "_": "And the evening before, the way in: the map, the Wi-Fi, the codes."
+  },
+  {
+   "t": 17.45,
+   "xfade": 0.8,
+   "logo": "scripts/trailer/assets/the-landlord-logo-white.png",
+   "bg": "#245d4f",
+   "logoY": 0.4,
+   "logoIn": 0.5,
+   "logoSize": 460,
+   "grade": "none",
+   "fadeOut": 1.6,
+   "_": "The Landlord Check-in."
+  }
+ ],
+ "music": {
+  "file": "scripts/voice/scores/the-landlord.mp3",
+  "segments": [
+   {
+    "src": 8.48,
+    "end": 26.13,
+    "at": 0,
+    "fadeIn": 0.15,
+    "fadeOut": 0.4
+   },
+   {
+    "src": 172.45,
+    "end": 183.6,
+    "at": 17.25,
+    "fadeIn": 0.4
+   }
+  ],
+  "level": [
+   [
+    0,
+    -10
+   ],
+   [
+    0.8,
+    -10
+   ],
+   [
+    1.6,
+    -16.5
+   ],
+   [
+    16.49,
+    -16.5
+   ],
+   [
+    18.55,
+    -16.0
+   ],
+   [
+    21.23,
+    -16.0
+   ],
+   [
+    22.83,
+    -10.0
+   ],
+   [
+    28.4,
+    -10.0
+   ]
+  ]
+ },
+ "voice": [
+  {
+   "clip": "c01",
+   "at": 1.0
+  },
+  {
+   "clip": "c02",
+   "at": 3.9
+  },
+  {
+   "clip": "c03",
+   "at": 8.3
+  },
+  {
+   "clip": "c04",
+   "at": 11.4
+  },
+  {
+   "clip": "c05",
+   "at": 19.35
+  }
+ ],
+ "cards": [
+  {
+   "t0": 4.0,
+   "t1": 7.6,
+   "kind": "lower",
+   "big": {
+    "en": "2 screens + a signature",
+    "fr": "2 écrans + une signature"
+   },
+   "small": {
+    "en": "French · English · Arabic",
+    "fr": "Français · anglais · arabe"
+   }
+  },
+  {
+   "t0": 19.15,
+   "t1": 27.5,
+   "kind": "sign",
+   "big": {
+    "en": "Lead developer",
+    "fr": "Développeur principal"
+   },
+   "small": {
+    "en": "The Landlord",
+    "fr": "The Landlord"
+   }
+  }
+ ]
+}

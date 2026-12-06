@@ -1,0 +1,43 @@
+/* Boot manager: a 2000s PC between two systems. Lives on <html> (outside <body>, which the power-off effect squeezes). */
+#bootmgr {
+  position: fixed; inset: 0; z-index: 2147483000;
+  background: transparent; color: #c0c0c0;
+  font: clamp(13px, 1.45vw, 19px) / 1.45 'Lucida Console', 'Courier New', ui-monospace, Menlo, Consolas, monospace;
+  outline: none; overflow: hidden;
+  -webkit-font-smoothing: none; font-smooth: never;
+  transition: background 0.25s;
+}
+#bootmgr.dark { background: #000; }
+#bootmgr::after {
+  /* faint scanlines */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+}
+
+.bm-bios { position: absolute; inset: 0; padding: clamp(18px, 3.2vw, 44px); }
+.bm-lines { margin: 0; font: inherit; white-space: pre-wrap; }
+.bm-foot { position: absolute; left: clamp(18px, 3.2vw, 44px); right: clamp(18px, 3.2vw, 44px); bottom: clamp(16px, 3vw, 40px); margin: 0; }
+.bm-logo { position: absolute; top: clamp(16px, 3vw, 40px); right: clamp(18px, 3.2vw, 44px); width: clamp(56px, 7vw, 96px); height: auto; fill: none; stroke: #4f8cff; stroke-width: 9; }
+.bm-logo .dot { fill: #9fc1ff; stroke: none; }
+
+.bm-menu { position: absolute; inset: 0; padding: clamp(28px, 7vh, 80px) clamp(18px, 6vw, 90px); }
+.bm-menu.out { opacity: 0; transition: opacity 0.35s; }
+.bm-title { margin: 0 0 1.6em; }
+.bm-list { list-style: none; margin: 0 0 2em; padding: 0 0 0 2.2em; }
+.bm-list button {
+  all: unset; box-sizing: border-box; display: block; width: min(100%, 44em); padding: 0.1em 0.5em; cursor: pointer;
+  font: inherit; color: #c0c0c0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bm-list button.on { background: #c0c0c0; color: #000; }
+.bm-y { display: inline-block; min-width: 4.6ch; color: #8a8a8a; }
+.bm-list button.on .bm-y { color: #303030; }
+.bm-list button.soon { color: #6f6f6f; }
+.bm-list button.soon.on { background: #6f6f6f; color: #000; }
+.bm-list button:focus-visible { outline: 1px dashed #c0c0c0; outline-offset: 2px; }
+/* Finger-sized lines on touch screens. */
+@media (pointer: coarse) { .bm-list button { min-height: 44px; display: flex; align-items: center; } }
+.bm-help, .bm-count, .bm-msg { margin: 0 0 1em; }
+.bm-msg { color: #ffffff; min-height: 1.45em; }
+.bm-esc { position: absolute; left: clamp(18px, 6vw, 90px); bottom: calc(clamp(16px, 3vw, 40px) + 2.2em); margin: 0; color: #808080; }
+.bm-legal { position: absolute; left: clamp(18px, 6vw, 90px); right: clamp(18px, 6vw, 90px); bottom: clamp(16px, 3vw, 40px); margin: 0; color: #5a5a5a; font-size: 0.75em; }
+@media (hover: none) { .bm-esc { display: none; } }

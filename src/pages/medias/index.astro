@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import MediaPage from '../../components/MediaPage.astro';
+import { t, paths } from '../../i18n';
+import { ogPath } from '../../lib/seo';
+const lang = 'fr';
+const u = t(lang);
+---
+<Base lang={lang} title={`${u.mediaTitle} · Mohamed Melek Chtourou`} description={u.mediaDesc} path={paths.media[lang]} altPath={paths.media.en} ogImage={ogPath('home-fr')} bodyClass="system">
+  <MediaPage lang={lang} />
+</Base>

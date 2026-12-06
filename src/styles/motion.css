@@ -1,0 +1,109 @@
+/* ==========================================================================
+   Console motion: hero choreography, tile focus, parallax, hub cards, launch zoom, reveals.
+   Motion identity: one signature curve (--ease), 3 durations (160 / 380 / 720 ms),
+   entrances decelerate, exits accelerate, a focus pop gets a small overshoot (--back).
+   ========================================================================== */
+:root {
+  --back: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --emph: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+/* ---------- hero choreography: lead with the title, stagger the rest ---------- */
+.hero-in [data-h], .hero-in .actions { transition: opacity 0.38s var(--ease), transform 0.48s var(--ease); transition-delay: var(--d, 0ms); }
+.hero-in [data-h='kicker'] { --d: 0ms; }
+.hero-in [data-h='name'] { --d: 50ms; }
+.hero-in [data-h='tagline'] { --d: 100ms; }
+.hero-in .actions { --d: 150ms; }
+.hero-in [data-h='stats'] { --d: 200ms; }
+.hero-in.swap [data-h], .hero-in.swap .actions { opacity: 0; transform: translateY(10px); transition-duration: 0.13s; transition-timing-function: var(--exit); transition-delay: 0s; }
+
+/* ---------- tiles: focus pop + breathing glow + press ---------- */
+.tile .face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 48%, transparent 62%) -160% 0 / 250% 100% no-repeat; }
+.tile.focus .face::after { animation: tileShine 1.1s 0.15s var(--ease) both; }
+@keyframes tileShine { 0% { opacity: 1; background-position: -160% 0; } 100% { opacity: 1; background-position: 160% 0; } }
+.tile.pop .face { animation: tilePop 0.42s var(--back); }
+@keyframes tilePop { 0% { transform: scale(0.9); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+.tile.focus .glow { position: absolute; inset: -18%; border-radius: 34%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 60%, transparent), transparent); animation: breathe 3.6s ease-in-out infinite; }
+.tile .glow { display: none; }
+.tile.focus .glow { display: block; }
+@keyframes breathe { 0%, 100% { opacity: 0.45; transform: scale(0.96); } 50% { opacity: 0.9; transform: scale(1.06); } }
+.tile.press .face { transform: scale(0.93); transition: transform 0.09s var(--exit); }
+
+/* ---------- pointer parallax (desktop) ---------- */
+@media (hover: hover) and (pointer: fine) and (min-width: 961px) {
+  .shows { transform: translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -12px), 0); transition: transform 0.9s var(--ease); }
+  .hero { transform: translate3d(calc(var(--px, 0) * 5px), calc(var(--py, 0) * 4px), 0); transition: transform 0.9s var(--ease); }
+}
+
+/* ---------- hub cards under the hero: key figure, cinematics, photo mode, DLC ----------
+   A sharp picture on top, an opaque band under it with a two-line title (never a dark veil over the picture). */
+.hub { position: relative; display: flex; gap: 14px; }
+.hcard { position: relative; width: 228px; height: var(--card-h, 168px); flex: none; border-radius: 18px; overflow: hidden; text-align: left; color: #fff; display: flex; flex-direction: column;
+  background: rgba(12, 15, 24, 0.94); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 14px 34px rgba(0, 0, 0, 0.35);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s, opacity 0.38s var(--ease); transition-delay: var(--d, 0ms); }
+.hcard:hover, .hcard:focus-visible { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 0 3px #fff, 0 18px 40px rgba(0, 0, 0, 0.5); outline: none; transition-delay: 0ms; }
+.hc-img { position: relative; flex: 1 1 auto; min-height: 0; background: #111 var(--bgimg, none) center top / cover no-repeat; }
+.hc-band { flex: none; display: flex; flex-direction: column; gap: 3px; padding: 9px 14px 11px; background: rgba(10, 12, 20, 0.97); box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06); }
+.hcard small { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hcard b { font-size: 14px; font-weight: 500; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.hcard .pdot { position: absolute; left: 12px; bottom: 10px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.94); color: #000; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); }
+.hcard .pdot svg { width: 15px; height: 15px; margin-left: 2px; }
+/* The key figure: the proof, in big, first. */
+.hcard.key { padding: 14px 16px 15px; gap: 4px; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 36%, #121624), #0b0e17 78%); }
+.hcard.key .kv { margin-top: auto; display: block; font-size: 42px; font-weight: 250; line-height: 1.04; letter-spacing: -0.01em; white-space: nowrap; -webkit-line-clamp: unset; }
+.hcard.key .kv.long { font-size: 30px; }
+.hcard.key .kl { font-size: 13px; line-height: 1.3; color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Photo mode: three screenshots fanned out. */
+.hc-img.fan { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 24%, #161a27), #0c0f18); }
+.hc-img.fan img { position: absolute; top: 50%; left: 50%; height: 78%; width: auto; aspect-ratio: 9 / 16; object-fit: cover; object-position: top; border-radius: 7px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.hc-img.fan img.wide { height: 70%; aspect-ratio: 16 / 10; }
+.hc-img.fan img:nth-child(1) { transform: translate(-112%, -50%) rotate(-7deg); }
+.hc-img.fan img:nth-child(2) { transform: translate(-50%, -54%); z-index: 2; }
+.hc-img.fan img:nth-child(3) { transform: translate(12%, -50%) rotate(7deg); }
+.hc-img.fan img.wide:nth-child(1) { transform: translate(-86%, -50%) rotate(-7deg); }
+.hc-img.fan img.wide:nth-child(3) { transform: translate(-14%, -50%) rotate(7deg); }
+.hub.swap .hcard { opacity: 0; transform: translateY(12px); transition-duration: 0.12s; transition-delay: 0s; }
+@media (min-height: 1000px) and (min-width: 1600px) { #console.stage { --card-h: 196px; } #console .hcard { width: 252px; } #console .hcard b { font-size: 15px; } #console .hcard.key .kv { font-size: 48px; } }
+@media (max-height: 860px) and (min-width: 961px) { #console.stage { --card-h: 132px; } #console .hcard.key .kv { font-size: 34px; } #console .hcard.key .kv.long { font-size: 26px; } #console .hc-band { padding: 7px 12px 9px; } }
+/* Short screens: smaller cards first (console.ts sets .tight), then a one-line pitch (.tighter, global.css). */
+.dock.tight .hcard { height: 132px; }
+.dock.tight .hcard.key .kv { font-size: 34px; }
+.dock.tight .hcard.key .kv.long { font-size: 26px; }
+.dock.tight .hc-band { padding: 7px 12px 9px; }
+
+/* ---------- launch zoom (tile → full screen) ---------- */
+.stage.launching .hero, .stage.launching .hub, .stage.launching .row-wrap, .stage.launching .topbar, .stage.launching .hints { opacity: 0; transform: scale(0.98); transition: opacity 0.3s var(--exit), transform 0.3s var(--exit); }
+.stage.launching .shows { opacity: 0; transform: scale(1.04); transition: opacity 0.35s var(--exit), transform 0.5s var(--exit); }
+.fly { position: fixed; z-index: 97; border-radius: 22px; overflow: hidden; pointer-events: none; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6); will-change: transform, opacity; background: var(--tile, #111); }
+.fly img { width: 100%; height: 100%; object-fit: cover; }
+.fly > * { animation: flyBlur 0.78s var(--emph) both; }
+@keyframes flyBlur { 0%, 35% { filter: none; } 100% { filter: blur(14px) brightness(1.25); } }
+
+/* ---------- blocks revealed as they scroll into view (library, profile, media) ---------- */
+.reveal { opacity: 0; transform: translateY(18px); }
+.reveal.in { opacity: 1; transform: none; transition: opacity 0.5s var(--ease), transform 0.6s var(--ease); transition-delay: var(--d, 0ms); }
+html:not(.js) .reveal { opacity: 1; transform: none; }
+
+/* ---------- video player dialog (home hub) ---------- */
+dialog.vbox video { border-radius: 12px; background: #000; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); }
+
+/* ---------- mobile ---------- */
+@media (max-width: 960px) {
+  .hub { position: relative; left: auto; bottom: auto; order: 4; margin-top: 22px; padding: 4px var(--pad) 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; }
+  .hub::-webkit-scrollbar { display: none; }
+  .hcard { width: 196px; height: 148px; scroll-snap-align: start; }
+  .hcard.key .kv { font-size: 36px; }
+  .hcard.key .kv.long { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile.focus .face::after, .tile.focus .glow, .tile.pop .face { animation: none !important; }
+  .reveal { opacity: 1; transform: none; }
+  .shows, .hero { transform: none !important; }
+}
+/* « Animations réduites » in Settings */
+html.calm .tile.focus .face::after, html.calm .tile.focus .glow, html.calm .tile.pop .face { animation: none !important; }
+html.calm .reveal { opacity: 1; transform: none; }
+html.calm .shows, html.calm .hero { transform: none !important; }
