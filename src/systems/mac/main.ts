@@ -1,7 +1,7 @@
 // macOS Big Sur, édition MMC (fan-made tribute, 2021): mounted by src/scripts/os.ts when the Mac is the chosen system.
 // A black screen, the apple and its progress bar, the chime; the login window over the blurred coast (a click or
 // Return opens the session, and the full screen on a computer); then the desktop: the coast at dusk, the translucent
-// menu bar (dated in 2021), the floating Dock, the icons on the right, Boot Camp and PS Remote Play among them. Within a
+// menu bar (dated in 2021), the floating Dock, the icons on the right, Parallels Desktop and PS Remote Play among them. Within a
 // browser session a reload resumes the desktop directly; the browser address follows the window in front, as under XP.
 // Loaded by hand (not `import './mac.css'`), so Astro does not hoist it into every console page.
 import macCss from './mac.css?url';
@@ -9,7 +9,8 @@ import { isMuted, noise, setVolume, tone, unlock } from '../../scripts/sound';
 import { bootInto, pageLang, yearOf, SYSTEMS, type SystemId } from '../registry';
 import { openCompose, openContacts, openFinder, openMail, openPreview, openProject, quickLook } from './apps';
 import { openPhotos, openTv } from './media';
-import { accentOf, openAbout, openBootCamp, openPrefs, openRemotePlay } from './prefs';
+import { accentOf, openAbout, openParallels, openPrefs, openRemotePlay } from './prefs';
+import { openTerminal } from './terminal';
 import { appleSvg, micon } from './icons';
 import { BIGSUR } from './wall';
 import { MSTR, type MStrings } from './strings';
@@ -254,7 +255,8 @@ function desktop(root: HTMLElement, D: XData, S: MStrings) {
     else if (kind === 'profile') w = openContacts(ctx);
     else if (kind === 'photos') w = openPhotos(ctx, arg || 'walls');
     else if (kind === 'tv') w = openTv(ctx, arg || 'now');
-    else if (kind === 'bootcamp') w = openBootCamp(ctx);
+    else if (kind === 'parallels' || kind === 'bootcamp') w = openParallels(ctx, arg);
+    else if (kind === 'terminal') w = openTerminal(ctx);
     else if (kind === 'remoteplay') w = openRemotePlay(ctx);
     else if (kind === 'url') { window.open(arg, '_blank', 'noopener'); return; }
     else if (['timemachine', 'spotlight', 'launchpad', 'missioncontrol', 'notif', 'cc'].includes(kind)) { closeMenus(); door(kind); return; }
@@ -296,6 +298,7 @@ function desktop(root: HTMLElement, D: XData, S: MStrings) {
     { app: 'preview', icon: 'preview', label: S.preview, t: 'preview:cv', small: true },
     { app: 'timemachine', icon: 'timemachine', label: S.timeMachine, t: 'timemachine', small: true },
     { app: 'prefs', icon: 'prefs', label: S.prefs, t: 'prefs' },
+    { app: 'terminal', icon: 'terminal', label: S.terminal, t: 'terminal', small: true },
   ];
   const appInfo = (id: string): { label: string; icon: string; t: string } | null => {
     const d = DOCK.find((x) => x.app === id);
@@ -588,7 +591,7 @@ function desktop(root: HTMLElement, D: XData, S: MStrings) {
     { id: 'hd', icon: 'hd', label: S.hd, t: 'finder:hd' },
     { id: 'projects', icon: 'projects', label: S.projects, t: 'finder:projects' },
     { id: 'cv', icon: 'pdf', label: S.cv, t: 'preview:cv', ql: 'ql:cv' },
-    { id: 'bootcamp', icon: 'bootcamp', label: S.bootCampIcon, t: 'bootcamp' },
+    { id: 'parallels', icon: 'parallels', label: S.parallels, t: 'parallels' },
     { id: 'remoteplay', icon: 'remoteplay', label: S.remotePlay, t: 'remoteplay' },
   ];
   deskEl.insertAdjacentHTML('beforeend', DESK.map((d) => `<button type="button" class="m-dicon" data-id="${d.id}" data-t="${d.t}" aria-label="${esc(d.label)}">${micon(d.icon, 64)}<span>${esc(d.label)}</span></button>`).join(''));

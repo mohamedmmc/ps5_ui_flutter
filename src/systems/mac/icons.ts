@@ -75,13 +75,17 @@ export const MICONS: Record<string, string> = {
   recentsFolder: folderWith('<circle cx="64" cy="75" r="15" fill="none" stroke="#2f86d6" stroke-width="3.5" opacity=".75"/><path d="M64 66v10l6 4" fill="none" stroke="#2f86d6" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>'),
   // the internal drive: silver, a slit and a green light
   hd: disk('<rect x="26" y="80" width="46" height="5" rx="2.5" fill="#8c939b"/><circle cx="100" cy="82" r="3.5" fill="#34c759"/>'),
-  // the startup disks: Big Sur, Windows (Boot Camp), the console
+  // the startup disks: Big Sur, Windows, the console
   diskMac: disk(`<g transform="translate(51 46) scale(.27)"><path d="${APPLE}" fill="#6a7078"/></g>`),
   diskWin: disk('<g transform="translate(50 46)"><rect width="13" height="13" rx="1" fill="#2a8de0"/><rect x="15" width="13" height="13" rx="1" fill="#2a8de0"/><rect y="15" width="13" height="13" rx="1" fill="#2a8de0"/><rect x="15" y="15" width="13" height="13" rx="1" fill="#2a8de0"/></g>'),
   diskConsole: svg(`<g filter="url(#sh)"><rect x="14" y="34" width="100" height="64" rx="10" fill="url(#a)"/></g><circle cx="64" cy="68" r="15" fill="none" stroke="#fff" stroke-width="5"/><circle cx="64" cy="47" r="4" fill="#8fb8ff"/>`, lin('a', '#2c2f36', '#0c0d10')),
-  // Boot Camp Assistant: a drive split in two, the apple on one side, four blue panes on the other
-  bootcamp: svg(`${plate('url(#a)')}<rect x="24" y="42" width="80" height="46" rx="8" fill="url(#d)"/><path d="M64 42v46" stroke="#7d848c" stroke-width="2"/><g transform="translate(34 53) scale(.22)"><path d="${APPLE}" fill="#5c636b"/></g><g transform="translate(73 53)"><rect width="10" height="10" rx="1" fill="#1e88e5"/><rect x="12" width="10" height="10" rx="1" fill="#1e88e5"/><rect y="12" width="10" height="10" rx="1" fill="#1e88e5"/><rect x="12" y="12" width="10" height="10" rx="1" fill="#1e88e5"/></g><circle cx="96" cy="81" r="2.5" fill="#34c759"/>`,
-    lin('a', '#d7dbe1', '#8f959e') + lin('d', '#f4f5f7', '#c3c8cf')),
+  // Parallels Desktop (an homage, drawn for the site): a pale plate, a virtual screen with its own desktop, and the two red
+  // bars of « parallels » standing beside it
+  parallels: svg(`${plate('url(#a)', '#000')}<rect x="24" y="36" width="64" height="48" rx="6" fill="#2b2f38"/><rect x="28" y="40" width="56" height="40" rx="3" fill="url(#s)"/><path d="M28 70l14-9 12 6 14-11 16 10v11a3 3 0 0 1-3 3H31a3 3 0 0 1-3-3Z" fill="#3f8f4a" opacity=".85"/><rect x="28" y="76" width="56" height="4" fill="#1f4fb8"/><rect x="20" y="86" width="72" height="5" rx="2.5" fill="#9aa1ab"/><rect x="94" y="28" width="7" height="72" rx="2" fill="url(#r)"/><rect x="104" y="28" width="7" height="72" rx="2" fill="url(#r)"/>`,
+    lin('a', '#ffffff', '#dfe2e7') + lin('s', '#7cc0ff', '#3a86e8') + lin('r', '#ff5a4f', '#d81f26')),
+  // Terminal: a graphite plate, a black screen, the prompt
+  terminal: svg(`${plate('url(#a)')}<rect x="22" y="26" width="84" height="76" rx="9" fill="#0c0d0f"/><rect x="22.5" y="26.5" width="83" height="75" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".12"/><path d="M34 44l12 9-12 9" fill="none" stroke="#f2f2f2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="52" y="60" width="18" height="5" rx="1.5" fill="#f2f2f2"/>`,
+    lin('a', '#8b8f97', '#3c3f45')),
   // PS Remote Play (an homage): a deep blue plate, a white gamepad
   remoteplay: svg(`${plate('url(#a)')}<path d="M40 50h48c10 0 16 8 18 20l3 16c1 8-8 12-14 6l-9-9H42l-9 9c-6 6-15 2-14-6l3-16c2-12 8-20 18-20Z" fill="#fff"/><path d="M42 62v12M36 68h12" stroke="#1d4fc4" stroke-width="4" stroke-linecap="round"/><circle cx="82" cy="62" r="3.2" fill="#1d4fc4"/><circle cx="90" cy="69" r="3.2" fill="#1d4fc4"/><circle cx="74" cy="69" r="3.2" fill="#1d4fc4"/><circle cx="82" cy="76" r="3.2" fill="#1d4fc4"/>`,
     lin('a', '#3d86ff', '#0b2f9e')),

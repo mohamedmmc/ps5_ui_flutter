@@ -20,7 +20,7 @@ export type MWinOpts = {
   cls?: string;
   /** Address shown in the browser while this window is in front. */
   path?: string;
-  /** A panel (About This Mac, Boot Camp): no minimize nor zoom, not resizable. */
+  /** A panel (About This Mac, PS Remote Play): no minimize nor zoom, not resizable. */
   panel?: boolean;
   /** The app draws its own toolbar (Big Sur's unified title bar): the lights float over it, the title sits in .bw-title. */
   unified?: boolean;

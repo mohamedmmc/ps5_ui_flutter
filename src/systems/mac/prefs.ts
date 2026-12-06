@@ -1,12 +1,12 @@
 // System Preferences in the manner of Big Sur (the visitor's card on top, the grid of panes under it), About This Mac
-// (with the fan-made notice), and the two doors out of 2021: Boot Camp (restart in Windows) and PS Remote Play (join
-// the console, in 2026).
+// (with the fan-made notice), and the two doors out of 2021: Parallels Desktop (Windows in a virtual machine) and
+// PS Remote Play (join the console, in 2026).
 import { isMuted, setMuted, setVolume, tone } from '../../scripts/sound';
 import { SYSTEMS, type SystemId } from '../registry';
 import { micon } from './icons';
 import { tbBtn } from './apps';
 import { BIGSUR } from './wall';
-import { BOOT_CAMP_TARGET, calm, esc, gly, wheelSign, type MCtx } from './types';
+import { calm, coarse, esc, gly, wheelSign, type MCtx } from './types';
 
 const ACCENTS = [['multi', '#007aff'], ['blue', '#007aff'], ['purple', '#a550a7'], ['pink', '#f74f9e'], ['red', '#ff5257'], ['orange', '#f7821b'], ['yellow', '#ffc600'], ['green', '#62ba46'], ['graphite', '#8c8c8c']];
 export const accentOf = (id: string | null) => (ACCENTS.find((a) => a[0] === id) ?? ACCENTS[0])[1];
@@ -178,21 +178,51 @@ export function openAbout(c: MCtx) {
   });
 }
 
-// ------------------------------------------------------------------ Boot Camp: restart in Windows
-export function openBootCamp(c: MCtx) {
+// ------------------------------------------------------------------ Parallels Desktop: Windows in a window
+/** The virtual machines: every other system of the site that is a PC (Windows), not the console. */
+export const vmsOf = () => SYSTEMS.filter((s) => s.id !== 'mac' && s.id !== 'console' && !s.soon);
+
+export function openParallels(c: MCtx, pick = '') {
   const { S, D } = c;
-  const sys = SYSTEMS.find((s) => s.id === BOOT_CAMP_TARGET)!;
+  const had = c.wm.get('parallels');
+  if (had) { if (pick) had.body.dispatchEvent(new CustomEvent('pd-pick', { detail: pick })); c.wm.restore(had); return had; }
+  const vms = vmsOf();
   return c.wm.open({
-    id: 'bootcamp', title: S.bootCamp, icon: 'bootcamp', app: S.bootCamp, appId: 'bootcamp', width: 520, height: 260, panel: true, cls: 'bw-alert', unified: true,
+    id: 'parallels', title: S.pdTitle, icon: 'parallels', app: S.parallels, appId: 'parallels', width: 430, height: 330, minW: 320, minH: 240, cls: 'bw-pd', unified: true,
     build: (body, win) => {
-      body.innerHTML = `<header class="tb" data-drag><h2 class="bw-title tb-title"></h2></header><div class="al">${micon('bootcamp', 72)}<div><h3>${esc(S.bcTitle)}</h3><p>${esc(S.bcText(sys.name[D.lang], sys.year))}</p><p class="al-sub">${esc(S.bcSub)}</p><p class="al-btns"><button type="button" class="mbtn" data-a="no">${esc(S.bcCancel)}</button><button type="button" class="mbtn mbtn-blue" data-a="go">${esc(S.bcGo)}</button></p></div></div>`;
+      body.innerHTML = `<header class="tb" data-drag><h2 class="bw-title tb-title"></h2><span class="tb-g">${`<button type="button" class="tb-b" disabled aria-label="${esc(S.pdNew)}" title="${esc(S.pdNew)}">${gly('plus')}</button>`}</span></header>
+        <div class="pd" role="listbox" aria-label="${esc(S.pdTitle)}">${vms.map((s, i) => `<div class="pd-vm${i ? '' : ' sel'}" role="option" tabindex="${i ? -1 : 0}" aria-selected="${!i}" data-vm="${s.id}"><span class="pd-shot pd-shot-${s.id}" aria-hidden="true"><i></i></span><span class="pd-txt"><b>${esc(s.name[D.lang])}</b><small><span class="pd-st">${esc(S.pdStopped)}</span> · ${s.year}</small></span><button type="button" class="pd-go" data-go="${s.id}" aria-label="${esc(`${S.pdStart} · ${s.name[D.lang]}`)}" title="${esc(S.pdStart)}">${gly('play')}</button></div>`).join('')}</div>
+        <p class="pd-hint">${esc(S.pdHint(coarse()))} ${esc(S.pdSub)}</p>`;
+      const rows = () => [...body.querySelectorAll<HTMLElement>('.pd-vm')];
+      let going = false;
+      const pickVm = (id: string) => rows().forEach((r) => { const on = r.dataset.vm === id; r.classList.toggle('sel', on); r.setAttribute('aria-selected', String(on)); r.tabIndex = on ? 0 : -1; if (on) r.focus({ preventScroll: true }); });
+      const start = (id: string) => {
+        const sys = vms.find((s) => s.id === id);
+        if (!sys || going) return;
+        going = true;
+        pickVm(id);
+        const row = rows().find((r) => r.dataset.vm === id)!;
+        row.classList.add('booting');
+        (row.querySelector('.pd-st') as HTMLElement).textContent = S.pdStarting;
+        tone(520, 0.1, { vol: 0.03 });
+        setTimeout(() => c.travel(sys.id), calm() ? 150 : 900);
+      };
+      body.addEventListener('pd-pick', (e) => pickVm((e as CustomEvent).detail as string));
       body.addEventListener('click', (e) => {
-        const a = (e.target as HTMLElement).closest<HTMLElement>('[data-a]')?.dataset.a;
-        if (a === 'no') win.close();
-        else if (a === 'go') c.travel(BOOT_CAMP_TARGET);
+        const t = e.target as HTMLElement;
+        const go = t.closest<HTMLElement>('[data-go]')?.dataset.go;
+        if (go) { start(go); return; }
+        const r = t.closest<HTMLElement>('.pd-vm');
+        if (r) { pickVm(r.dataset.vm!); if (coarse()) start(r.dataset.vm!); }
       });
-      win.el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); win.close(); } });
-      setTimeout(() => (body.querySelector('[data-a="go"]') as HTMLElement).focus({ preventScroll: true }), 60);
+      body.addEventListener('dblclick', (e) => { const r = (e.target as HTMLElement).closest<HTMLElement>('.pd-vm'); if (r && !coarse()) start(r.dataset.vm!); });
+      win.el.addEventListener('keydown', (e) => {
+        const r = rows(), i = r.findIndex((x) => x.classList.contains('sel'));
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = r[Math.max(0, Math.min(r.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]; if (n) pickVm(n.dataset.vm!); }
+        else if (e.key === 'Enter' && i >= 0 && !(e.target as HTMLElement).closest('button')) { e.preventDefault(); start(r[i].dataset.vm!); }
+      });
+      if (pick) pickVm(pick);
+      else setTimeout(() => rows()[0]?.focus({ preventScroll: true }), 60);
     },
   });
 }

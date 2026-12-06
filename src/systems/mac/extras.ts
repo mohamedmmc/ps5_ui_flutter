@@ -7,7 +7,7 @@ import { isMuted, noise, setMuted, tone } from '../../scripts/sound';
 import { SYSTEMS } from '../registry';
 import { appleSvg, calIcon, micon } from './icons';
 import { BIGSUR } from './wall';
-import { BOOT_CAMP_TARGET, calm, coarse, esc, gly, phone, wheelSign, type MCtx } from './types';
+import { calm, coarse, esc, gly, phone, wheelSign, type MCtx } from './types';
 import type { XProject } from '../xp/types';
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -167,7 +167,7 @@ export function timeMachine(c: MCtx) {
 type AppDef = { id: string; icon: string; label: string; t: string; keys: string };
 function appsOf(c: MCtx): AppDef[] {
   const { S } = c;
-  const win = SYSTEMS.find((s) => s.id === BOOT_CAMP_TARGET);
+  const vms = SYSTEMS.filter((s) => s.id !== 'mac' && s.id !== 'console' && !s.soon);
   return [
     { id: 'mail', icon: 'mail', label: S.mail, t: 'mail', keys: 'mail email courriel contact' },
     { id: 'photos', icon: 'photos', label: S.photos, t: 'photos', keys: 'photos images captures wallpapers fonds media medias' },
@@ -178,7 +178,8 @@ function appsOf(c: MCtx): AppDef[] {
     { id: 'tm', icon: 'timemachine', label: S.timeMachine, t: 'timemachine', keys: 'time machine passe past histoire' },
     { id: 'mc', icon: 'missioncontrol', label: S.missionControl, t: 'missioncontrol', keys: 'mission control fenetres windows expose' },
     { id: 'prefs', icon: 'prefs', label: S.prefs, t: 'prefs', keys: 'preferences systeme settings reglages' },
-    { id: 'bootcamp', icon: 'bootcamp', label: S.bootCamp, t: 'bootcamp', keys: `boot camp windows pc ${win ? `${win.name.fr} ${win.year}` : ''}` },
+    { id: 'parallels', icon: 'parallels', label: S.parallels, t: 'parallels', keys: `parallels desktop vm virtuelle virtual machine boot camp windows pc ${vms.map((s) => `${s.name.fr} ${s.year}`).join(' ')}` },
+    { id: 'terminal', icon: 'terminal', label: S.terminal, t: 'terminal', keys: 'terminal shell zsh bash console commande command line cli' },
     { id: 'remoteplay', icon: 'remoteplay', label: S.remotePlay, t: 'remoteplay', keys: 'ps5 playstation console remote play 2026 mmc' },
   ];
 }
@@ -199,7 +200,7 @@ export function spotlight(c: MCtx, anchor: HTMLElement) {
     { group: S.slContacts, label: D.person.name, sub: S.slMail, icon: 'contacts', t: 'compose', keys: `contact mail email e-mail courriel ecrire write ${D.person.email}` },
     { group: S.slContacts, label: 'LinkedIn', sub: D.person.name, icon: 'globe', t: `url:${D.person.linkedin}`, keys: 'contact linkedin reseau network' },
     { group: S.slContacts, label: 'GitHub', sub: D.person.name, icon: 'globe', t: `url:${D.person.github}`, keys: 'contact github code' },
-    ...SYSTEMS.filter((s) => s.id !== 'mac').map((s) => ({ group: S.slSystems, label: s.name[D.lang], sub: String(s.year), icon: s.id === 'console' ? 'console' : 'diskWin', t: s.id === 'console' ? 'remoteplay' : 'bootcamp', keys: `${s.name.fr} ${s.name.en} ${s.year} systeme system` })),
+    ...SYSTEMS.filter((s) => s.id !== 'mac').map((s) => ({ group: S.slSystems, label: s.name[D.lang], sub: String(s.year), icon: s.id === 'console' ? 'console' : 'parallels', t: s.id === 'console' ? 'remoteplay' : `parallels:${s.id}`, keys: `${s.name.fr} ${s.name.en} ${s.year} systeme system` })),
     ...D.projects.map((p) => ({ group: S.projects, label: p.name, sub: `${p.category} · ${p.year}`, icon: p.icon, t: `project:${p.slug}`, keys: `${p.name} ${p.category} ${p.genre} ${p.tagline}`, p })),
   ];
   const techs = [...new Set(D.projects.flatMap((p) => p.tech))];

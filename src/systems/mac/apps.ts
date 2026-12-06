@@ -29,7 +29,7 @@ export function openFinder(c: MCtx, start = 'projects', fresh = false) {
           <p>${esc(S.favorites)}</p>
           ${side('recents', 'recents', S.recents)}${side('projects', 'ring', S.projects)}${side('apps', 'apps', S.applications)}${side('desktop', 'desktop', S.desktop)}${side('docs', 'doc', S.documents)}
           <p>${esc(S.locations)}</p>
-          ${side('hd', 'hd', S.hd)}${side('bootcamp', 'hd', S.bootcampVol, `<i class="mf-ej" aria-hidden="true">${gly('eject')}</i>`)}
+          ${side('hd', 'hd', S.hd)}
           <p>${esc(S.tags)}</p>
           ${D.shelves.map((s, i) => `<button type="button" data-place="shelf:${esc(s.id)}"><i class="mf-tag" style="--c:${TAG[i % TAG.length]}"></i><span>${esc(s.group)}</span></button>`).join('')}
         </nav>
@@ -47,7 +47,9 @@ export function openFinder(c: MCtx, start = 'projects', fresh = false) {
       const status = body.querySelector('.mf-status') as HTMLElement;
       const search = body.querySelector('.tb-search input') as HTMLInputElement;
       const hist: string[] = [];
-      let pos = -1, place = '', sel = 0;
+      // the selection: `sel` is the item the keys move from (and the gallery shows), `picked` every selected one
+      let pos = -1, place = '', sel = 0, anchor = 0;
+      let picked = new Set<number>([0]);
       let mode: 'icons' | 'list' | 'gallery' = 'icons';
       let items: Item[] = [];
 
@@ -79,23 +81,27 @@ export function openFinder(c: MCtx, start = 'projects', fresh = false) {
         if (pl === 'desktop') return { title: S.desktop, list: [
           { key: 'projects', name: S.projects, icon: 'projects', kind: S.folder, target: 'finder:projects' },
           { key: 'cv', name: S.cv, icon: 'pdf', kind: 'PDF', target: 'preview:cv', year: 2026 },
-          app('bootcamp', S.bootCampIcon, 'bootcamp', 'bootcamp'),
+          app('parallels', S.parallels, 'parallels', 'parallels'),
           app('remoteplay', S.remotePlay, 'remoteplay', 'remoteplay'),
         ] };
         if (pl === 'apps') return { title: S.applications, list: [
-          app('bootcamp', S.bootCamp, 'bootcamp', 'bootcamp'), app('contacts', S.contacts, 'contacts', 'profile'), app('launchpad', S.launchpad, 'launchpad', 'launchpad'),
-          app('mail', S.mail, 'mail', 'mail'), app('mc', S.missionControl, 'missioncontrol', 'missioncontrol'), app('photos', S.photos, 'photos', 'photos'),
+          app('contacts', S.contacts, 'contacts', 'profile'), app('launchpad', S.launchpad, 'launchpad', 'launchpad'), app('mail', S.mail, 'mail', 'mail'),
+          app('mc', S.missionControl, 'missioncontrol', 'missioncontrol'), app('parallels', S.parallels, 'parallels', 'parallels'), app('photos', S.photos, 'photos', 'photos'),
           app('prefs', S.prefs, 'prefs', 'prefs'), app('preview', S.preview, 'preview', 'preview:cv'), app('remoteplay', S.remotePlay, 'remoteplay', 'remoteplay'),
           app('tm', S.timeMachine, 'timemachine', 'timemachine'), app('tv', S.tv, 'tv', 'tv'),
+          { key: 'utils', name: S.utilities, icon: 'folder', kind: S.folder, target: 'finder:utils' },
+        ].sort((x, y) => x.name.localeCompare(y.name, D.lang)) };
+        if (pl === 'utils') return { title: S.utilities, list: [
+          app('terminal', S.terminal, 'terminal', 'terminal'),
         ] };
         return { title: S.trash, list: [] };
       };
 
       function go(pl: string, push = true) {
-        if (pl === 'bootcamp') { c.open('bootcamp'); return; }
         if (push) { hist.splice(pos + 1); hist.push(pl); pos = hist.length - 1; }
         place = pl;
-        sel = 0;
+        sel = anchor = 0;
+        picked = new Set([0]);
         search.value = '';
         const isProj = pl === 'projects' || pl === 'recents' || pl.startsWith('shelf:');
         mode = isProj && !phone() ? 'gallery' : 'icons';
@@ -108,13 +114,13 @@ export function openFinder(c: MCtx, start = 'projects', fresh = false) {
         const q = search.value.trim().toLowerCase();
         items = q ? src.list.filter((it) => `${it.name} ${it.kind} ${it.p?.tech.join(' ') ?? ''} ${it.p?.genre ?? ''}`.toLowerCase().includes(q)) : src.list;
         sel = Math.min(sel, Math.max(0, items.length - 1));
+        picked = new Set([...picked].filter((i) => i < items.length));
         win.setTitle(src.title);
         win.opts.path = place === 'projects' ? D.paths.library : undefined;
         body.querySelectorAll<HTMLElement>('[data-place]').forEach((b) => b.classList.toggle('on', b.dataset.place === place));
         body.querySelectorAll<HTMLElement>('[data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === mode));
         (body.querySelector('[data-nav="-1"]') as HTMLButtonElement).disabled = pos <= 0;
         (body.querySelector('[data-nav="1"]') as HTMLButtonElement).disabled = pos >= hist.length - 1;
-        status.textContent = S.items(items.length);
         if (place === 'trash') { view.innerHTML = `<p class="mf-empty">${esc(S.emptyTrash)}</p>`; return; }
         if (place === 'recents' && !items.length && !q) { view.innerHTML = `<p class="mf-empty">${esc(S.noRecents)}</p>`; return; }
         if (!items.length) { view.innerHTML = `<p class="mf-empty">${esc(S.noMatch)}</p>`; return; }
@@ -129,9 +135,10 @@ export function openFinder(c: MCtx, start = 'projects', fresh = false) {
         paintSel();
       }
 
-      function paintSel() {
-        view.querySelectorAll<HTMLElement>('.mf-it').forEach((x) => x.classList.toggle('sel', Number(x.dataset.i) === sel));
-        view.querySelector<HTMLElement>(`.mf-it[data-i="${sel}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      function paintSel(scroll = true) {
+        view.querySelectorAll<HTMLElement>('.mf-it').forEach((x) => x.classList.toggle('sel', picked.has(Number(x.dataset.i))));
+        if (scroll) view.querySelector<HTMLElement>(`.mf-it[data-i="${sel}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        status.textContent = picked.size && items.length > 1 ? S.selOf(picked.size, items.length) : S.items(items.length);
         const mg = view.querySelector('.mg');
         if (!mg) return;
         const it = items[sel];
@@ -141,8 +148,31 @@ export function openFinder(c: MCtx, start = 'projects', fresh = false) {
         const p = it.p;
         (mg.querySelector('.mg-info') as HTMLElement).innerHTML = `${micon(it.icon, 56)}<h3>${esc(it.name)}</h3><p class="mg-kind">${esc([it.kind, it.year].filter(Boolean).join(' · '))}</p>${p ? `<p class="mg-tag">${esc(p.tagline)}</p><dl>${[[S.role, p.role], [S.period, p.period], [S.status, p.state || p.status], [S.tech, p.tech.slice(0, 4).join(', ')]].filter((x) => x[1]).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}<p class="mg-acts"><button type="button" class="mbtn mbtn-blue" data-act="open">${esc(S.open)}</button>${p ? `<button type="button" class="mbtn" data-act="ql">${esc(S.quickLook)}</button>` : ''}</p>`;
       }
-      const select = (i: number) => { if (!items.length) return; const n = Math.max(0, Math.min(items.length - 1, i)); if (n === sel) return; sel = n; paintSel(); };
-      const openIt = (i = sel) => { const it = items[i]; if (!it) return; if (it.target.startsWith('finder:')) go(it.target.slice(7)); else c.open(it.target); };
+      /** One item alone, as a plain click or the arrows do; `extend` (Shift) selects from the anchor to it. */
+      const select = (i: number, extend = false) => {
+        if (!items.length) return;
+        const n = Math.max(0, Math.min(items.length - 1, i));
+        if (n === sel && !extend && picked.size === 1 && picked.has(n)) return;
+        sel = n;
+        if (extend) picked = new Set(Array.from({ length: Math.abs(n - anchor) + 1 }, (_, k) => Math.min(n, anchor) + k));
+        else { anchor = n; picked = new Set([n]); }
+        paintSel();
+      };
+      /** A click with its keys: Cmd/Ctrl adds or takes one out, Shift selects a run, alone it selects that one. */
+      const pick = (i: number, e: MouseEvent) => {
+        if (e.metaKey || e.ctrlKey) {
+          const next = new Set(picked);
+          if (next.has(i) && next.size > 1) next.delete(i); else next.add(i);
+          picked = next; sel = anchor = i; paintSel(false);
+        } else select(i, e.shiftKey);
+      };
+      const chosen = () => (picked.size ? [...picked].sort((a, b) => a - b) : []);
+      /** Open: one item in place (a folder in this window); several each in their own window. */
+      const openIt = (i?: number) => {
+        const list = i !== undefined ? [i] : chosen();
+        if (list.length === 1) { const it = items[list[0]]; if (!it) return; if (it.target.startsWith('finder:')) go(it.target.slice(7)); else c.open(it.target); return; }
+        list.slice(0, 8).forEach((k) => { const it = items[k]; if (it) c.open(it.target.startsWith('finder:') ? `newfinder:${it.target.slice(7)}` : it.target); });
+      };
       const look = (i = sel) => { const it = items[i]; if (it?.p) c.open(`ql:${it.p.slug}`); else if (it?.target.startsWith('preview:cv')) c.open(`ql:${it.target === 'preview:cvAts' ? 'cvAts' : 'cv'}`); };
 
       function galleryWire() {
@@ -170,18 +200,50 @@ export function openFinder(c: MCtx, start = 'projects', fresh = false) {
         if (act === 'open') { openIt(); return; }
         if (act === 'ql') { look(); return; }
         const it = t.closest<HTMLElement>('.mf-it');
-        if (it) { select(Number(it.dataset.i)); if (coarse() && !it.classList.contains('mg-th')) openIt(Number(it.dataset.i)); }
+        if (it) { const i = Number(it.dataset.i); if (coarse() && !it.classList.contains('mg-th')) { select(i); openIt(i); } else pick(i, e); }
       });
-      body.addEventListener('dblclick', (e) => { const it = (e.target as HTMLElement).closest<HTMLElement>('.mf-it'); if (it && !coarse()) openIt(Number(it.dataset.i)); });
+      body.addEventListener('dblclick', (e) => { const it = (e.target as HTMLElement).closest<HTMLElement>('.mf-it'); if (it && !coarse()) openIt(picked.size > 1 && picked.has(Number(it.dataset.i)) ? undefined : Number(it.dataset.i)); });
+      // the rubber band (icons and list): from the empty space, every item it touches is selected (Cmd/Shift add to the selection)
+      view.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || e.pointerType !== 'mouse' || mode === 'gallery' || (e.target as HTMLElement).closest('.mf-it, th')) return;
+        e.preventDefault();
+        view.focus({ preventScroll: true });
+        const box = view.getBoundingClientRect();
+        const at = (ev: PointerEvent) => [ev.clientX - box.left + view.scrollLeft, ev.clientY - box.top + view.scrollTop];
+        const [x0, y0] = at(e);
+        const base = e.metaKey || e.ctrlKey || e.shiftKey ? new Set(picked) : new Set<number>();
+        picked = new Set(base);
+        paintSel(false);
+        let band: HTMLElement | null = null;
+        const move = (m: PointerEvent) => {
+          const [x1, y1] = at(m);
+          if (!band) { if (Math.hypot(x1 - x0, y1 - y0) < 4) return; band = document.createElement('div'); band.className = 'mf-band'; view.appendChild(band); }
+          const l = Math.min(x0, x1), t = Math.min(y0, y1), w = Math.abs(x1 - x0), h = Math.abs(y1 - y0);
+          band.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`;
+          const next = new Set(base);
+          view.querySelectorAll<HTMLElement>('.mf-it').forEach((it) => {
+            const r = it.getBoundingClientRect(), rl = r.left - box.left + view.scrollLeft, rt = r.top - box.top + view.scrollTop;
+            if (rl < l + w && rl + r.width > l && rt < t + h && rt + r.height > t) next.add(Number(it.dataset.i));
+          });
+          picked = next;
+          if (next.size) sel = anchor = Math.max(...next);
+          paintSel(false);
+        };
+        const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); band?.remove(); };
+        addEventListener('pointermove', move);
+        addEventListener('pointerup', up);
+        addEventListener('pointercancel', up);
+      });
       body.addEventListener('contextmenu', (e) => {
         const it = (e.target as HTMLElement).closest<HTMLElement>('.mf-it');
         if (!it) return;
         e.preventDefault();
         const i = Number(it.dataset.i);
-        select(i);
-        const x = items[i];
-        const m: MenuItem[] = [{ label: S.open, action: () => openIt(i) }, { sep: true }, { label: S.getInfo, action: () => openIt(i) }, { label: S.quickLook, disabled: !x.p && !x.target.startsWith('preview:cv'), action: () => look(i) }];
-        if (x.p) m.push({ sep: true }, { label: S.copyLink, action: () => navigator.clipboard?.writeText(new URL(x.p!.href, location.href).href).catch(() => {}) });
+        // a right-click on the selection keeps it; elsewhere it selects that item alone
+        if (!picked.has(i)) select(i);
+        const x = items[i], many = picked.size > 1;
+        const m: MenuItem[] = [{ label: many ? S.openN(picked.size) : S.open, action: () => openIt() }, { sep: true }, { label: S.getInfo, action: () => openIt(i) }, { label: S.quickLook, disabled: !x.p && !x.target.startsWith('preview:cv'), action: () => look(i) }];
+        if (x.p && !many) m.push({ sep: true }, { label: S.copyLink, action: () => navigator.clipboard?.writeText(new URL(x.p!.href, location.href).href).catch(() => {}) });
         m.push({ sep: true }, { label: S.moveToTrash, disabled: true });
         c.menu(m, e.clientX, e.clientY);
       });
@@ -190,10 +252,13 @@ export function openFinder(c: MCtx, start = 'projects', fresh = false) {
         if ((e.target as HTMLElement).closest('input')) { if (e.key === 'Enter') openIt(); return; }
         const cols = mode === 'icons' ? Math.max(1, Math.floor(view.clientWidth / 108)) : 1;
         const horiz = mode !== 'list';
-        if (e.key === 'ArrowRight' && horiz) { e.preventDefault(); select(sel + 1); }
-        else if (e.key === 'ArrowLeft' && horiz) { e.preventDefault(); select(sel - 1); }
-        else if (e.key === 'ArrowDown' && !(e.metaKey || e.ctrlKey)) { e.preventDefault(); select(sel + (mode === 'gallery' ? 1 : cols)); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); select(sel - (mode === 'gallery' ? 1 : cols)); }
+        const ext = e.shiftKey;
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); picked = new Set(items.map((_, i) => i)); paintSel(false); }
+        else if (e.key === 'ArrowRight' && horiz) { e.preventDefault(); select(sel + 1, ext); }
+        else if (e.key === 'ArrowLeft' && horiz) { e.preventDefault(); select(sel - 1, ext); }
+        else if (e.key === 'ArrowDown' && !(e.metaKey || e.ctrlKey)) { e.preventDefault(); select(sel + (mode === 'gallery' ? 1 : cols), ext); }
+        else if (e.key === 'ArrowUp' && !(e.metaKey || e.ctrlKey)) { e.preventDefault(); select(sel - (mode === 'gallery' ? 1 : cols), ext); }
+        else if (e.key === 'Escape' && picked.size) { picked = new Set(); paintSel(false); }
         else if (e.key === 'Enter' || ((e.metaKey || e.ctrlKey) && (e.key === 'o' || e.key === 'ArrowDown'))) { e.preventDefault(); openIt(); }
         else if (e.key === ' ' || ((e.metaKey || e.ctrlKey) && e.key === 'y')) { e.preventDefault(); look(); }
       });

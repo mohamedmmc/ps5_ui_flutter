@@ -5,12 +5,6 @@ import type { SystemId } from '../registry';
 import type { MStrings } from './strings';
 import type { MWM } from './wm';
 
-/**
- * Where Boot Camp restarts: Windows. 'xp' for now; the integrator switches it to 'eleven' once the Windows family
- * (XP, Vista, 7, 11) lands in the registry.
- */
-export const BOOT_CAMP_TARGET: SystemId = 'xp';
-
 export type MenuItem = { label?: string; key?: string; action?: () => void; disabled?: boolean; sep?: boolean; sub?: MenuItem[]; check?: boolean };
 
 export type MCtx = {
@@ -25,7 +19,7 @@ export type MCtx = {
   bySlug: (slug: string) => XProject | undefined;
   setWall: (id: string) => void;
   wall: () => string;
-  /** Through the time tunnel to another system (Boot Camp, PS Remote Play, Startup Disk, a project's « Fiche complète »). */
+  /** Through the time tunnel to another system (Parallels Desktop, PS Remote Play, Startup Disk, a project's « Fiche complète »). */
   travel: (to: SystemId, o?: { path?: string; icon?: string; year?: number; launch?: boolean }) => void;
   /** A project opened here is a recent item for every system (mmc-recent). */
   remember: (slug: string) => void;
@@ -57,7 +51,6 @@ export const GLY: Record<string, string> = {
   desktop: '<rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 13.5h4M8 11v2.5"/>',
   doc: '<path d="M4 2h5l3 3v9H4Z"/><path d="M9 2v3h3"/>',
   hd: '<rect x="1.8" y="4.5" width="12.4" height="7" rx="1.5"/><path d="M4.5 9h4"/><circle cx="11.5" cy="9" r=".5"/>',
-  eject: '<path d="M8 4l4.5 5h-9ZM3.5 12h9"/>',
   projects: '<circle cx="8" cy="9.2" r="4"/><circle cx="8" cy="3" r="1"/>',
   trash: '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.3 4.5l.7 9h6l.7-9"/>',
   back: '<path d="M10 3 5 8l5 5"/>',
@@ -68,6 +61,7 @@ export const GLY: Record<string, string> = {
   search: '<circle cx="7" cy="7" r="4.3"/><path d="M10.2 10.2 14 14"/>',
   share: '<path d="M8 2v8M5 4.8 8 2l3 2.8M4.5 7H3.5v7h9V7h-1"/>',
   play: '<path d="M5 3v10l8-5Z" class="f"/>',
+  plus: '<path d="M8 3v10M3 8h10"/>',
   globe: '<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c-2.5 2-2.5 10 0 12M8 2c2.5 2 2.5 10 0 12"/>',
   film: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M6.5 6v4l3.5-2Z" class="f"/>',
   photo: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2.5 12l4-4 3 3 1.5-1.5 2.5 2.5"/><circle cx="10.5" cy="6" r="1"/>',
