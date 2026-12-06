@@ -78,7 +78,7 @@ const osStats = {
         try { if (localStorage.getItem('mmc-sound') === 'off') d.classList.add('muted'); } catch (e) {}
         // « Animations réduites » in Settings: same effect as the system setting.
         try { if (localStorage.getItem('mmc-calm') === '1') d.classList.add('calm'); } catch (e) {}
-        // Which system runs this visit: the console (default), Windows XP or Mac OS X (fan-made tributes). ?os= picks one and
+        // Which system runs this visit: the console (default), Windows XP or macOS Big Sur (fan-made tributes). ?os= picks one and
         // remembers it. Under XP or the Mac the console stays in the page (crawlers, no-JS) but is never painted: src/scripts/os.ts mounts the system.
         var os = 'console';
         try {

@@ -1,5 +1,5 @@
-// Loaded on every page. Under Windows XP or Mac OS X (html.os-xp / html.os-mac, set before the first paint by the
-// head script of Base.astro) it mounts that system, fetched only then. On the console, the « XP · 2005 | Mac · 2007 »
+// Loaded on every page. Under Windows XP or macOS Big Sur (html.os-xp / html.os-mac, set before the first paint by the
+// head script of Base.astro) it mounts that system, fetched only then. On the console, the « XP · 2005 | Mac · 2021 »
 // pill travels back through the time tunnel to that system on this same page; « Changer de système » (Power, Settings)
 // and the F8 key open the boot manager.
 import { bootInto, currentSystem, yearOf, type SystemId } from '../systems/registry';

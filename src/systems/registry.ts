@@ -10,7 +10,7 @@ export const SYSTEMS: { id: SystemId; year: number; name: Record<Lang, string>; 
   { id: 'console', year: 2026, name: { fr: 'MMC Console', en: 'MMC Console' } },
 ];
 
-/** The year a system belongs to (XP 2005, the Mac 2007, the console 2026). */
+/** The year a system belongs to (XP 2005, the Mac 2021, the console 2026). */
 export const yearOf = (id: SystemId) => SYSTEMS.find((s) => s.id === id)!.year;
 
 export const pageLang = (): Lang => (document.documentElement.lang === 'en' ? 'en' : 'fr');
