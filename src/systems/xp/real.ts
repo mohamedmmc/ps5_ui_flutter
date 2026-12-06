@@ -38,9 +38,9 @@ export async function loadReal(win: WinId): Promise<Real | null> {
 const PROFILE_PICS: Record<string, string[]> = {
   recruiter: ['chess', 'default'],
   client: ['airplane', 'flower', 'beach', 'default'],
-  dev: ['astronaut', 'rocket', 'robot', 'default'],
-  player: ['ball', 'car', 'skater', 'dirtbike', 'default'],
-  avChess: ['chess'], avGuitar: ['guitar'], avCat: ['cat'], avRocket: ['rocket', 'astronaut'],
+  dev: ['astronaut', 'lift-off', 'rocket', 'robot', 'default'],
+  player: ['ball', 'car', 'skater', 'dirt-bike', 'default'],
+  avChess: ['chess'], avGuitar: ['guitar'], avCat: ['cat'], avRocket: ['lift-off', 'rocket', 'astronaut'],
 };
 
 /** The site's sound names, and the real sounds that play them (the first one the version has). */

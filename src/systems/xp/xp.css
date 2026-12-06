@@ -27,6 +27,10 @@
 .xb { position: absolute; inset: 0; z-index: 20; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11vh; transition: opacity 0.45s; }
 .xb.out { opacity: 0; }
 .xb .xp-brand { transform: translateX(14px); }
+.xp-brand-real { flex-direction: column; align-items: flex-end; gap: 0; }
+.xp-brand-img { display: block; width: 300px; max-width: 70vw; height: auto; }
+.xl-left .xp-brand-img { width: 240px; }
+.xp-brand-real em { margin: 4px 4px 0 0; font: italic 700 16px/1 'Trebuchet MS', Arial, sans-serif; color: #fff; }
 .xb-bar { position: relative; width: 160px; height: 20px; border: 2px solid #b2b2b2; border-radius: 6px; overflow: hidden; }
 .xb-bar span {
   position: absolute; top: 3px; left: 0; width: 9px; height: 10px; border-radius: 2px;

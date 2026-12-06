@@ -1,7 +1,7 @@
 // Full-screen moments: the boot screen, the welcome (log-on) screen, « Fermeture de la session… »,
 // « Arrêt de Windows en cours… » and the safe-to-turn-off screen. XP's own, and each later version's shape of them:
 // Vista's green bar and glass tiles, 7's four lights and blue welcome, 11's dots, lock screen and centred sign-in.
-import { flagSvg, iconImg } from './icons';
+import { iconImg } from './icons';
 import { xsnd } from './sounds';
 import type { Strings } from './strings';
 import { theme } from './theme';
@@ -11,8 +11,9 @@ import { V } from './win';
 export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');
 
-const xpBrand = (id: string, sub = '') =>
-  `<div class="xp-brand">${flagSvg(id, 'xp-brand-flag')}<div class="xp-brand-w"><small>Microsoft<sup>®</sup></small><b>Windows</b><i>xp</i>${sub ? `<em>${sub}</em>` : ''}</div></div>`;
+// XP's real logo (the flag over « Microsoft Windows xp », as on its boot and Welcome screens), and the edition under it
+const xpBrand = (_id: string, sub = '') =>
+  `<div class="xp-brand xp-brand-real"><img class="xp-brand-img" src="/win/xp/pics/logo.png" alt="Microsoft Windows XP" draggable="false">${sub ? `<em>${sub}</em>` : ''}</div>`;
 /** The version's logo (XP's flag and wordmark, Vista's, 7's, 11's squares). */
 export const brand = (id: string, S: Strings, sub = true) => theme()?.brand(id, S) ?? xpBrand(id, sub ? S.edition : '');
 /** The « please wait » of the version: Vista and 7 turn a blue ring, 11 chases five dots. */
