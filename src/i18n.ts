@@ -226,6 +226,7 @@ export const ui = {
     setOs: 'Système d’exploitation',
     setOsSub: 'Redémarrer sur un autre système (Windows de XP à 11, macOS Big Sur : hommage fan-made)',
     setVersion: 'Version',
+    setSoundCredits: 'Les sons de l’interface sont ceux de la PS5, © Sony Interactive Entertainment (hommage fan-made, aucune affiliation). Merci à davidkgriggs (le thème PS5ish, github.com/davidkgriggs/PS5ish) et à WinExp (« All Sounds of Sony PlayStation 5 », YouTube) pour leurs enregistrements.',
     on: 'Activé',
     off: 'Désactivé',
     // Game template (title screen, chapters, cinematic, mini-game, save)
@@ -485,6 +486,7 @@ export const ui = {
     setOs: 'Operating system',
     setOsSub: 'Restart into another system (Windows from XP to 11, macOS Big Sur: fan-made tribute)',
     setVersion: 'Version',
+    setSoundCredits: 'The interface sounds are the PS5’s own, © Sony Interactive Entertainment (fan-made tribute, no affiliation). Thanks to davidkgriggs (the PS5ish theme, github.com/davidkgriggs/PS5ish) and WinExp (“All Sounds of Sony PlayStation 5”, YouTube) for their recordings.',
     on: 'On',
     off: 'Off',
     // Game template (title screen, chapters, cinematic, mini-game, save)

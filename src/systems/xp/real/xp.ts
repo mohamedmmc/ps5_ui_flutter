@@ -365,7 +365,10 @@ export const real: Real = {
   "navigate": "/win/xp/sounds/navigate.wav",
   "minimize": "/win/xp/sounds/minimize.wav",
   "restore": "/win/xp/sounds/restore.wav",
-  "maximize": "/win/xp/sounds/restore.wav"
+  "maximize": "/win/xp/sounds/restore.wav",
+  "tada": "/win/xp/sounds/tada.wav",
+  "hardwareInsert": "/win/xp/sounds/hardwareInsert.wav",
+  "hardwareRemove": "/win/xp/sounds/hardwareRemove.wav"
  }
 };
 

@@ -85,7 +85,8 @@ export function createTaskbar(root: HTMLElement, ctx: Ctx, wm: () => WM, onStart
   const vol = bar.querySelector('.xp-vol') as HTMLElement;
   const paintVol = () => { vol.innerHTML = iconImg(isMuted() ? 'mute' : 'volume', 16); vol.setAttribute('aria-pressed', String(!isMuted())); vol.setAttribute('aria-label', S.trayVolume); };
   paintVol();
-  vol.addEventListener('click', () => { unlock(); setMuted(!isMuted()); paintVol(); if (!isMuted()) xsnd.click(); });
+  // the sound back on: Windows answers with its « Default Beep », as when the volume slider is let go
+  vol.addEventListener('click', () => { unlock(); setMuted(!isMuted()); paintVol(); if (!isMuted()) xsnd.ding(); });
 
   // tray icons that open a program or a settings applet (the clock opens on a double-click on XP, a click later on)
   bar.querySelectorAll<HTMLElement>('.xp-tray [data-open]').forEach((b) => {

@@ -1,7 +1,8 @@
 // System Preferences in the manner of Big Sur (the visitor's card on top, the grid of panes under it), About This Mac
 // (with the fan-made notice), and the two doors out of 2021: Parallels Desktop (Windows in a virtual machine) and
 // PS Remote Play (join the console, in 2026).
-import { isMuted, setMuted, setVolume, tone } from '../../scripts/sound';
+import { isMuted, setMuted, setVolume } from '../../scripts/sound';
+import { macSnd } from './sounds';
 import { SYSTEMS, type SystemId } from '../registry';
 import { micon } from './icons';
 import { tbBtn } from './apps';
@@ -128,6 +129,8 @@ export function openPrefs(c: MCtx, start = '') {
         } else if (k === 'natural') c.setPref('mc', t.checked ? 'invert' : 'normal');
         else if (k === 'dock-mag' || k === 'dock-dots' || k === 'dock-hide') c.setPref(k, t.checked ? '1' : '0');
       });
+      // the output volume answers with the Mac's pop when it is let go (« Play feedback when volume is changed »)
+      body.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).dataset.k === 'vol' && !isMuted()) macSnd.volume(); });
       body.addEventListener('input', (e) => {
         const t = e.target as HTMLInputElement;
         if (t.dataset.k === 'vol') { setVolume(Number(t.value) / 100); c.setPref('vol', t.value); }
@@ -203,7 +206,6 @@ export function openParallels(c: MCtx, pick = '') {
         const row = rows().find((r) => r.dataset.vm === id)!;
         row.classList.add('booting');
         (row.querySelector('.pd-st') as HTMLElement).textContent = S.pdStarting;
-        tone(520, 0.1, { vol: 0.03 });
         setTimeout(() => c.travel(sys.id), calm() ? 150 : 900);
       };
       body.addEventListener('pd-pick', (e) => pickVm((e as CustomEvent).detail as string));
@@ -242,7 +244,6 @@ export function openRemotePlay(c: MCtx) {
         timers.forEach(clearTimeout);
         st.textContent = S.rpFound;
         body.querySelector('.rp')!.classList.add('found');
-        tone(660, 0.12, { vol: 0.04 }); tone(990, 0.2, { vol: 0.035, delay: 0.1 });
         setTimeout(() => c.travel('console', { path: D.paths.home, launch: false, icon: undefined }), calm() ? 150 : 700);
       };
       // it looks for the console, finds it, then connects by itself (or at once with « Se connecter »)

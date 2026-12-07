@@ -245,6 +245,7 @@ button.set-row:hover .si, a.set-row:hover .si, .set-row:focus-visible .si { back
 [aria-pressed="true"] .sw { background: #3d7dff; }
 [aria-pressed="true"] .sw::after { transform: translateX(20px); }
 .set-foot { margin-top: 16px; font-size: 12.5px; color: var(--ink-3); text-align: center; }
+.set-foot.set-credit { margin-top: 8px; font-size: 11.5px; line-height: 1.45; text-wrap: pretty; }
 
 /* ---------- phones ---------- */
 @media (max-width: 960px) {

@@ -3,8 +3,10 @@
 // technologies, the apps, the systems), Launchpad (every app, then every project as an app, The Landlord's in a
 // folder), Mission Control (the
 // windows spread out), the Notification Center (widgets only: it opens with a click on the date and nothing ever pops
-// up by itself) and the Control Center. Everything is drawn here; nothing is recorded.
-import { isMuted, noise, setMuted, tone } from '../../scripts/sound';
+// up by itself) and the Control Center. Everything is drawn here, and silent like the real ones; only the volume
+// slider answers, with the Mac's own pop.
+import { isMuted, setMuted } from '../../scripts/sound';
+import { macSnd } from './sounds';
 import { SYSTEMS } from '../registry';
 import { appleSvg, calIcon, micon } from './icons';
 import { BIGSUR } from './wall';
@@ -118,7 +120,6 @@ export function timeMachine(c: MCtx) {
   const go = (i: number) => {
     const n = Math.max(0, Math.min(snaps.length - 1, i));
     if (n === cur) return;
-    tone(n > cur ? 520 : 640, 0.05, { vol: 0.02, type: 'sine' });
     cur = n;
     paint();
   };
@@ -127,7 +128,6 @@ export function timeMachine(c: MCtx) {
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' });
     cards.slice(0, depth).forEach((card, i) => card.animate([{ translate: '0 60vh' }, { translate: '0 0' }], { duration: 700 + i * 60, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }));
   }
-  noise(1.2, { vol: 0.03, freq: 400, q: 0.5 });
   let acc = 0;
   el.addEventListener('wheel', (e) => { e.preventDefault(); acc += e.deltaY * wheelSign(); if (Math.abs(acc) > 60) { go(cur + Math.sign(acc)); acc = 0; } }, { passive: false });
   let y0: number | null = null, swiped = 0;
@@ -410,7 +410,6 @@ export function missionControl(c: MCtx) {
     w.el.style.transform = `translate(${tx - r.left}px, ${ty - r.top}px) scale(${s})`;
     labels.insertAdjacentHTML('beforeend', `<span class="mcx-lab" style="left:${tx + (r.width * s) / 2}px;top:${ty + r.height * s + 8}px">${micon(w.opts.appIcon ?? w.opts.icon, 18)}<b>${esc(w.opts.title || w.opts.app)}</b></span>`);
   });
-  tone(330, 0.25, { vol: 0.02, glide: 1.5 });
   if (!calm()) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
   const pick = (e: PointerEvent) => {
     const t = e.target as HTMLElement;
@@ -534,7 +533,6 @@ export function controlCenter(c: MCtx, anchor: HTMLElement) {
     else if (k === 'full') { if (full()) document.exitFullscreen?.().catch(() => {}); else document.documentElement.requestFullscreen?.().catch(() => {}); setTimeout(render, 200); return; }
     else if (k === 'calm') { const v = !calm(); document.documentElement.classList.toggle('calm', v); try { localStorage.setItem('mmc-calm', v ? '1' : '0'); } catch {} }
     else if (k === 'tv') { close(); c.open('tv'); return; }
-    tone(1200, 0.03, { vol: 0.02 });
     render();
   });
   el.addEventListener('input', (e) => {
@@ -542,7 +540,7 @@ export function controlCenter(c: MCtx, anchor: HTMLElement) {
     if (t.dataset.k === 'bright') c.setPref('bright', t.value);
     else if (t.dataset.k === 'vol') { const v = Number(t.value); if (isMuted() && v > 0) setMuted(false); if (v === 0 && !isMuted()) setMuted(true); c.setPref('vol', String(v)); (t.previousElementSibling as HTMLElement).innerHTML = gly(v === 0 ? 'mute' : 'speaker'); }
   });
-  el.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).dataset.k === 'vol' && !isMuted()) tone(880, 0.08, { vol: 0.05 }); });
+  el.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).dataset.k === 'vol' && !isMuted()) macSnd.volume(); });
   const keys = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
   addEventListener('keydown', keys, true);
   const off = away(el, () => close(), (t) => !!t.closest('[data-cc]'));

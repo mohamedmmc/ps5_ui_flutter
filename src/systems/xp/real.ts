@@ -45,11 +45,17 @@ const PROFILE_PICS: Record<string, string[]> = {
 
 /** The site's sound names, and the real sounds that play them (the first one the version has). */
 const SOUNDS: Record<string, string[]> = {
-  startup: ['startup'], shutdown: ['shutdown'], logon: ['logon'],
+  startup: ['startup'], shutdown: ['shutdown'], logon: ['logon'], logoff: ['logoff', 'shutdown'],
   ding: ['ding'], error: ['error', 'criticalStop'], exclamation: ['exclamation', 'ding'],
   notify: ['balloon', 'notify'], minimize: ['minimize'], restore: ['restore', 'maximize'],
-  crumple: ['recycle'], usbIn: ['hardwareInsert'], usbOut: ['hardwareRemove'], mail: ['notifyEmail', 'mail'], tada: ['tada'],
+  crumple: ['recycle'], usbIn: ['hardwareInsert'], usbOut: ['hardwareRemove'], tada: ['tada'],
+  // XP's and Vista's mail programs ring with the scheme's « Notify » (New Mail Notification); 11 has its own
+  mail: ['notifyEmail', 'mail', 'notify'],
+  // the click of Windows Explorer (« Start Navigation »), for a menu item and a folder that opens
+  click: ['navigate'], open: ['navigate'],
 };
+/** Sounds a version's default scheme leaves silent: since Windows 8, Explorer no longer clicks. */
+const SILENT: Partial<Record<WinId, string[]>> = { eleven: ['click', 'open'] };
 /** Some originals are much quieter than others (11's start-up peaks at -21 dB). */
 const GAIN: Record<string, number> = { startup: 0.55 };
 const ELEVEN_GAIN: Record<string, number> = { startup: 2.4 };
@@ -74,6 +80,7 @@ export function applyReal(r: Real, win: WinId) {
   // sounds: the recorded ones, the synthesized one stays as the fallback (a browser that cannot read the file)
   const over: Record<string, () => void> = {};
   for (const [name, cands] of Object.entries(SOUNDS)) {
+    if (SILENT[win]?.includes(name)) { over[name] = () => {}; continue; }
     const k = cands.find((c) => r.sounds[c]);
     if (!k) continue;
     const url = r.sounds[k];

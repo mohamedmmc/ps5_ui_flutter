@@ -1,8 +1,7 @@
 // The windows of macOS Big Sur, édition MMC: rounded corners, the three lights (their signs appear under the pointer),
 // a title bar or a unified toolbar drawn by the app, dragged by either, resized by the edges, the one in front lit and
 // the others dimmed. « Placer dans le Dock » pours the window into its tile with the genie effect. On a phone each
-// window fills the screen between the menu bar and the Dock.
-import { noise } from '../../scripts/sound';
+// window fills the screen between the menu bar and the Dock. Silent, as on a real Mac.
 
 export type MWinOpts = {
   id: string;
@@ -228,7 +227,6 @@ export class MWM {
     const to = this.dockRect(win.id);
     const r = win.el.getBoundingClientRect();
     const hide = () => { if (win.minimized) win.el.hidden = true; };
-    noise(0.3, { vol: 0.025, freq: 1600, q: 0.6 });
     win.el.querySelectorAll('video').forEach((v) => v.pause());
     if (calm() || !to) hide();
     else {

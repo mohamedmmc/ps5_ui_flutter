@@ -1,6 +1,6 @@
 // Home console: tile row focus, backdrop / key-art swaps, keyboard + gamepad, launch, and the boot intro.
 import { svg } from '../lib/icons';
-import { sfx, unlock } from './sound';
+import { sfx, unlock, type Stop } from './sound';
 import { $, $$, clock, copyButtons, focusables, focusSection, gamepad, launch, modal, overlayOpen, profileMenu, quickMenu, reduced, restMode, revealOnScroll, searchPanel, settingsPanel, soundButtons, trailersOn, withModifier } from './ui';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -592,11 +592,13 @@ export function initConsole() {
     requestAnimationFrame(() => el.classList.add('play'));
     const readyT = setTimeout(() => { el.classList.add('ready'); phase = 'ready'; }, calm ? 300 : userAsked ? 2600 : 2900);
 
+    // the PS5's startup chimes, from the first press until a visitor is picked (or the intro is skipped)
+    let chimes: Stop = () => {};
     const toUsers = (quiet = false) => {
       if (phase === 'users' || phase === 'done') return;
       clearTimeout(readyT);
       unlock();
-      if (!quiet && (phase === 'boot' || phase === 'ready')) sfx.boot();
+      if (!quiet && (phase === 'boot' || phase === 'ready')) chimes = sfx.boot();
       phase = 'users';
       el.classList.add('users');
       paintSel();
@@ -605,6 +607,7 @@ export function initConsole() {
     const finish = (pick?: number) => {
       if (phase === 'done') return;
       phase = 'done';
+      chimes(1.6);
       cancelAnimationFrame(raf);
       document.removeEventListener('keydown', keys, true);
       el.classList.add('out');
@@ -616,7 +619,7 @@ export function initConsole() {
         const prof = D.profiles[pick];
         const k = D.projects.findIndex((p) => p.slug === prof.slug);
         if (k >= 0) focus(k, { sound: false, scroll: true });
-        sfx.ok();
+        sfx.logon();
         // One visitor for both systems: XP's welcome screen preselects it, the profile menu names it.
         try { localStorage.setItem('mmc-visitor', prof.id); } catch {}
         $$('[data-visitor-now]').forEach((s) => (s.textContent = prof.label));

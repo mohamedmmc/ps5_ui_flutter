@@ -18,6 +18,8 @@ const raw = {
     [1568, 1318.5, 1046.5, 784].forEach((f, i) => tone(f, 1.2, { vol: 0.03, attack: 0.01, delay: i * 0.17 }));
     [261.6, 196, 164.8, 130.8].forEach((f, i) => tone(f, 2.6, { vol: 0.04, attack: 0.3, delay: 0.3 + i * 0.05, type: 'triangle' }));
   },
+  /** Log-off: the shut-down's falling colours (each version has its own recording). */
+  logoff: () => raw.shutdown(),
   logon: () => { tone(660, 0.12, { vol: 0.06 }); tone(990, 0.22, { vol: 0.05, delay: 0.07 }); },
   click: () => tone(1900, 0.025, { vol: 0.035, type: 'square' }),
   open: () => { tone(740, 0.08, { vol: 0.04, type: 'triangle' }); tone(1110, 0.1, { vol: 0.03, delay: 0.04, type: 'triangle' }); },

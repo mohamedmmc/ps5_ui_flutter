@@ -1,7 +1,7 @@
 // The programs of macOS Big Sur, édition MMC: the Finder (a translucent sidebar, the unified toolbar, the icon, list and
 // gallery views of the projects), Quick Look (space bar: the trailer or the CV), a window per project, Preview (the CV,
 // the screenshots), Mail (a message from Mohamed, and a reply), Contacts (the profile).
-import { tone } from '../../scripts/sound';
+import { macSnd } from './sounds';
 import { micon } from './icons';
 import { calm, coarse, esc, gly, phone, sdSrc, trailerOf, wheelSign, type MCtx, type MenuItem } from './types';
 import type { XProject } from '../xp/types';
@@ -475,8 +475,8 @@ export function openCompose(c: MCtx) {
       const subj = body.querySelector('[data-k="subject"]') as HTMLInputElement;
       const text = body.querySelector('[data-k="text"]') as HTMLTextAreaElement;
       body.querySelector('[data-a="send"]')!.addEventListener('click', () => {
-        // the « whoosh » of Mail, synthesised
-        tone(520, 0.35, { type: 'sine', vol: 0.05, glide: 2.4 });
+        // the « whoosh » of Mail, its own (Mail Sent)
+        macSnd.sent();
         location.href = `mailto:${D.person.email}?subject=${encodeURIComponent(subj.value)}&body=${encodeURIComponent(text.value)}`;
         setTimeout(() => win.close(), 300);
       });

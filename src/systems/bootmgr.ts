@@ -2,7 +2,7 @@
 // the portfolio and finds one disk per system (with its year), then a multi-boot menu (in the manner of a 2000s PC),
 // in the order of time, starts the chosen system.
 import './bootmgr.css';
-import { tone, unlock } from '../scripts/sound';
+import { sfx, tone, unlock } from '../scripts/sound';
 import { SYSTEMS, bootInto, pageLang, type SystemId } from './registry';
 
 const TXT = {
@@ -102,8 +102,12 @@ export async function runBootManager(from: SystemId, { skipShutdown = false, onC
   // ---------- 1. power off ----------
   let squeeze: Animation | null = null;
   if (!skipShutdown) {
-    tone(140, 0.5, { vol: 0.12, glide: 0.35, type: 'triangle' });
-    tone(2400, 0.09, { vol: 0.03, delay: 0.02 });
+    // the console logs out with the PS5's own sound; the others go dark with a screen's thump
+    if (from === 'console') sfx.logout();
+    else {
+      tone(140, 0.5, { vol: 0.12, glide: 0.35, type: 'triangle' });
+      tone(2400, 0.09, { vol: 0.03, delay: 0.02 });
+    }
     if (calm()) {
       root.classList.add('dark');
       await wait(250);

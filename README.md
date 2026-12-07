@@ -43,6 +43,19 @@ npm run preview    # serve dist/ locally
 2. Add its entry to `src/data/projects.ts` (set `archived: true` for retired apps).
 3. Optional videos go in `public/media/projects/<slug>/` and in the entry's `videos` list.
 
+## Sounds
+
+Every system plays its own real sounds (`src/scripts/sound.ts` plays them through Web Audio; a synthesized note stays as
+the fallback where a browser cannot read a file):
+
+- **Console**: the PS5's interface sounds in `public/media/ps5/sounds/` (navigate, select, Open/Close Options, the
+  control center for the quick menu, startup chimes, Log on, Log out), from the PS5ish theme (github.com/davidkgriggs/PS5ish)
+  and WinExp's « All Sounds of Sony PlayStation 5 », each one checked against PS5 footage; thanked in Settings.
+- **Windows**: each version's own sounds in `public/win/<version>/sounds/`, listed in `src/systems/xp/real/<version>.ts`
+  and thanked with its other files.
+- **Mac**: the startup chime, the volume pop and Mail's « sent » in `public/media/mac/sounds/` (`src/systems/mac/sounds.ts`);
+  the rest of macOS is silent, so the Mac is too. Thanked in About This Mac.
+
 ## Narration (« Nouvelle partie »)
 
 Each game's cinematic can be narrated in English (the French pages keep French subtitles under it), with ElevenLabs.

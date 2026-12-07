@@ -306,7 +306,7 @@ export async function mountXp() {
   async function logoff(choice = '') {
     const r = choice || (V.modern ? 'logoff' : await logoffDialog(root, S));
     if (!r) return;
-    xsnd.shutdown();
+    xsnd.logoff();
     teardown();
     const scr = await sessionScreen(root, S.loggingOff, 1500, S);
     scr.remove();

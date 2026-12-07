@@ -1,7 +1,7 @@
 // Shared console behaviours: clock, sound buttons, quick menu, copy-to-clipboard, curtain launch, modal focus, gamepad,
 // scroll reveals and the way back to the console.
 import { svg } from '../lib/icons';
-import { isMuted, setMuted, sfx, unlock } from './sound';
+import { isMuted, setMuted, sfx, unlock, warmConsole } from './sound';
 
 export const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T | null;
 export const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
@@ -58,12 +58,13 @@ export function announce(text: string) {
 export function soundButtons() {
   const sync = () => $$('[data-sound]').forEach((b) => b.setAttribute('aria-pressed', String(!isMuted())));
   sync();
+  warmConsole();
   $$('[data-sound]').forEach((b) =>
     b.addEventListener('click', () => {
       unlock();
       setMuted(!isMuted());
       sync();
-      if (!isMuted()) sfx.ok();
+      if (!isMuted()) { warmConsole(); sfx.ok(); }
     }),
   );
 }
@@ -130,21 +131,22 @@ export function quickMenu() {
     panel.hidden = false;
     triggers.forEach((b) => b.setAttribute('aria-expanded', 'true'));
     requestAnimationFrame(() => { panel.classList.add('on'); dim.classList.add('on'); });
-    unlock(); sfx.open();
+    // the quick menu is the PS5's control center, and sounds like it
+    unlock(); sfx.ccOpen();
     setTimeout(() => focusables(panel)[0]?.focus({ preventScroll: true }), 60);
   };
-  const close = (restore = true) => {
+  const close = (restore = true, sound = true) => {
     if (!open) return;
     open = false;
     panel.classList.remove('on'); dim.classList.remove('on');
     triggers.forEach((b) => b.setAttribute('aria-expanded', 'false'));
-    sfx.back();
+    if (sound) sfx.ccClose();
     setTimeout(() => { if (!open) panel.hidden = true; }, 500);
     release?.(restore); release = null;
   };
   triggers.forEach((b) => { b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => (open ? close() : show())); });
-  // Search or Settings opened from the menu: the menu steps aside first (one dialog at a time).
-  addEventListener('mmc-overlay', () => close(false));
+  // Search or Settings opened from the menu: the menu steps aside first (one dialog at a time), quietly, under their sound.
+  addEventListener('mmc-overlay', () => close(false, false));
   // In-page items: close, jump, then focus the section instead of handing focus back to the menu button.
   $$<HTMLAnchorElement>('a[data-qm-close]', panel).forEach((a) =>
     a.addEventListener('click', () => { close(false); setTimeout(() => focusSection(a.hash), 0); }),

@@ -6,6 +6,7 @@
 // Loaded by hand (not `import './mac.css'`), so Astro does not hoist it into every console page.
 import macCss from './mac.css?url';
 import { isMuted, noise, setVolume, tone, unlock } from '../../scripts/sound';
+import { macSnd, preloadChime } from './sounds';
 import { bootInto, pageLang, yearOf, SYSTEMS, type SystemId } from '../registry';
 import { openCompose, openContacts, openFinder, openMail, openPreview, openProject, quickLook } from './apps';
 import { openPhotos, openTv } from './media';
@@ -36,13 +37,13 @@ function loadCss() {
   });
 }
 
-/** The startup chime of Big Sur's Macs: a wide F-sharp major chord with a soft attack, synthesised (nothing recorded). */
+/** The startup chime of Big Sur's Macs, the real one (sounds.ts); a synthesised F-sharp major chord where it cannot play. */
 function chime() {
   if (isMuted() || pref('chime') === '0') return;
-  [185, 277.2, 370, 466.2, 554.4, 740].forEach((f, i) => {
+  macSnd.chime(() => [185, 277.2, 370, 466.2, 554.4, 740].forEach((f, i) => {
     tone(f, 3.2, { type: 'sine', vol: 0.06 - i * 0.007, attack: 0.025 });
     tone(f * 1.003, 2.6, { type: 'triangle', vol: 0.012, attack: 0.03 });
-  });
+  }));
 }
 
 /** The appearance and the accent colour, set on #mac before anything is painted. */
@@ -68,6 +69,7 @@ export async function mountMac() {
   if (location.search.includes('os=')) history.replaceState(null, '', location.pathname + location.hash);
   unlock();
   setVolume(Number(pref('vol') ?? 100) / 100);
+  if (!isMuted() && pref('chime') !== '0') preloadChime();
 
   const dataP: Promise<XData> = fetch(`/os/${lang}.json`).then((r) => {
     if (!r.ok) throw new Error(`Mac data ${r.status}`);
@@ -531,7 +533,7 @@ function desktop(root: HTMLElement, D: XData, S: MStrings) {
     if (id === 'mc') {
       const inv = wheelSign() < 0;
       return [
-        { label: S.mcInvert, check: inv, action: () => { setPref('mc', inv ? 'normal' : 'invert'); tone(inv ? 520 : 780, 0.07, { vol: 0.04 }); } },
+        { label: S.mcInvert, check: inv, action: () => setPref('mc', inv ? 'normal' : 'invert') },
         { label: S.mcSmooth, check: true, disabled: true },
         { sep: true },
         { label: S.mcAbout, action: () => open('project:mousecraft') },
@@ -806,7 +808,7 @@ function desktop(root: HTMLElement, D: XData, S: MStrings) {
         unlock();
         // on a computer, the session opens full screen (Esc leaves it); never on a phone or a tablet
         if (bigScreen() && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
-        tone(880, 0.12, { vol: 0.035 }); tone(1320, 0.2, { vol: 0.025, delay: 0.06 });
+        // the session opens in silence, as on a real Mac
         const out = () => { el.remove(); resolve(); };
         if (calm()) out();
         else {

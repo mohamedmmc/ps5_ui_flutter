@@ -339,7 +339,8 @@ export const real: Real = {
   "alarm": "/win/eleven/sounds/alarm.m4a",
   "exclamation": "/win/eleven/sounds/ding.wav",
   "balloon": "/win/eleven/sounds/notify.wav",
-  "maximize": "/win/eleven/sounds/restore.wav"
+  "maximize": "/win/eleven/sounds/restore.wav",
+  "tada": "/win/eleven/sounds/tada.wav"
  }
 };
 
