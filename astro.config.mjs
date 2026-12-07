@@ -1,11 +1,33 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { createHash } from 'node:crypto';
+import http from 'node:http';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const BUILT = new Date().toISOString();
+
+/**
+ * In `astro dev` only: the audience beacon (/api/p) and the /ops/ numbers (/ops/api/*) go to deploy/stats/server.mjs
+ * run locally (PORT=3410), as Caddy does in production (Vite's own proxy would come after Astro's trailing-slash check).
+ */
+const statsProxy = () => ({
+  name: 'stats-proxy',
+  apply: 'serve',
+  // a post hook, after Astro's own, which puts its trailing-slash check first: this one goes before it
+  configureServer: (server) => () => {
+    server.middlewares.stack.unshift({
+      route: '',
+      handle: (req, res, next) => {
+        if (!/^\/(api\/p|ops\/api\/)/.test(req.url || '')) return next();
+        const up = http.request({ host: '127.0.0.1', port: 3410, path: req.url, method: req.method, headers: req.headers }, (r) => { res.writeHead(r.statusCode || 502, r.headers); r.pipe(res); });
+        up.on('error', () => { res.statusCode = 502; res.end(); });
+        req.pipe(up);
+      },
+    });
+  },
+});
 
 /**
  * Content-Security-Policy: every inline <script> of the built pages is hashed into the header in dist/.htaccess
@@ -42,7 +64,12 @@ const cspHashes = () => ({
 
 export default defineConfig({
   // Local dev/preview reachable through an ngrok tunnel (Vite blocks unknown hosts otherwise).
-  vite: { server: { allowedHosts: ['.ngrok-free.dev', '.ngrok-free.app', '.ngrok.io', '.ngrok.app'] }, preview: { allowedHosts: ['.ngrok-free.dev', '.ngrok-free.app', '.ngrok.io', '.ngrok.app'] } },
+  // The audience beacon and the /ops/ numbers go to deploy/stats/server.mjs when it runs locally (PORT=3410).
+  vite: {
+    plugins: [statsProxy()],
+    server: { allowedHosts: ['.ngrok-free.dev', '.ngrok-free.app', '.ngrok.io', '.ngrok.app'] },
+    preview: { allowedHosts: ['.ngrok-free.dev', '.ngrok-free.app', '.ngrok.io', '.ngrok.app'] },
+  },
   site: 'https://mohamedmelekchtourou.com',
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
@@ -59,7 +86,7 @@ export default defineConfig({
   integrations: [
     cspHashes(),
     sitemap({
-      filter: (page) => !page.includes('/404'),
+      filter: (page) => !page.includes('/404') && !page.includes('/ops/'),
       changefreq: 'monthly',
       serialize(item) {
         const u = new URL(item.url);
@@ -68,8 +95,8 @@ export default defineConfig({
         item.lastmod = BUILT;
         // FR and EN slugs differ (/projets/x/ <-> /projects/x/; English is at the root, the French home is /fr/), so the
         // hreflang pairs are mapped by hand.
-        const toFr = [[/^\/projects\//, '/projets/'], [/^\/library\/$/, '/bibliotheque/'], [/^\/profile\/$/, '/profil/'], [/^\/media\/$/, '/medias/'], [/^\/$/, '/fr/']];
-        const toEn = [[/^\/projets\//, '/projects/'], [/^\/bibliotheque\/$/, '/library/'], [/^\/profil\/$/, '/profile/'], [/^\/medias\/$/, '/media/'], [/^\/fr\/$/, '/']];
+        const toFr = [[/^\/projects\//, '/projets/'], [/^\/library\/$/, '/bibliotheque/'], [/^\/profile\/$/, '/profil/'], [/^\/media\/$/, '/medias/'], [/^\/terms\/$/, '/cgu/'], [/^\/$/, '/fr/']];
+        const toEn = [[/^\/projets\//, '/projects/'], [/^\/bibliotheque\/$/, '/library/'], [/^\/profil\/$/, '/profile/'], [/^\/medias\/$/, '/media/'], [/^\/cgu\/$/, '/terms/'], [/^\/fr\/$/, '/']];
         const isFr = toEn.some(([re]) => re.test(p));
         const fr = isFr ? p : toFr.reduce((s, [re, to]) => s.replace(re, to), p);
         const en = isFr ? toEn.reduce((s, [re, to]) => s.replace(re, to), p) : p;

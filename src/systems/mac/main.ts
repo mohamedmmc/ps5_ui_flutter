@@ -7,7 +7,7 @@
 import macCss from './mac.css?url';
 import { isMuted, noise, setVolume, tone, unlock } from '../../scripts/sound';
 import { macSnd, preloadChime } from './sounds';
-import { bootInto, pageLang, yearOf, SYSTEMS, type SystemId } from '../registry';
+import { bootInto, pageLang, stat, yearOf, SYSTEMS, type SystemId } from '../registry';
 import { openCompose, openContacts, openFinder, openMail, openPreview, openProject, quickLook } from './apps';
 import { openPhotos, openTv } from './media';
 import { accentOf, openAbout, openParallels, openPrefs, openRemotePlay } from './prefs';
@@ -241,6 +241,7 @@ function desktop(root: HTMLElement, D: XData, S: MStrings) {
   function open(target: string) {
     const [kind, ...rest] = target.split(':');
     const arg = rest.join(':');
+    stat('open', kind, arg);
     const known = new Set(wm.list().map((w) => w.id));
     let w: MWin | null | undefined = null;
     closeStack();

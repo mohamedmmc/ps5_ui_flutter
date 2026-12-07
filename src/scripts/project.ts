@@ -180,6 +180,7 @@ export function initProject() {
       if (!D.cine) return;
       loop?.stop();
       media?.stop();
+      dispatchEvent(new CustomEvent('mmc-stat', { detail: { n: 'play', a: D.slug } }));
       playCinematic({ ...D.cine, accent: D.accent }, ui, () => { go('brief'); });
     }),
   );

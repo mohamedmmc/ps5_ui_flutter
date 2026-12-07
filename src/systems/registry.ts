@@ -41,6 +41,9 @@ export const currentSystem = (): SystemId => {
   // every Windows version also carries os-xp (the Windows shell): the version's own class comes first
   return c.contains('os-vista') ? 'vista' : c.contains('os-seven') ? 'seven' : c.contains('os-eleven') ? 'eleven' : c.contains('os-xp') ? 'xp' : c.contains('os-mac') ? 'mac' : 'console';
 };
+/** A moment for the audience measurement (src/scripts/stats.ts): a switch, a program opened, a profile picked… */
+export const stat = (n: 'switch' | 'open' | 'profile' | 'play', a: string, b?: string) => dispatchEvent(new CustomEvent('mmc-stat', { detail: { n, a, b } }));
+
 /** Where a Windows version remembers who logged on in this tab (XP keeps its old key). */
 export const sessionKey = (id: SystemId) => (id === 'mac' ? 'mmc-mac-session' : id === 'xp' ? 'mmc-xp-session' : `mmc-${id}-session`);
 
@@ -51,6 +54,7 @@ export const sessionKey = (id: SystemId) => (id === 'mac' ? 'mmc-mac-session' : 
  * `path`: land on another page (a game's ISO lands on its title screen). `launch`: play the game's studio splash.
  */
 export function bootInto(id: SystemId, { path, resume = false, launch = false }: { path?: string; resume?: boolean; launch?: boolean } = {}) {
+  stat('switch', id);
   try {
     localStorage.setItem('mmc-os', id);
     if (resume) {

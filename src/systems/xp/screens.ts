@@ -7,6 +7,7 @@ import type { Strings } from './strings';
 import { theme } from './theme';
 import type { XData } from './types';
 import { V } from './win';
+import { stat } from '../registry';
 
 export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');
@@ -149,6 +150,7 @@ export function logonScreen(root: HTMLElement, D: XData, S: Strings, onTurnOff: 
       onPick?.();
       // the visitor is shared with the console; logging on as Mohamed does not change who the visitor is
       if (id !== 'admin') try { localStorage.setItem('mmc-visitor', id); } catch {}
+      stat('profile', id);
       xsnd.logon();
       el.classList.add('picking');
       users.forEach((b) => b.classList.toggle('picked', b === u));
@@ -171,14 +173,15 @@ export async function sessionScreen(root: HTMLElement, text: string, ms = 1800, 
   const el = document.createElement('div');
   el.className = V.modern ? `xl xl-m xl-${V.id} xl-session in` : 'xl xl-session in';
   const logo = V.modern ? (S && !V.eleven ? `<div class="xl-sbrand">${brand('ss', S)}</div>` : '') : xpBrand('ss');
-  el.innerHTML = `<div class="xl-top"></div><div class="xl-mid"><div class="xl-center">${V.modern ? '' : logo}<p class="xl-msg">${spinner()}<span></span></p></div></div><div class="xl-bot">${V.modern ? logo : ''}</div>`;
-  (el.querySelector('.xl-msg span') as HTMLElement).textContent = text;
+  el.innerHTML = `<div class="xl-top"></div><div class="xl-mid"><div class="xl-center">${V.modern ? '' : logo}<p class="xl-msg">${spinner()}<span class="xl-msg-t"></span></p></div></div><div class="xl-bot">${V.modern ? logo : ''}</div>`;
+  // the line has its own span: the spinner before it is a span too (Vista's and 7's ring, 11's dots)
+  (el.querySelector('.xl-msg-t') as HTMLElement).textContent = text;
   root.appendChild(el);
   await wait(calm() ? 300 : ms);
   return el;
 }
 /** Change the line of a session screen (« Fermeture de la session… » → « Arrêt de Windows en cours… »). */
-export const sessionText = (el: HTMLElement, text: string) => { (el.querySelector('.xl-msg span') as HTMLElement).textContent = text; };
+export const sessionText = (el: HTMLElement, text: string) => { (el.querySelector('.xl-msg-t') as HTMLElement).textContent = text; };
 
 /**
  * Windows 11's sign-in: the picture blurred behind, the chosen account big in the middle (« Se connecter », or the
@@ -262,10 +265,14 @@ function signIn11(root: HTMLElement, D: XData, S: Strings, onTurnOff: () => void
       done = true;
       onPick?.();
       if (id !== 'admin') try { localStorage.setItem('mmc-visitor', id); } catch {}
+      stat('profile', id);
       xsnd.logon();
       el.classList.add('picking');
-      msg.innerHTML = `${spinner()}<span></span>`;
-      (msg.querySelector('span') as HTMLElement).textContent = S.welcome;
+      // « Bienvenue » where the button (or Mohamed's password) was, under the name
+      const at = (go.hidden ? form : go) as HTMLElement;
+      msg.style.top = `${at.offsetTop}px`;
+      msg.innerHTML = `${spinner()}<span class="xl-msg-t"></span>`;
+      (msg.querySelector('.xl-msg-t') as HTMLElement).textContent = S.welcome;
       await wait(calm() ? 200 : 1500);
       el.classList.add('out');
       await wait(calm() ? 50 : 500);

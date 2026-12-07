@@ -1,0 +1,216 @@
+---
+// The terms (/cgu/, /terms/): who publishes the site, who hosts it, the fan-made tributes, and the audience measurement
+// written out in full (what src/scripts/stats.ts sends and deploy/stats/server.mjs keeps), with the switch to say no.
+// Always shown as a plain console page, under every system (the head script of Base.astro keeps Windows and the Mac
+// off it), so it can be read from anywhere.
+import QuickMenu from './QuickMenu.astro';
+import BottomTabs from './BottomTabs.astro';
+import TopBar from './TopBar.astro';
+import SearchPanel from './SearchPanel.astro';
+import SettingsPanel from './SettingsPanel.astro';
+import { t, paths, person } from '../i18n';
+import '../styles/legal.css';
+import type { Lang } from '../data/projects';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = t(lang);
+const fr = lang === 'fr';
+const other: Lang = fr ? 'en' : 'fr';
+const updated = fr ? '7 décembre 2026' : 'December 7, 2026';
+const mail = person.email;
+---
+<div class="stage sys-top">
+  <TopBar lang={lang} otherHref={paths.legal[other]} />
+</div>
+<main class="sys legal" id="main">
+  <header class="sys-head legal-head">
+    <p class="kicker">{fr ? 'Mentions légales · Confidentialité' : 'Legal notice · Privacy'}</p>
+    <h1>{u.legalTitle}</h1>
+    <p>{fr ? `Dernière mise à jour : ${updated}.` : `Last updated: ${updated}.`}</p>
+    <nav class="sys-tabs" aria-label={fr ? 'Sections' : 'Sections'}>
+      <a class="pill" href="#editeur">{fr ? 'Éditeur' : 'Publisher'}</a>
+      <a class="pill" href="#hommages">{fr ? 'Hommages' : 'Tributes'}</a>
+      <a class="pill" href="#audience">{fr ? 'Mesure d’audience' : 'Audience measurement'}</a>
+      <a class="pill" href="#droits">{fr ? 'Vos droits' : 'Your rights'}</a>
+    </nav>
+  </header>
+
+  <section class="legal-sec" id="editeur">
+    <h2>1. {fr ? 'Éditeur et hébergement' : 'Publisher and host'}</h2>
+    {fr ? (
+      <p><b>mohamedmelekchtourou.com</b> est le portfolio personnel de <b>{person.name}</b>, développeur Flutter & Node.js, qui en est l’éditeur et le directeur de la publication. Contact : <a href={`mailto:${mail}`}>{mail}</a>.</p>
+    ) : (
+      <p><b>mohamedmelekchtourou.com</b> is the personal portfolio of <b>{person.name}</b>, Flutter & Node.js developer, who publishes it and is responsible for its content. Contact: <a href={`mailto:${mail}`}>{mail}</a>.</p>
+    )}
+    {fr ? (
+      <p>Le site est hébergé sur un serveur privé virtuel loué chez <b>OVH SAS</b>, 2 rue Kellermann, 59100 Roubaix, France (ovhcloud.com). Les données de mesure d’audience décrites plus bas restent sur ce serveur, en France.</p>
+    ) : (
+      <p>The site runs on a virtual private server rented from <b>OVH SAS</b>, 2 rue Kellermann, 59100 Roubaix, France (ovhcloud.com). The audience measurement data described below stays on that server, in France.</p>
+    )}
+  </section>
+
+  <section class="legal-sec">
+    <h2>2. {fr ? 'Utilisation du site' : 'Using the site'}</h2>
+    {fr ? (
+      <p>Le site présente mes projets. Il est libre d’accès et gratuit, sans inscription ni compte. En le parcourant, vous acceptez les présentes conditions. Je peux le modifier, le compléter ou l’interrompre à tout moment. Les informations sont données de bonne foi ; je ne peux garantir qu’elles soient exemptes d’erreur, et les sites externes vers lesquels je renvoie (LinkedIn, GitHub, boutiques d’applications, sites de clients) ont leurs propres conditions.</p>
+    ) : (
+      <p>The site presents my projects. It is free to use, with no sign-up and no account. By browsing it you accept these terms. I may change, extend or take it down at any time. The information is given in good faith; I cannot guarantee it is free of errors, and the external sites I link to (LinkedIn, GitHub, app stores, clients’ sites) have their own terms.</p>
+    )}
+  </section>
+
+  <section class="legal-sec" id="hommages">
+    <h2>3. {fr ? 'Hommages fan-made et propriété intellectuelle' : 'Fan-made tributes and intellectual property'}</h2>
+    {fr ? (
+      <p>L’interface rend hommage à des systèmes existants : la console PlayStation 5, Windows XP, Vista, 7 et 11, macOS Big Sur. Leurs noms, logos, sons, fonds d’écran et icônes appartiennent à leurs propriétaires (Sony Interactive Entertainment, Microsoft Corporation, Apple Inc.). Ce site n’est ni affilié à eux, ni approuvé par eux ; les crédits figurent dans les réglages et le « À propos » de chaque système. Les textes, captures, vidéos et le code des projets présentés m’appartiennent ou appartiennent aux clients concernés : merci de ne pas les reproduire sans accord.</p>
+    ) : (
+      <p>The interface pays tribute to existing systems: the PlayStation 5 console, Windows XP, Vista, 7 and 11, macOS Big Sur. Their names, logos, sounds, wallpapers and icons belong to their owners (Sony Interactive Entertainment, Microsoft Corporation, Apple Inc.). This site is neither affiliated with nor endorsed by them; the credits are in each system’s settings and “About” box. The texts, screenshots, videos and code of the projects shown belong to me or to the clients concerned: please do not reproduce them without permission.</p>
+    )}
+  </section>
+
+  <section class="legal-sec" id="audience">
+    <h2>4. {fr ? 'Mesure d’audience' : 'Audience measurement'}</h2>
+    {fr ? (
+      <p>Je mesure moi-même la fréquentation du site, pour savoir quelles pages sont lues, quel système est le plus utilisé et d’où viennent les visiteurs, et améliorer le site en conséquence. <b>Rien d’autre</b> : pas de publicité, pas de revente, pas de profilage, pas de suivi sur d’autres sites. <b>Aucun service tiers</b> (pas de Google Analytics ni d’outil équivalent) et <b>aucun cookie</b> : les données partent seulement vers mon serveur et seul moi y ai accès.</p>
+    ) : (
+      <p>I measure the site’s audience myself, to know which pages are read, which system is used most and where visitors come from, and to improve the site accordingly. <b>Nothing else</b>: no advertising, no resale, no profiling, no tracking on other sites. <b>No third-party service</b> (no Google Analytics or the like) and <b>no cookie</b>: the data only goes to my own server and only I can see it.</p>
+    )}
+
+    <h3>{fr ? 'Ce qui est mesuré' : 'What is measured'}</h3>
+    <ul>
+      {fr ? (<>
+        <li>l’adresse de la page vue (sans ses paramètres), le système affiché (console, Windows, Mac) et la langue du site ;</li>
+        <li>le profil choisi à l’accueil (Recruteur, Client, Développeur, Joueur) ;</li>
+        <li>le site d’où vous venez (son nom seulement, par exemple « linkedin.com ») et, le cas échéant, le paramètre de campagne du lien (utm) ;</li>
+        <li>le fuseau horaire et la langue de votre navigateur, la taille de l’écran, le type d’appareil, le navigateur et son système (déduits de l’en-tête « user-agent », qui n’est pas conservé) ;</li>
+        <li>le temps réellement passé sur chaque page : seulement quand elle est à l’écran et que vous l’avez touchée depuis moins d’une minute (ou qu’une vidéo avec le son est en cours) ;</li>
+        <li>quelques actions : changer de système, ouvrir un programme dans Windows ou sur le Mac, lancer une bande-annonce, cliquer un lien de contact, un CV ou un lien externe (on note sa destination, pas plus).</li>
+      </>) : (<>
+        <li>the address of the page viewed (without its parameters), the system shown (console, Windows, Mac) and the site’s language;</li>
+        <li>the profile picked on the welcome screen (Recruiter, Client, Developer, Player);</li>
+        <li>the site you came from (its name only, e.g. “linkedin.com”) and, if any, the link’s campaign parameter (utm);</li>
+        <li>your browser’s time zone and language, the screen size, the kind of device, the browser and its system (derived from the “user-agent” header, which is not kept);</li>
+        <li>the time really spent on each page: only while it is on screen and you touched it less than a minute ago (or a video with sound is playing);</li>
+        <li>a few actions: switching systems, opening a program in Windows or on the Mac, playing a trailer, clicking a contact link, a résumé or an external link (its destination is noted, nothing more).</li>
+      </>)}
+    </ul>
+    {fr ? (
+      <p>Je consulte ces données sous forme de statistiques (pages les plus vues, systèmes, sources, appareils, heures…) et de parcours de visite anonymes (les pages d’une visite dans l’ordre, avec l’appareil et la source), sans rien qui permette de savoir qui vous êtes.</p>
+    ) : (
+      <p>I look at this data as statistics (most viewed pages, systems, sources, devices, hours…) and as anonymous visit paths (the pages of one visit in order, with the device and the source), with nothing that tells who you are.</p>
+    )}
+
+    <h3>{fr ? 'Ce qui n’est jamais collecté' : 'What is never collected'}</h3>
+    {fr ? (
+      <p>Votre adresse IP n’est jamais enregistrée : elle sert seulement, en mémoire et le temps de la journée, à freiner les abus et, si votre navigateur ne garde rien, à reconnaître une même visite le jour même (sous forme d’empreinte chiffrée avec une clé changée chaque jour puis oubliée). Ni nom, ni email, ni texte saisi, ni mot de passe, ni position, ni empreinte du navigateur, ni cookie.</p>
+    ) : (
+      <p>Your IP address is never stored: it is only used, in memory and for the day, to curb abuse and, if your browser keeps nothing, to recognise the same visit that day (as a hash keyed with a secret changed every day, then forgotten). No name, no email, no typed text, no password, no location, no browser fingerprint, no cookie.</p>
+    )}
+
+    <h3>{fr ? 'L’identifiant de mesure' : 'The measurement id'}</h3>
+    {fr ? (
+      <p>Pour ne pas compter deux fois la même personne, votre navigateur garde un identifiant tiré au hasard (stockage local « mmc-vid ») : il ne dit rien de vous, n’est lu que par ce site et <b>expire 13 mois au plus après sa création</b> (vos visites ne le prolongent pas). Un second (« mmc-sess ») regroupe les pages d’une même visite, qui se termine après 30 minutes sans activité.</p>
+    ) : (
+      <p>So that the same person is not counted twice, your browser keeps a random id (local storage “mmc-vid”): it says nothing about you, is only read by this site and <b>expires at most 13 months after it was created</b> (your visits do not extend it). A second one (“mmc-sess”) groups the pages of one visit, which ends after 30 minutes without activity.</p>
+    )}
+
+    <h3>{fr ? 'Un comptage honnête' : 'Honest counting'}</h3>
+    <ul>
+      {fr ? (<>
+        <li>les robots (moteurs de recherche, IA, aperçus de liens, navigateurs automatisés) ne sont pas comptés comme visiteurs ;</li>
+        <li>une visite ne compte que si la page a été touchée (clic, toucher, touche, défilement) ou regardée au moins 10 secondes ; les pages préchargées par le navigateur et les onglets ouverts sans être vus ne comptent pas ;</li>
+        <li>une page revue pendant la même visite (rechargement, fenêtre ramenée au premier plan) compte une fois ;</li>
+        <li>mes propres visites ne sont pas comptées.</li>
+      </>) : (<>
+        <li>robots (search engines, AI, link previews, automated browsers) are not counted as visitors;</li>
+        <li>a visit only counts if the page was touched (click, tap, key, scroll) or looked at for at least 10 seconds; pages prerendered by the browser and tabs opened without being seen do not count;</li>
+        <li>a page seen again during the same visit (reload, a window brought back to the front) counts once;</li>
+        <li>my own visits are not counted.</li>
+      </>)}
+    </ul>
+
+    <h3>{fr ? 'Durée de conservation et base légale' : 'Retention and legal basis'}</h3>
+    {fr ? (
+      <p>Les données sont conservées <b>25 mois</b>, puis supprimées automatiquement. Cette mesure repose sur mon intérêt légitime à connaître la fréquentation de mon site (article 6.1.f du RGPD) et respecte les conditions fixées par la CNIL pour les traceurs de mesure d’audience exemptés de consentement : finalité limitée à la mesure d’audience du site pour le seul compte de son éditeur, statistiques anonymes, traceur de 13 mois au plus, conservation de 25 mois au plus, aucune transmission à des tiers, opposition possible à tout moment.</p>
+    ) : (
+      <p>The data is kept for <b>25 months</b>, then deleted automatically. This measurement rests on my legitimate interest in knowing how my site is visited (article 6(1)(f) of the GDPR) and follows the conditions the CNIL (the French data protection authority) sets for audience measurement trackers exempt from consent: purpose limited to measuring this site’s audience for its publisher only, anonymous statistics, a tracker of 13 months at most, retention of 25 months at most, no transfer to third parties, and the right to object at any time.</p>
+    )}
+
+    <div class="legal-opt" data-stats-opt>
+      <div>
+        <b data-opt-state>{fr ? 'Mesure d’audience active sur ce navigateur' : 'Audience measurement is on in this browser'}</b>
+        <small data-opt-sub>{fr ? 'Vous pouvez la refuser : plus rien ne sera envoyé depuis ce navigateur et ses identifiants seront effacés.' : 'You can refuse it: nothing more will be sent from this browser and its ids will be erased.'}</small>
+      </div>
+      <button class="pill" type="button" data-opt-btn
+        data-on={fr ? 'Ne pas être compté' : 'Don’t count me'}
+        data-off={fr ? 'Accepter d’être compté' : 'Allow counting'}
+        data-state-on={fr ? 'Mesure d’audience active sur ce navigateur' : 'Audience measurement is on in this browser'}
+        data-state-off={fr ? 'Vous avez refusé la mesure d’audience' : 'You refused audience measurement'}
+        data-state-gpc={fr ? 'Votre navigateur envoie « Global Privacy Control » : rien n’est mesuré' : 'Your browser sends Global Privacy Control: nothing is measured'}
+        data-sub-on={fr ? 'Vous pouvez la refuser : plus rien ne sera envoyé depuis ce navigateur et ses identifiants seront effacés.' : 'You can refuse it: nothing more will be sent from this browser and its ids will be erased.'}
+        data-sub-off={fr ? 'Rien n’est envoyé depuis ce navigateur. Le choix est gardé dans son stockage local (« mmc-stats-off »).' : 'Nothing is sent from this browser. The choice is kept in its local storage (“mmc-stats-off”).'}
+      >{fr ? 'Ne pas être compté' : 'Don’t count me'}</button>
+    </div>
+    <p class="legal-note">{fr ? 'Le même choix existe dans les Réglages de la console. Si votre navigateur envoie le signal « Global Privacy Control », il est respecté et rien n’est mesuré.' : 'The same choice is in the console’s Settings. If your browser sends the “Global Privacy Control” signal, it is honoured and nothing is measured.'}</p>
+  </section>
+
+  <section class="legal-sec">
+    <h2>5. {fr ? 'Stockage local et préférences' : 'Local storage and preferences'}</h2>
+    {fr ? (
+      <p>Le site garde aussi vos préférences dans votre navigateur (stockage local) : le son, les animations réduites, le système choisi, le profil choisi, les bandes-annonces, la progression dans les jeux, les derniers projets ouverts. Ces réglages servent seulement au fonctionnement du site et ne quittent pas votre appareil (seuls le système et le profil choisis figurent dans la mesure d’audience ci-dessus). Vous pouvez les effacer depuis les Réglages ou depuis votre navigateur.</p>
+    ) : (
+      <p>The site also keeps your preferences in your browser (local storage): sound, reduced motion, the system chosen, the profile picked, trailers, your progress in the games, the projects opened last. They only make the site work and never leave your device (only the system and profile picked are part of the audience measurement above). You can clear them in Settings or in your browser.</p>
+    )}
+  </section>
+
+  <section class="legal-sec" id="droits">
+    <h2>6. {fr ? 'Vos droits' : 'Your rights'}</h2>
+    {fr ? (
+      <p>Vous disposez des droits d’accès, de rectification, d’effacement, de limitation et d’opposition sur les données vous concernant (RGPD). Comme je ne sais pas qui vous êtes, joignez à votre demande l’identifiant de mesure de ce navigateur, ci-dessous, en écrivant à <a href={`mailto:${mail}`}>{mail}</a>. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
+    ) : (
+      <p>You have the rights of access, rectification, erasure, restriction and objection over the data about you (GDPR). Since I do not know who you are, include this browser’s measurement id, below, in your request, sent to <a href={`mailto:${mail}`}>{mail}</a>. You may also complain to the CNIL (cnil.fr).</p>
+    )}
+    <p class="legal-id">{fr ? 'Identifiant de mesure de ce navigateur :' : 'This browser’s measurement id:'} <code data-vid data-none={fr ? 'aucun' : 'none'}>{fr ? 'aucun' : 'none'}</code></p>
+  </section>
+
+  <section class="legal-sec">
+    <h2>7. {fr ? 'Droit applicable' : 'Governing law'}</h2>
+    <p>{fr ? 'Les présentes conditions sont régies par le droit français.' : 'These terms are governed by French law.'}</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>© {new Date().getFullYear()} {person.name} · {u.footer}</span>
+  <span><a href={paths.legal[other]} hreflang={other} lang={other}>{u.otherLang}</a> · <a href={paths.home[lang]}>{u.back}</a></span>
+</footer>
+<BottomTabs lang={lang} />
+<QuickMenu lang={lang} otherHref={paths.legal[other]} />
+<SearchPanel lang={lang} />
+<SettingsPanel lang={lang} otherHref={paths.legal[other]} />
+<div id="curtain" />
+<script type="application/json" id="page-data" set:html={JSON.stringify({ lang, home: paths.home[lang] })} />
+<script>
+  import { initSystemPage } from '../scripts/system';
+  import { statsRefused, refuseStats, gpc } from '../scripts/stats';
+  initSystemPage();
+  // the switch: refuse or allow the measurement from this browser, and show its id (the one to quote in a request)
+  const box = document.querySelector<HTMLElement>('[data-stats-opt]');
+  const btn = box?.querySelector<HTMLButtonElement>('[data-opt-btn]');
+  const state = box?.querySelector<HTMLElement>('[data-opt-state]');
+  const sub = box?.querySelector<HTMLElement>('[data-opt-sub]');
+  const vidEl = document.querySelector<HTMLElement>('[data-vid]');
+  const sync = () => {
+    if (!btn || !state || !sub) return;
+    const off = statsRefused();
+    btn.textContent = (off ? btn.dataset.off : btn.dataset.on) || '';
+    state.textContent = (gpc() ? btn.dataset.stateGpc : off ? btn.dataset.stateOff : btn.dataset.stateOn) || '';
+    sub.textContent = (off ? btn.dataset.subOff : btn.dataset.subOn) || '';
+    btn.hidden = gpc();
+    btn.setAttribute('aria-pressed', String(off));
+    let vid = '';
+    try { vid = (localStorage.getItem('mmc-vid') || '').split('.')[0]; } catch {}
+    if (vidEl) vidEl.textContent = vid || vidEl.dataset.none || '';
+  };
+  btn?.addEventListener('click', () => { refuseStats(!statsRefused()); sync(); });
+  sync();
+</script>

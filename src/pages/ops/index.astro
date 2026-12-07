@@ -1,0 +1,150 @@
+---
+// /ops/: the private audience dashboard. Caddy asks for the password before serving this page or its numbers
+// (deploy/Caddyfile.ps5, deploy/deploy.sh); the numbers come from deploy/stats/server.mjs. Never indexed, never measured:
+// opening it marks this device as the owner's, so its visits are not counted (src/scripts/stats.ts).
+import '@fontsource-variable/outfit';
+import '../../styles/ops.css';
+import { projects } from '../../data/projects';
+
+// labels the dashboard shows instead of raw addresses
+const names = Object.fromEntries(projects.map((p) => [p.slug, p.name]));
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ops · Audience</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#05070c" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="ops-top">
+      <div class="ops-brand">
+        <span class="ops-logo" aria-hidden="true">MMC</span>
+        <div><h1>Audience</h1><p>Vrais visiteurs seulement · <a href="/cgu/#audience">comment c’est compté</a></p></div>
+      </div>
+      <div class="ops-bar">
+        <div class="ops-range" role="radiogroup" aria-label="Période">
+          <button type="button" role="radio" data-range="today">Aujourd’hui</button>
+          <button type="button" role="radio" data-range="7">7 j</button>
+          <button type="button" role="radio" data-range="30">30 j</button>
+          <button type="button" role="radio" data-range="90">90 j</button>
+          <button type="button" role="radio" data-range="365">12 mois</button>
+          <button type="button" role="radio" data-range="all">Tout</button>
+        </div>
+        <span class="ops-live" data-live-pill><i aria-hidden="true"></i><b data-live-n>0</b> en ligne</span>
+      </div>
+    </header>
+
+    <main class="ops" data-ops>
+      <p class="ops-msg" data-msg hidden></p>
+
+      <section class="kpis" data-kpis aria-label="Chiffres clés"></section>
+
+      <section class="card wide">
+        <div class="card-h"><h2>Visiteurs et visites</h2><span class="legend" data-series-legend></span></div>
+        <div class="chart" data-series></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Systèmes</h2><small>visites qui l’ont utilisé · temps passé dedans</small></div>
+        <div data-systems></div>
+        <h3>Arrivée sur</h3>
+        <div data-landing></div>
+        <h3>Changements de système</h3>
+        <div data-switches></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Profils choisis</h2><small>visiteurs</small></div>
+        <div data-profiles></div>
+        <h3>Écartés, jamais comptés</h3>
+        <div data-filtered></div>
+      </section>
+
+      <section class="card wide">
+        <div class="card-h"><h2>Pages</h2><small>vues une fois par visite · temps moyen par vue</small></div>
+        <div data-pages></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Projets</h2><small>FR et EN réunis, toutes les façons de l’ouvrir</small></div>
+        <div data-projects></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Sources</h2><small>visites</small></div>
+        <div data-sources></div>
+        <h3>Campagnes (utm)</h3>
+        <div data-campaigns></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Programmes ouverts</h2><small>Windows et Mac</small></div>
+        <div data-apps></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Contact et sorties</h2><small>clics · visiteurs</small></div>
+        <div data-outs></div>
+        <h3>Bandes-annonces lancées</h3>
+        <div data-plays></div>
+      </section>
+
+      <section class="card wide">
+        <div class="card-h"><h2>Quand</h2><small>début des visites, à votre heure</small></div>
+        <div data-heat></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Appareils</h2></div>
+        <div data-devices></div>
+        <h3>Navigateurs</h3>
+        <div data-browsers></div>
+        <h3>Systèmes des visiteurs</h3>
+        <div data-oses></div>
+        <h3>Largeur d’écran</h3>
+        <div data-screens></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>D’où</h2><small>fuseau horaire du navigateur</small></div>
+        <div data-zones></div>
+        <h3>Langue du site</h3>
+        <div data-langs></div>
+        <h3>Langue du navigateur</h3>
+        <div data-blangs></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Entrées</h2><small>première page de la visite</small></div>
+        <div data-entries></div>
+        <h3>Sorties</h3>
+        <div data-exits></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>En ce moment</h2><small>actifs ces 5 dernières minutes</small></div>
+        <div data-live></div>
+      </section>
+
+      <section class="card wide">
+        <div class="card-h"><h2>Dernières visites</h2><small>parcours anonymes, les plus récents d’abord</small></div>
+        <div data-journeys></div>
+      </section>
+
+      <footer class="ops-foot">
+        <span data-updated></span>
+        <label class="ops-me"><input type="checkbox" data-me checked /> Ne jamais compter cet appareil</label>
+      </footer>
+    </main>
+    <div class="tip" data-tip role="tooltip" hidden></div>
+    <script type="application/json" id="ops-names" set:html={JSON.stringify(names)} />
+    <script>
+      import '../../scripts/ops';
+    </script>
+  </body>
+</html>

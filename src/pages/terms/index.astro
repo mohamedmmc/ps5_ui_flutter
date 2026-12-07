@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import LegalPage from '../../components/LegalPage.astro';
+import { t, paths } from '../../i18n';
+import { ogPath } from '../../lib/seo';
+const lang = 'en';
+const u = t(lang);
+---
+<Base lang={lang} title={`${u.legalTitle} · Mohamed Melek Chtourou`} description={u.legalDesc} path={paths.legal[lang]} altPath={paths.legal.fr} ogImage={ogPath('home-en')} bodyClass="system">
+  <LegalPage lang={lang} />
+</Base>

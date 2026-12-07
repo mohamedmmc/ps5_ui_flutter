@@ -81,7 +81,8 @@ const osStats = {
         // Which system runs this visit: the console (default), Windows (XP, Vista, 7, 11) or macOS Big Sur (fan-made tributes). ?os= picks one and
         // remembers it. Under XP or the Mac the console stays in the page (crawlers, no-JS) but is never painted: src/scripts/os.ts mounts the system.
         var os = 'console';
-        try {
+        // The terms are always a plain page, so they can be read from any system.
+        if (!/^\/(cgu|terms)\//.test(p)) try {
           var q = (/[?&]os=(console|xp|vista|seven|eleven|mac)(?:&|$)/.exec(location.search) || [])[1];
           if (q) localStorage.setItem('mmc-os', q);
           var m = localStorage.getItem('mmc-os');
@@ -112,6 +113,7 @@ const osStats = {
     <script type="application/json" id="os-stats" set:html={JSON.stringify(osStats)} />
     <script>
       import '../scripts/os';
+      import '../scripts/stats';
     </script>
   </body>
 </html>

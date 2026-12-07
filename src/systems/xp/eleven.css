@@ -391,11 +391,14 @@
 .xl11-hint { margin-top: 10px; padding: 2px 6px; border: 0; background: none; color: #fff; font-size: 12px; font-family: inherit; text-decoration: underline; cursor: pointer; opacity: 0.9; }
 #xp .xl11-hint { margin-top: 10px; }
 .xl11-note { min-height: 18px; max-width: 320px; margin: 10px 0 0; font-size: 13px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
-.xl11 .xl-msg { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 18px 0 0; font-weight: 400; font-size: 18px; font-family: inherit; }
+/* « Bienvenue » takes the place of the button, right under the name (signIn11 sets its top); the dots hang on its left
+   and an empty twin balances them on the right, so the word itself stays centred under the name. */
+.xl11 .xl-msg { position: absolute; left: 0; right: 0; max-width: none; display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0; font-weight: 400; font-size: 18px; font-family: inherit; }
+.xl11 .xl-msg::after { content: ''; width: 28px; flex: none; }
 .xl11 .xl-msg:empty { display: none; }
 .xl11 .xl-msg .w-dots { width: 28px; height: 28px; }
 .xl11.picking .xl11-go, .xl11.picking .xl11-pw, .xl11.picking .xl11-hint, .xl11.picking .xl11-note, .xl11.picking .xl-users, .xl11.picking .xl11-sub { visibility: hidden; }
-.xl11 .xl-users { position: absolute; left: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 2px; max-height: 50%; overflow: auto; padding: 0; }
+.xl11 .xl-users { position: absolute; left: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: stretch; gap: 2px; max-height: 50%; overflow: auto; padding: 0; }
 .xl11 .xl-user { display: flex; align-items: center; gap: 12px; width: 220px; padding: 6px 10px; border: 0; border-radius: 4px; background: none; color: #fff; text-align: left; cursor: pointer; }
 .xl11 .xl-user:hover, .xl11 .xl-user:focus-visible { background: rgba(255, 255, 255, 0.12); outline: none; }
 .xl11 .xl-user.on { background: rgba(255, 255, 255, 0.2); }
@@ -513,11 +516,16 @@
   .s11-list { flex-direction: row; flex-wrap: wrap; }
   .s11-main { overflow: visible; padding: 8px 12px 18px; }
   .s11-hero { flex-wrap: wrap; }
+  /* the PC's name keeps its line beside the picture; the Windows Update card goes under them, full width, as Settings does when narrow */
+  .s11-hero > div { flex: 1 1 140px; }
+  .s11-hero .s11-hero-r { flex: 1 1 100% !important; }
   .s11-pc { width: 132px; height: 84px; }
   .xl11-av, .xl11-av img { width: 128px; height: 128px; }
   .xl11-c { top: 40%; }
-  .xl11 .xl-users { left: 8px; bottom: 8px; max-height: 30%; }
-  .xl11 .xl-user { width: auto; }
+  /* every account on one column of the same width (the longest name's), small enough for all five to show */
+  .xl11 .xl-users { left: 8px; bottom: 8px; max-height: 36%; padding: 0; align-items: stretch; }
+  .xl11 .xl-user { width: auto; gap: 10px; padding: 4px 14px 4px 6px; }
+  .xl11 .xl-av, .xl11 .xl-av img { width: 32px; height: 32px; }
   .wtb-pop { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ws-eleven.in { animation: none; } }

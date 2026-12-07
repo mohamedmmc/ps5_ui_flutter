@@ -5,7 +5,7 @@
 // that project. Loaded by hand (not `import './xp.css'`), so Astro does not hoist it into every console page.
 import xpCss from './xp.css?url';
 import { unlock } from '../../scripts/sound';
-import { pageLang, sessionKey, type SystemId } from '../registry';
+import { pageLang, sessionKey, stat, type SystemId } from '../registry';
 import { logoffDialog, msgbox, shutdownDialog } from './dialogs';
 import { createDesktop } from './desktop';
 import { overrideIcons } from './icons';
@@ -195,6 +195,7 @@ export async function mountXp() {
     const [kind, ...rest] = target.split(':');
     const arg = rest[0] ?? '';
     const tail = rest.join(':');
+    stat('open', kind, kind === 'url' ? tail : arg);
     switch (kind) {
       case 'project': {
         const p = bySlug(arg);

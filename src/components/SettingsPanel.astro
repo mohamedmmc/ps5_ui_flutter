@@ -2,7 +2,7 @@
 // Settings (gear in the top bar): sound, language, reduced motion, trailers, saved data, system information.
 import Icon from './Icon.astro';
 import { projects, type Lang } from '../data/projects';
-import { t } from '../i18n';
+import { t, paths } from '../i18n';
 
 interface Props { lang: Lang; otherHref: string }
 const { lang, otherHref } = Astro.props;
@@ -25,6 +25,8 @@ const built = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', yea
       <li><button class="set-row" type="button" data-set="trailer" aria-pressed="true"><span class="si"><Icon name="play" /></span><span class="set-t"><b>{u.setTrailer}</b><small>{u.setTrailerSub}</small></span><span class="sw" aria-hidden="true" /></button></li>
       <li><button class="set-row" type="button" data-reset data-l0={u.setResetBtn} data-l1={u.setResetConfirm} data-l2={u.setResetDone}><span class="si"><Icon name="restart" /></span><span class="set-t"><b>{u.setReset}</b><small>{u.setResetSub}</small></span><span class="sv" data-reset-label>{u.setResetBtn}</span></button></li>
       <li><button class="set-row" type="button" data-switch-os><span class="si"><Icon name="power" /></span><span class="set-t"><b>{u.setOs}</b><small>{u.setOsSub}</small></span><span class="sv">Console<Icon name="right" /></span></button></li>
+      <li><button class="set-row" type="button" data-set="stats" aria-pressed="true" data-gpc={u.setStatsGpc}><span class="si"><Icon name="chart" /></span><span class="set-t"><b>{u.setStats}</b><small data-stats-sub>{u.setStatsSub}</small></span><span class="sw" aria-hidden="true" /></button></li>
+      <li><a class="set-row" href={paths.legal[lang]}><span class="si"><Icon name="doc" /></span><span class="set-t"><b>{u.setLegal}</b><small>{u.setLegalSub}</small></span><span class="sv"><Icon name="right" /></span></a></li>
       <li><div class="set-row info"><span class="si"><Icon name="info" /></span><span class="set-t"><b>{u.setSystem}</b><small>{u.setSystemSub}</small></span><span class="sv">{u.setVersion} {version}</span></div></li>
     </ul>
     <p class="set-foot">{u.setVersion} {version} · {built} · {projects.length} {u.searchGames.toLowerCase()}</p>

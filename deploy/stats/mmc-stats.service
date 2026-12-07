@@ -1,0 +1,26 @@
+# Installed by deploy/deploy.sh (ps5_ui_flutter repo): edit there, not here.
+[Unit]
+Description=mmc-stats - audience measurement of mohamedmelekchtourou.com (beacon /api/p, dashboard /ops/)
+After=network.target
+
+[Service]
+Type=simple
+User=debian
+WorkingDirectory=/var/www/mmc-stats
+Environment=PORT=3410
+Environment=HOST=127.0.0.1
+Environment=NODE_ENV=production
+# One JSON line per event, by day, out of the folder rsync replaces: systemd creates it for the user.
+StateDirectory=mmc-stats
+Environment=DATA_DIR=/var/lib/mmc-stats
+ExecStart=/usr/bin/node /var/www/mmc-stats/server.mjs
+Restart=always
+RestartSec=2
+ProtectSystem=full
+NoNewPrivileges=true
+# The VPS hosts other sites: the counter cannot crowd them.
+MemoryMax=200M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target

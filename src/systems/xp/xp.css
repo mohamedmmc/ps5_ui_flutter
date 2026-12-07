@@ -65,10 +65,11 @@
 .xl-nm b { display: block; font: 700 17px/1.2 Tahoma, Verdana, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 40, 0.3); }
 .xl-nm small { display: block; font-size: 12px; opacity: 0.9; margin-top: 2px; }
 .xl.picking .xl-user:not(.picked) { opacity: 0; pointer-events: none; }
-/* « Mohamed »: the password box under the name, a green arrow and the « ? » of the hint */
+/* « Mohamed »: the password box under the name, a green arrow and the « ? » of the hint.
+   73px = the row's 7px padding + the 52px framed picture + the 14px gap: the box starts exactly where the name does. */
 .xl-adm { display: flex; flex-direction: column; gap: 6px; width: min(340px, 100%); }
 .xl-adm .xl-user { width: 100%; }
-.xl-pw { display: flex; align-items: center; gap: 6px; margin-left: 70px; animation: xpFade 0.25s; }
+.xl-pw { display: flex; align-items: center; gap: 6px; margin-left: 73px; animation: xpFade 0.25s; }
 .xl-pw input { width: 170px; height: 24px; padding: 0 6px; border: 1px solid #1c3e8c; border-radius: 3px; background: #fff; color: #000; font: 13px Tahoma, sans-serif; box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.18); }
 .xl-pw input::placeholder { color: #8c97ad; font-size: 11px; }
 .xl-go, .xl-q { width: 24px; height: 24px; flex: none; border: 1px solid #fff; border-radius: 4px; cursor: pointer; box-shadow: 1px 1px 2px rgba(0, 0, 40, 0.35); }
@@ -76,7 +77,7 @@
 .xl-go::after { content: ''; position: absolute; inset: 0; background: no-repeat center / 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1 7h10M7 3l4 4-4 4' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .xl-q { background: linear-gradient(180deg, #5d8cf0, #1f4fc6); color: #fff; font: 700 14px/1 Tahoma, sans-serif; }
 .xl-go:hover, .xl-q:hover, .xl-go:focus-visible, .xl-q:focus-visible { border-color: #f9c33e; outline: none; }
-.xl-pw-msg { max-width: 300px; margin: 0 0 0 70px; font-size: 12px; line-height: 1.35; text-shadow: 0 1px 2px rgba(0, 0, 40, 0.35); }
+.xl-pw-msg { max-width: min(300px, calc(100% - 73px)); margin: 0 0 0 73px; font-size: 12px; line-height: 1.35; text-shadow: 0 1px 2px rgba(0, 0, 40, 0.35); }
 .xl-pw-msg:empty { display: none; }
 .xl.picking .xl-pw, .xl.picking .xl-pw-msg { visibility: hidden; }
 .xl-bot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 clamp(14px, 3vw, 40px); background: #00309c; }
@@ -584,6 +585,12 @@
   .xp-start { padding-right: 16px; }
   .xp-start span { font-size: 17px; }
   .xp-tray { padding: 0 6px; }
+  /* XP on a phone: the notification area tightens (the wireless icon stays in Control Panel › Network Connections)
+     and the task strip scrolls sideways, so a second or third window keeps a whole, reachable button. */
+  #xp.w-xp .xp-tray { gap: 2px; }
+  #xp.w-xp .xp-tray .xp-wifi { display: none; }
+  #xp.w-xp .xp-tasks { overflow-x: auto; scrollbar-width: none; }
+  #xp.w-xp .xp-tasks::-webkit-scrollbar { display: none; }
   .xp-icons { inset: 10px 8px; grid-template-rows: repeat(auto-fill, 92px); grid-auto-columns: 86px; gap: 4px 2px; }
   .xp-ic { width: 86px; padding: 6px 2px; gap: 5px; }
   .xp-ic-img { width: 40px; height: 40px; }
@@ -605,6 +612,8 @@
   .xw-split .xw-doc { flex: none; overflow: visible; }
   .xtp { order: 2; flex: none; width: auto; overflow: visible; }
   .xw-max { display: none; }
+  /* a maximized window fills the phone, even when its program asks for a wider minimum (Settings 420px, Outlook 380px...) */
+  #xp .xw.max { min-width: 0 !important; }
   .xpj { padding: 14px; }
   .xpj-head { flex-wrap: wrap; }
   .xpj-metric { margin-left: 0; }
@@ -635,7 +644,6 @@
   .xl-msg.big { font-size: 40px; }
   .xl-users { padding: 0 12px; align-items: center; }
   .xl-user { border-radius: 9px; }
-  .xl-pw, .xl-pw-msg { margin-left: 0; align-self: center; text-align: center; }
   .xl-bot { flex-direction: column; justify-content: center; gap: 4px; padding: 10px; }
   .xl-hint { text-align: center; font-size: 11px; }
   .xb .xp-brand { transform: scale(0.75); }

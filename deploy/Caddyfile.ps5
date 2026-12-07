@@ -63,6 +63,16 @@ mohamedmelekchtourou.com {
   @index path_regexp idx ^(.*/)index\.html$
   redir @index {re.idx.1} permanent
 
+  # Audience measurement (deploy/stats/server.mjs, service mmc-stats on 127.0.0.1:3410): every page's beacon, and the
+  # private dashboard /ops/, which asks for the password before its page or its numbers (user « mmc »; the hash is put
+  # here by deploy.sh from .env.ops, never committed).
+  @ops path /ops /ops/*
+  basic_auth @ops {
+    mmc __OPS_HASH__
+  }
+  reverse_proxy /api/p 127.0.0.1:3410
+  reverse_proxy /ops/api/* 127.0.0.1:3410
+
   # Files: directories serve their index.html (and /foo -> /foo/), never a listing; no dotfiles.
   file_server {
     hide .*

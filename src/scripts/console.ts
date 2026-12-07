@@ -622,6 +622,7 @@ export function initConsole() {
         sfx.logon();
         // One visitor for both systems: XP's welcome screen preselects it, the profile menu names it.
         try { localStorage.setItem('mmc-visitor', prof.id); } catch {}
+        dispatchEvent(new CustomEvent('mmc-stat', { detail: { n: 'profile', a: prof.id } }));
         $$('[data-visitor-now]').forEach((s) => (s.textContent = prof.label));
       }
       items[idx]?.focus({ preventScroll: true });

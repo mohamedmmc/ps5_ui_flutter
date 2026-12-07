@@ -1,5 +1,8 @@
 #!/bin/sh
-# Publish the portfolio on the VPS: build, upload dist/ to /var/www/ps5, (re)install the Caddy site block, reload.
+# Publish the portfolio on the VPS: build, upload dist/ to /var/www/ps5, (re)install the audience counter (service
+# mmc-stats, deploy/stats/) and the Caddy site block, reload.
+# The private dashboard /ops/ asks for user « mmc » and the password in .env.ops (OPS_PASSWORD=..., git-ignored): the
+# first deploy creates it with a random password; change it there and deploy again.
 # Usage: sh deploy/deploy.sh            (host from ~/.ssh/config, default `mmc`; override with DEPLOY_HOST=...)
 # The Caddy block lives between markers in /etc/caddy/Caddyfile: only that block is replaced, the rest is kept.
 # The Caddyfile is backed up first, the new one is validated, and the backup is restored if validation fails.
@@ -9,12 +12,19 @@ HOST=${DEPLOY_HOST:-mmc}
 DIR=/var/www/ps5
 NODE=${NODE:-node}
 
+# the /ops/ password: kept in .env.ops (git-ignored), hashed by the server's own caddy at each deploy
+[ -f .env.ops ] || { printf 'OPS_PASSWORD=%s\n' "$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 24)" > .env.ops; chmod 600 .env.ops; echo "== /ops/ password created in $(pwd)/.env.ops (user: mmc)"; }
+OPS_PASSWORD=$(sed -n 's/^OPS_PASSWORD=//p' .env.ops | head -1)
+[ -n "$OPS_PASSWORD" ] || { echo "OPS_PASSWORD missing in .env.ops"; exit 1; }
+
 echo "== build"
 "$NODE" node_modules/astro/bin/astro.mjs build >/dev/null
 CSP=$(sed -n 's/.*Content-Security-Policy "\([^"]*\)".*/\1/p' dist/.htaccess | head -1)
 [ -n "$CSP" ] || { echo "No CSP found in dist/.htaccess"; exit 1; }
 BLOCK=$(mktemp)
-sed "s|__CSP__|$CSP|" deploy/Caddyfile.ps5 > "$BLOCK"
+OPS_HASH=$(printf '%s\n%s\n' "$OPS_PASSWORD" "$OPS_PASSWORD" | ssh "$HOST" caddy hash-password 2>/dev/null | tail -1)
+case "$OPS_HASH" in '$2'*) ;; *) echo "Could not hash the /ops/ password on $HOST"; exit 1;; esac
+sed -e "s|__CSP__|$CSP|" -e "s|__OPS_HASH__|$OPS_HASH|" deploy/Caddyfile.ps5 > "$BLOCK"
 
 echo "== upload to $HOST:$DIR"
 ssh "$HOST" "sudo mkdir -p $DIR && sudo chown \$(whoami): $DIR"
@@ -33,6 +43,19 @@ fi
 rm -f "$LIST"
 scp -q "$BLOCK" "$HOST:/tmp/ps5.caddy"
 rm -f "$BLOCK"
+
+echo "== audience counter (mmc-stats)"
+ssh "$HOST" "sudo mkdir -p /var/www/mmc-stats && sudo chown \$(whoami): /var/www/mmc-stats"
+rsync -az deploy/stats/server.mjs "$HOST:/var/www/mmc-stats/"
+scp -q deploy/stats/mmc-stats.service "$HOST:/tmp/mmc-stats.service"
+ssh "$HOST" 'set -eu
+sudo install -m 644 /tmp/mmc-stats.service /etc/systemd/system/mmc-stats.service
+rm -f /tmp/mmc-stats.service
+sudo systemctl daemon-reload
+sudo systemctl enable --quiet mmc-stats
+sudo systemctl restart mmc-stats
+sleep 1
+curl -fsS http://127.0.0.1:3410/ops/api/health >/dev/null && echo "mmc-stats running" || { sudo journalctl -u mmc-stats -n 20 --no-pager; exit 1; }'
 
 echo "== caddy"
 ssh "$HOST" 'set -eu

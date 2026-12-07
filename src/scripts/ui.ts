@@ -2,6 +2,7 @@
 // scroll reveals and the way back to the console.
 import { svg } from '../lib/icons';
 import { isMuted, setMuted, sfx, unlock, warmConsole } from './sound';
+import { gpc, refuseStats, statsRefused } from './stats';
 
 export const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T | null;
 export const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
@@ -396,6 +397,13 @@ export function settingsPanel(): Panel {
   const sync = () => {
     $$('[data-set="calm"]', el).forEach((b) => b.setAttribute('aria-pressed', String(html.classList.contains('calm'))));
     $$('[data-set="trailer"]', el).forEach((b) => b.setAttribute('aria-pressed', String(trailersOn())));
+    // the audience measurement: on unless refused here or in the terms; Global Privacy Control turns it off for good
+    $$<HTMLButtonElement>('[data-set="stats"]', el).forEach((b) => {
+      b.setAttribute('aria-pressed', String(!statsRefused() && !gpc()));
+      b.disabled = gpc();
+      const sub = $('[data-stats-sub]', b);
+      if (sub && gpc()) sub.textContent = b.dataset.gpc || '';
+    });
   };
   sync();
   $$<HTMLButtonElement>('[data-set]', el).forEach((b) =>
@@ -403,6 +411,7 @@ export function settingsPanel(): Panel {
       unlock();
       if (b.dataset.set === 'calm') { const on = !html.classList.contains('calm'); html.classList.toggle('calm', on); store('mmc-calm', on ? '1' : null); }
       if (b.dataset.set === 'trailer') { const on = !trailersOn(); store('mmc-trailer', on ? null : '0'); dispatchEvent(new CustomEvent('mmc-trailer', { detail: on })); }
+      if (b.dataset.set === 'stats') refuseStats(!statsRefused());
       sfx.move(); sync();
     }),
   );
