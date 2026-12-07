@@ -22,7 +22,7 @@ export const mediaUi = {
   fr: {
     label: 'Fonds animés, quatre mondes', roledesc: 'carrousel', choose: 'Choisir un monde', prev: 'Monde précédent', next: 'Monde suivant',
     kickerMac: 'Fond animé pour macOS', use: 'Utiliser ce fond', useMac: 'Sur mon Mac', useMacSub: 'Le télécharger et l’installer', useMacNo: 'Montré ici, pas distribué',
-    useXp: 'Sur Windows XP', useXpSub: 'Redémarrer sur XP avec ce fond', useMacos: 'Sur Mac OS X', useMacosSub: 'Redémarrer sur le Mac (2007) avec ce fond', jump: 'Aller à',
+    useXp: 'Sur Windows XP', useXpSub: 'Redémarrer sur XP avec ce fond', useMacos: 'Sur macOS Big Sur', useMacosSub: 'Redémarrer sur le Mac (2021) avec ce fond', jump: 'Aller à',
     trailers: 'Bandes-annonces', trailersSub: 'Les vraies images des apps, avec la voix et la musique. Chaque film se termine devant la porte de son jeu.',
     videosSub: 'Les enregistrements d’écran des projets, rangés par jeu.', openGame: 'Ouvrir le jeu', openX: 'Ouvrir {t}',
     music: 'Bandes originales', musicSub: 'Les musiques des bandes-annonces, les mêmes que dans le Winamp de Windows XP.', listen: 'Écouter {t}', pauseX: 'Mettre {t} en pause',
@@ -59,7 +59,7 @@ export const mediaUi = {
   en: {
     label: 'Animated wallpapers, four worlds', roledesc: 'carousel', choose: 'Choose a world', prev: 'Previous world', next: 'Next world',
     kickerMac: 'Animated wallpaper for macOS', use: 'Use this wallpaper', useMac: 'On my Mac', useMacSub: 'Download and install it', useMacNo: 'Shown here, not handed out',
-    useXp: 'On Windows XP', useXpSub: 'Restart on XP with it', useMacos: 'On Mac OS X', useMacosSub: 'Restart on the Mac (2007) with it', jump: 'Jump to',
+    useXp: 'On Windows XP', useXpSub: 'Restart on XP with it', useMacos: 'On macOS Big Sur', useMacosSub: 'Restart on the Mac (2021) with it', jump: 'Jump to',
     trailers: 'Trailers', trailersSub: 'Real footage of the apps, with voice and music. Each one ends at the door of its game.',
     videosSub: 'Screen recordings of the projects, sorted by game.', openGame: 'Open the game', openX: 'Open {t}',
     music: 'Original soundtracks', musicSub: 'The music of the trailers, the same as in Windows XP’s Winamp.', listen: 'Play {t}', pauseX: 'Pause {t}',

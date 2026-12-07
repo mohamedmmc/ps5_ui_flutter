@@ -592,7 +592,7 @@ function initDownload(D: StageData, stage: Stage): (k: number) => void {
   return open;
 }
 
-/* ---------- « Utiliser ce fond »: on my Mac (the download dialog), on Windows XP or Mac OS X (its wallpaper, then a restart) ---------- */
+/* ---------- « Utiliser ce fond »: on my Mac (the download dialog), on Windows XP or macOS Big Sur (its wallpaper, then a restart) ---------- */
 
 function initUse(D: StageData, stage: Stage, openMac: (k: number) => void) {
   const btn = $<HTMLButtonElement>('[data-mw-use]', stage.el);

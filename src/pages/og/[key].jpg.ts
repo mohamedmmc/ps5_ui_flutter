@@ -84,7 +84,7 @@ async function projectCard(p: Project, lang: Lang) {
   });
 }
 
-/** The three systems of the site, drawn small (no screenshot): the console (2026), Windows XP (2005), Mac OS X (2007). */
+/** The three systems of the site, drawn small (no screenshot): the console (2026), Windows (XP 2005 to 11 2021), macOS Big Sur (2021). */
 const SW = 196, SH = 122;
 const frame = (body: string, defs = '') => Buffer.from(`<svg width="${SW}" height="${SH}" xmlns="http://www.w3.org/2000/svg"><defs>${defs}<clipPath id="c"><rect width="${SW}" height="${SH}" rx="10"/></clipPath></defs><g clip-path="url(#c)">${body}</g><rect x=".75" y=".75" width="${SW - 1.5}" height="${SH - 1.5}" rx="9.5" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5"/></svg>`);
 async function systemScreens(lang: Lang) {
@@ -101,7 +101,7 @@ async function systemScreens(lang: Lang) {
     `<rect width="${SW}" height="${SH}" fill="url(#mb)"/><ellipse cx="70" cy="80" rx="80" ry="22" fill="#ff76d6" opacity=".45" filter="url(#bl)"/><ellipse cx="130" cy="58" rx="70" ry="18" fill="#9660ff" opacity=".6" filter="url(#bl)"/><rect x="0" y="0" width="${SW}" height="9" fill="#f0f0f0" opacity=".92"/><path d="M8 2.2c.9-.6 2-.1 2 .1-.8.6-.8 1.9.1 2.4-.4 1-.9 1.7-1.5 1.7-.4 0-.6-.2-1-.2s-.6.2-1 .2c-.7 0-1.6-1.4-1.6-2.7 0-1.6 1.6-2 2.4-1.5z" fill="#333"/><rect x="16" y="3" width="16" height="3" rx="1.5" fill="#333" opacity=".8"/><rect x="36" y="3" width="12" height="3" rx="1.5" fill="#333" opacity=".45"/><rect x="40" y="104" width="116" height="12" rx="2" fill="#fff" opacity=".35"/>${['#4aa3ff', '#2b2f36', '#e9eef5', '#111', '#3da543', '#9aa1a9'].map((c, i) => `<rect x="${46 + i * 18}" y="98" width="14" height="14" rx="3.5" fill="${c}"/>`).join('')}<rect x="54" y="26" width="88" height="56" rx="4" fill="#e8e8e8"/><rect x="54" y="26" width="88" height="9" rx="4" fill="#c6c6c6"/><circle cx="60" cy="30.5" r="2" fill="#e0443a"/><circle cx="66" cy="30.5" r="2" fill="#e5a417"/><circle cx="72" cy="30.5" r="2" fill="#4caa2b"/><rect x="62" y="44" width="72" height="30" rx="2" fill="#203a6a"/>`,
     '<linearGradient id="mb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#04051a"/><stop offset=".5" stop-color="#1c0f4a"/><stop offset="1" stop-color="#2b1058"/></linearGradient><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>',
   );
-  const labels = lang === 'fr' ? ['MMC Console · 2026', 'Windows XP · 2005', 'Mac OS X · 2007'] : ['MMC Console · 2026', 'Windows XP · 2005', 'Mac OS X · 2007'];
+  const labels = lang === 'fr' ? ['MMC Console · 2026', 'Windows · 2005–2021', 'macOS Big Sur · 2021'] : ['MMC Console · 2026', 'Windows · 2005–2021', 'macOS Big Sur · 2021'];
   const top = 362;
   const caption = Buffer.from(`<svg width="${SW * 3 + 32}" height="30" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">${labels.map((l, i) => `<text x="${i * (SW + 16) + SW / 2}" y="20" fill="#dfe5f2" font-size="16" text-anchor="middle">${esc(l)}</text>`).join('')}</svg>`);
   return [
@@ -117,7 +117,7 @@ async function homeCard(lang: Lang) {
   return card({
     bgFile: fileOf(projects[0].hero[0], projects[0].slug), accent: '#7aa7ff', title: person.name, kicker: u.role,
     lines: wrap(lang === 'fr' ? `The Landlord (146 000+ utilisateurs) et ${projects.length} projets, à parcourir sur trois systèmes` : `The Landlord (146,000+ users) and ${projects.length} projects, to browse on three systems`, 46, 2),
-    footer: lang === 'fr' ? 'Portfolio · une console, Windows XP et Mac OS X' : 'Portfolio · a console, Windows XP and Mac OS X', art,
+    footer: lang === 'fr' ? 'Portfolio · une console, Windows de XP à 11 et macOS Big Sur' : 'Portfolio · a console, Windows from XP to 11 and macOS Big Sur', art,
   });
 }
 

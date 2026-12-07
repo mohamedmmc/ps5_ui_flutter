@@ -10,7 +10,7 @@ type Sys = { id: SystemId; year: number; name: Record<Lang, string>; soon?: bool
 
 const LIST: Sys[] = [
   { id: 'xp', year: 2005, name: { fr: 'Microsoft Windows XP Édition MMC', en: 'Microsoft Windows XP MMC Edition' } },
-  { id: 'mac', year: 2007, name: { fr: 'Mac OS X Leopard Édition MMC', en: 'Mac OS X Leopard MMC Edition' } },
+  { id: 'mac', year: 2021, name: { fr: 'macOS Big Sur Édition MMC', en: 'macOS Big Sur MMC Edition' } },
   { id: 'console', year: 2026, name: { fr: 'MMC Console', en: 'MMC Console' } },
   { id: 'vista', year: 2007, name: { fr: 'Microsoft Windows Vista Édition MMC', en: 'Microsoft Windows Vista MMC Edition' } },
   { id: 'seven', year: 2009, name: { fr: 'Microsoft Windows 7 Édition MMC', en: 'Microsoft Windows 7 MMC Edition' } },
