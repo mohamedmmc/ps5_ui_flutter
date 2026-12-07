@@ -179,6 +179,7 @@ function collect(req, body) {
 const SOURCES = [
   [/(^|\.)google\./, 'Google'], [/(^|\.)bing\.com$/, 'Bing'], [/duckduckgo/, 'DuckDuckGo'], [/(^|\.)yahoo\./, 'Yahoo'], [/ecosia/, 'Ecosia'], [/qwant/, 'Qwant'], [/yandex/, 'Yandex'],
   [/linkedin\.com$|lnkd\.in$/, 'LinkedIn'], [/github\.com$/, 'GitHub'], [/facebook\.com$|fb\.me$/, 'Facebook'], [/instagram\.com$/, 'Instagram'], [/^t\.co$|twitter\.com$|^x\.com$/, 'X / Twitter'],
+  [/(^|\.)reddit\.com$|^redd\.it$/, 'Reddit'], [/^news\.ycombinator\.com$/, 'Hacker News'], [/producthunt\.com$/, 'Product Hunt'], [/(^|\.)dev\.to$/, 'DEV'],
   [/whatsapp|wa\.me/, 'WhatsApp'], [/chatgpt\.com$|openai\.com$/, 'ChatGPT'], [/perplexity/, 'Perplexity'], [/claude\.ai$/, 'Claude'], [/gemini\.google/, 'Gemini'],
   [/malt\.|welcometothejungle|indeed|hellowork|apec\.fr/, null],
 ];

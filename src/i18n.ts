@@ -38,7 +38,7 @@ export const ui = {
     role: 'Développeur Flutter & Node.js',
     homeTitle: 'Mohamed Melek Chtourou · Développeur Flutter & Node.js',
     homeDesc:
-      `Portfolio de Mohamed Melek Chtourou, développeur Flutter & Node.js : The Landlord (146 000+ utilisateurs actifs) et son écosystème (TV, équipes, gestion, propriétaires, check-in), Nightfarer Ledger, Workiversary et ${projects.length} projets en tout, avec captures et vidéos. Disponible en France et en Europe.`,
+      `Portfolio de Mohamed Melek Chtourou, développeur Flutter & Node.js en France et en Europe : ${projects.length} projets en vidéo, dont The Landlord (146 000+ utilisateurs).`,
     navProjects: 'Projets',
     navMain: 'Sections',
     prevNext: 'Projet précédent et suivant',
@@ -306,7 +306,7 @@ export const ui = {
     role: 'Flutter & Node.js Developer',
     homeTitle: 'Mohamed Melek Chtourou · Flutter & Node.js Developer',
     homeDesc:
-      `Portfolio of Mohamed Melek Chtourou, Flutter & Node.js developer: The Landlord (146,000+ active users) and its ecosystem (TV, staff, management, owners, check-in), Nightfarer Ledger, Workiversary and ${projects.length} projects in all, with screenshots and videos. Available in France and Europe.`,
+      `Portfolio of Mohamed Melek Chtourou, Flutter & Node.js developer in France and Europe: ${projects.length} projects with videos, including The Landlord (146,000+ active users).`,
     navProjects: 'Projects',
     navMain: 'Sections',
     prevNext: 'Previous and next project',
