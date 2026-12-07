@@ -39,8 +39,11 @@ export type WinOpts = {
   cls?: string;
   /** Skinned program (Winamp…): no Luna frame; elements marked [data-drag] move the window. */
   bare?: boolean;
-  /** Where a program opens the first time: MSN on the right edge, Winamp in the bottom corner (else in cascade). */
-  place?: 'right' | 'corner';
+  /**
+   * Where a program opens the first time: MSN on the right edge, Winamp in the bottom corner, the welcome Notepad
+   * beside the middle of the desktop, where the doors to the other systems stand (else in cascade).
+   */
+  place?: 'right' | 'corner' | 'aside';
   build: (body: HTMLElement, win: Win) => void;
   onClose?: () => void;
 };
@@ -145,11 +148,18 @@ export class WM {
     const W = this.layer.clientWidth, H = this.layer.clientHeight;
     const mem = remembers(opts) && !small() ? readPos()[opts.id] : undefined;
     const fits = !!mem && mem.x <= W - 60 && mem.y <= H - 26;
-    const w = Math.min((fits && resizable && mem!.w) || opts.width || 640, W - 16), h = Math.min((fits && resizable && mem!.h) || opts.height || 460, H - 16);
+    let w = Math.min((fits && resizable && mem!.w) || opts.width || 640, W - 16);
+    const h = Math.min((fits && resizable && mem!.h) || opts.height || 460, H - 16);
     let x: number, y: number;
     if (opts.dialog) { x = (W - w) / 2; y = Math.max(8, (H - h) / 2 - 30); }
     else if (fits) { x = mem!.x; y = mem!.y; }
     else if (opts.place === 'right') { x = Math.max(8, W - w - 12); y = 12; }
+    else if (opts.place === 'aside') {
+      // right of the middle column (the doors, desktop.ts), narrowed to the room there, never below 380 px
+      const from = Math.round(W / 2 + 70);
+      w = Math.max(Math.min(w, W - from - 12), Math.min(380, w));
+      x = Math.max(8, Math.min(from, W - w - 12)); y = 12;
+    }
     else {
       const k = this.opened++ % 8;
       x = Math.min(Math.max(8, 70 + k * 28 + (W > 1100 ? 90 : 0)), Math.max(8, W - w - 8));

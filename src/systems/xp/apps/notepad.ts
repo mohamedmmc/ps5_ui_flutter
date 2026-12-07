@@ -8,7 +8,7 @@ import type { WM } from '../wm';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-export function openNotepad(wm: WM, ctx: Ctx, o: { id?: string; title?: string; text?: string } = {}) {
+export function openNotepad(wm: WM, ctx: Ctx, o: { id?: string; title?: string; text?: string; place?: 'aside' } = {}) {
   const { S } = ctx;
   const name = o.title ?? (ctx.D.lang === 'fr' ? 'Sans titre' : 'Untitled');
   return wm.open({
@@ -18,6 +18,7 @@ export function openNotepad(wm: WM, ctx: Ctx, o: { id?: string; title?: string; 
     width: 620,
     height: 460,
     minWidth: 280,
+    place: o.place,
     cls: 'xw-notepad',
     build: (body) => {
       body.innerHTML = `
@@ -43,6 +44,8 @@ export function openReadme(wm: WM, ctx: Ctx) {
   const landlord = ctx.bySlug('the-landlord');
   return openNotepad(wm, ctx, {
     id: 'readme',
+    // beside the doors in the middle of the desktop, not over them
+    place: 'aside',
     title: S.readme,
     text: S.readmeText({
       name: D.person.name,
