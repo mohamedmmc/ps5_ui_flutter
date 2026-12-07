@@ -1,6 +1,10 @@
 // Windows XP icons, redrawn for this site in the Luna style (glossy, 3/4 view). No Microsoft file is used.
 // Each icon is a standalone SVG served as a data: URI, so gradient ids never clash between copies.
 
+/** The apple of the Hackintosh icon and boot loaders (the same outline the Mac's icons draw, kept here so the
+ *  Windows chunk does not load the Mac's). */
+export const APPLE = 'M50 27C44 23 36 20 28 21C12 23 4 36 4 52C4 72 16 94 28 96C35 97 40 93 50 93C60 93 65 97 72 96C82 94 90 80 94 70C84 65 78 56 79 46C80 38 85 32 90 29C84 22 76 20 70 21C62 21 56 24 50 27ZM50 22C49 12 56 4 66 2C67 12 60 20 50 22Z';
+
 type Stop = [number, string];
 const lg = (id: string, x1: number, y1: number, x2: number, y2: number, stops: Stop[]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" gradientUnits="userSpaceOnUse">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
@@ -372,6 +376,13 @@ const R: Record<string, string> = {
     `<path d="M5 18l8-8h29l-4 8z" fill="url(#bct)" stroke="#7f838c"/><path d="M5 18h33v18H5z" fill="url(#bcd)" stroke="#7f838c"/><path d="M38 18l4-8v17l-4 9z" fill="#a7abb3" stroke="#7f838c"/>
      <path d="M20.5 21.2c1.1 0 1.9-.6 2.7-.6.8 0 1.6.6 2.6.6-.2 1.2-.9 1.8-.9 3 0 1.4 1.1 2.1 1.1 2.1s-.8 2.6-2.3 2.6c-.8 0-1.1-.5-2-.5s-1.3.5-2 .5c-1.5 0-2.9-2.6-2.9-4.5s1.3-3.2 2.6-3.2zm2.7-1.1c0-1.1.8-2 1.9-2.1.1 1.1-.8 2.1-1.9 2.1z" fill="url(#bca)"/>
      <circle cx="34.5" cy="35.5" r="9" fill="url(#bcr)" stroke="#fff" stroke-width="1.6"/><path d="M30.2 35.2a4.4 4.4 0 0 1 7.6-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M39.4 29.4l-.5 4.1-3.9-1.2z" fill="#fff"/><path d="M38.8 35.8a4.4 4.4 0 0 1-7.6 3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M29.6 41.6l.5-4.1 3.9 1.2z" fill="#fff"/>`,
+  ),
+  // Hackintosh: a PC tower, black, an apple glowing on its front (macOS on a PC)
+  hackintosh: svg(
+    lg('hkf', 0, 6, 0, 44, [[0, '#4a4f58'], [0.5, '#24272d'], [1, '#101215']]) + lg('hks', 0, 6, 0, 44, [[0, '#2a2d33'], [1, '#08090b']]) + lg('hkt', 0, 3, 0, 8, [[0, '#8b919b'], [1, '#4a4f58']]) + rg('hkg', 24, 27, 12, [[0, 'rgba(160,210,255,.55)'], [1, 'rgba(160,210,255,0)']]),
+    `<path d="M12 7l6-4h20l-6 4z" fill="url(#hkt)" stroke="#0b0c0e" stroke-width=".6"/><path d="M12 7h20v38H12z" fill="url(#hkf)" stroke="#0b0c0e" stroke-width=".8"/><path d="M32 7l6-4v38l-6 4z" fill="url(#hks)" stroke="#0b0c0e" stroke-width=".6"/>
+     <path d="M14.5 10.5h15M14.5 13.5h15" stroke="#5d636d" stroke-width="1.4"/><circle cx="27.5" cy="40.5" r="1.3" fill="#58d36a"/>
+     <circle cx="22" cy="27" r="11" fill="url(#hkg)"/><g transform="translate(16.6 20.2) scale(.108)"><path d="${APPLE}" fill="#f4f7fb"/></g>`,
   ),
   // Windows Anytime Upgrade: a software box, the four panes on its face, a green arrow rising out of it
   anytime: svg(

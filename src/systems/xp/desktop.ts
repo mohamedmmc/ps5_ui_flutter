@@ -7,10 +7,13 @@ import { popup, type MenuItem } from './menu';
 import { getSet, onSet, zoom } from './settings';
 import { xsnd } from './sounds';
 import { wallpaperCss } from './wallpaper';
-import { MSG_ICON, P2P, upgradeLabel, V, WALL_KEY, YT_URL } from './win';
+import { ED, era, MSG_ICON, P2P, upgradeLabel, V, WALL_KEY, YT_URL } from './win';
 import type { Ctx } from './types';
 
-export type DeskIcon = { id: string; label: string; icon: string; target: string; shortcut?: boolean; system?: boolean; ghost?: boolean };
+export type DeskIcon = { id: string; label: string; icon: string; target: string; shortcut?: boolean; system?: boolean; ghost?: boolean; title?: string };
+
+/** The doors to the other systems, stacked in the middle of the desktop in this order. */
+export const DOORS = ['update', 'emu', 'hackintosh'];
 
 /** The projects each logon profile sees first in « Mes projets » (the desktop itself is the same for everyone). */
 export const PICKS: Record<string, string[]> = {
@@ -23,8 +26,9 @@ export const PICKS: Record<string, string[]> = {
 /** The shelf each logon profile sees first in « Mes projets » and the Start menu (the recruiter: The Landlord). */
 export const PROFILE_SHELF: Record<string, string> = { recruiter: 'landlord', client: 'clients', player: 'player', dev: 'home' };
 
-/** A plain desktop: « Mes projets », the CV, a few shortcuts of the era, and ePS5e in the middle (the Recycle Bin is
- * added in its corner). Every other program is in the Start menu. */
+/** A plain desktop: « Mes projets », the CV, a few shortcuts of the era, and in the middle the three doors to the
+ * other systems, one under the other: Windows Update (the next Windows), ePS5e (the console), the Hackintosh (the
+ * Mac). The Recycle Bin is added in its corner. Every other program is in the Start menu. */
 export function desktopIcons(ctx: Ctx): DeskIcon[] {
   const { S } = ctx;
   const fr = ctx.D.lang === 'fr';
@@ -38,10 +42,10 @@ export function desktopIcons(ctx: Ctx): DeskIcon[] {
     { id: 'winamp', label: S.winamp, icon: 'winamp', target: 'winamp', shortcut: true },
     { id: 'limewire', label: 'LimeWire', icon: 'limewire', target: 'p2p', shortcut: true },
     { id: 'utorrent', label: 'µTorrent', icon: 'utorrent', target: 'p2p', shortcut: true },
-    { id: 'emu', label: 'ePS5e', icon: 'emu', target: 'emu:auto', shortcut: true },
-    // the doors: Boot Camp restarts into macOS, the upgrade boots the next Windows (Windows Update, Anytime Upgrade)
-    { id: 'bootcamp', label: fr ? 'Redémarrer sous macOS' : 'Restart in macOS', icon: 'bootcamp', target: 'bootcamp' },
-    { id: 'upgrade', label: upgradeLabel(fr), icon: V.aero ? 'anytime' : 'update', target: 'upgrade' },
+    // the doors (DOORS), the same on every version
+    { id: 'update', label: 'Windows Update', icon: 'update', target: 'update', title: upgradeLabel(fr) },
+    { id: 'emu', label: 'ePS5e', icon: 'emu', target: 'emu:auto', shortcut: true, title: fr ? 'Émulateur PS5 : la console de Mohamed' : 'PS5 emulator: Mohamed’s console' },
+    { id: 'hackintosh', label: 'Hackintosh', icon: 'hackintosh', target: 'hackintosh', title: fr ? `macOS sur ce PC (${ED.mac.version})` : `macOS on this PC (${ED.mac.version})` },
   ].filter((d) => !(ERA_ONLY[d.id] && !ERA_ONLY[d.id].includes(V.id)));
   if (getSet().hidden || ctx.profile === 'admin') list.push({ id: 'secret', label: fr ? 'Dossier secret' : 'Secret folder', icon: 'folder', target: 'folder:secret', ghost: true });
   return list;
@@ -93,7 +97,7 @@ export function createDesktop(root: HTMLElement, ctx: Ctx, hooks: { onBackground
     b.dataset.id = d.id;
     b.innerHTML = `<span class="xp-ic-img">${iconImg(d.icon, 32)}${d.shortcut ? '<i class="xp-sc" aria-hidden="true"></i>' : ''}</span><span class="xp-ic-l"></span>`;
     (b.querySelector('.xp-ic-l') as HTMLElement).textContent = label(d);
-    b.title = '';
+    b.title = d.title ?? '';
     return b;
   };
 
@@ -112,12 +116,16 @@ export function createDesktop(root: HTMLElement, ctx: Ctx, hooks: { onBackground
     const k = (c: number, r: number) => `${c},${r}`;
     // the Recycle Bin keeps its corner unless moved
     const order = [...btns].sort((a, b) => Number(a.dataset.id === 'bin') - Number(b.dataset.id === 'bin'));
+    // the doors share one step, the tallest of them (a label can take two lines)
+    const doorStep = Math.max(STEP_Y, ...btns.filter((b) => DOORS.includes(b.dataset.id!)).map((b) => b.offsetHeight + 12));
     for (const b of order) {
       const id = b.dataset.id!;
       let p = positions[id];
-      // ePS5e starts exactly in the middle of the screen (it snaps to the grid once moved)
-      if (!p && id === 'emu') {
-        const x = Math.round(((grid.clientWidth || desk.clientWidth) - b.offsetWidth) / 2), y = Math.round(((grid.clientHeight || desk.clientHeight) - b.offsetHeight) / 2 - 20);
+      // the doors start in the middle of the screen, one under the other (each snaps to the grid once moved)
+      const d = DOORS.indexOf(id);
+      if (!p && d >= 0) {
+        const W = grid.clientWidth || desk.clientWidth, Hh = grid.clientHeight || desk.clientHeight;
+        const x = Math.round((W - b.offsetWidth) / 2), y = Math.round((Hh - doorStep * DOORS.length) / 2 + d * doorStep);
         const c = Math.round((x - X0) / STEP_X), r = Math.round((y - Y0) / STEP_Y);
         taken.add(k(c, r));
         b.style.left = `${x}px`; b.style.top = `${y}px`; b.dataset.c = String(c); b.dataset.r = String(r);
@@ -356,7 +364,13 @@ export function createDesktop(root: HTMLElement, ctx: Ctx, hooks: { onBackground
           { label: fr ? 'Document texte' : 'Text Document', icon: 'txt', action: () => ctx.open('notepad') },
         ] },
         { sep: true },
-        { label: S.properties, action: hooks.onProperties },
+        // XP's « Propriétés »; Vista's « Personnaliser »; 7 and 11 add the resolution above it
+        ...era<MenuItem[]>({
+          xp: [{ label: S.properties, action: hooks.onProperties }],
+          vista: [{ label: fr ? 'Personnaliser' : 'Personalize', icon: 'appearance', action: () => ctx.open('display') }],
+          seven: [{ label: fr ? 'Résolution d’écran' : 'Screen resolution', icon: 'computer', action: () => ctx.open('resolution') }, { label: fr ? 'Personnaliser' : 'Personalize', icon: 'appearance', action: () => ctx.open('display') }],
+          eleven: [{ label: fr ? 'Paramètres d’affichage' : 'Display settings', icon: 'computer', action: () => ctx.open('resolution') }, { label: fr ? 'Personnaliser' : 'Personalize', icon: 'appearance', action: () => ctx.open('display') }],
+        }),
       ],
       e.clientX, e.clientY, root,
     );

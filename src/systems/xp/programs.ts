@@ -3,7 +3,7 @@
 import { PROFILE_SHELF } from './desktop';
 import type { MenuItem } from './menu';
 import type { Ctx, XProject } from './types';
-import { MSG_ICON, P2P, V, YT_URL } from './win';
+import { ED, MSG_ICON, P2P, tr, V, YT_URL } from './win';
 
 const projItem = (ctx: Ctx, p: XProject): MenuItem => ({ label: p.name, icon: p.icon, action: () => ctx.open(`project:${p.slug}`) });
 
@@ -14,7 +14,7 @@ export function programsMenu(ctx: Ctx): MenuItem[] {
   const first = PROFILE_SHELF[ctx.profile];
   const shelfMenu = (id: string) => (D.shelves.find((s) => s.id === id)?.slugs ?? []).map((s) => ctx.bySlug(s)).filter((p): p is XProject => !!p).map((p) => projItem(ctx, p));
   const shelves = D.shelves.filter((s) => s.id !== 'classics').sort((a, b) => Number(b.id === first) - Number(a.id === first));
-  const tour = V.xp ? (fr ? 'Visite guidée de MMC XP' : 'Tour MMC XP') : (fr ? 'Visite guidée' : 'Guided tour');
+  const tour = tr(ED.welcome.name, fr);
   return [
     { label: S.projects, icon: 'folder', sub: shelves.map((sh) => ({ label: sh.group, icon: 'folder', sub: shelfMenu(sh.id) })) },
     { label: S.archives, icon: 'folder', sub: shelfMenu('classics') },
@@ -35,8 +35,8 @@ export function programsMenu(ctx: Ctx): MenuItem[] {
       { label: fr ? (V.eleven ? 'Explorateur de fichiers' : 'Explorateur Windows') : (V.eleven ? 'File Explorer' : 'Windows Explorer'), icon: 'explorer', action: () => ctx.open('folder:projects') },
       { label: tour, icon: 'tour', action: () => ctx.open('tour') },
     ] },
-    { label: 'Boot Camp', icon: 'folder', sub: [
-      { label: fr ? 'Redémarrer sous macOS' : 'Restart in macOS', icon: 'bootcamp', action: () => ctx.open('bootcamp') },
+    { label: 'Hackintosh', icon: 'folder', sub: [
+      { label: fr ? 'Redémarrer sous macOS' : 'Restart in macOS', icon: 'hackintosh', action: () => ctx.open('hackintosh') },
       { label: fr ? 'Panneau de configuration Boot Camp' : 'Boot Camp Control Panel', icon: 'bootcamp', action: () => ctx.open('bootcampcp') },
     ] },
     { label: S.games, icon: 'folder', sub: [

@@ -1,13 +1,20 @@
 // The Windows version that runs this visit: XP (2005), Vista (2007), 7 (2009) or 11 (2021). One engine (windows,
-// programs, projects) for the whole family; this file says which version it is, and the words that changed from one
-// version to the next (« Poste de travail » became « Ordinateur », then « Ce PC »). Each version's design (screens,
+// programs, projects) for the whole family; edition.ts says what each version is and what changed from the one
+// before (« Poste de travail » became « Ordinateur », MSN became Facebook…). Each version's design (screens,
 // wallpapers, sounds, icons, stylesheet) lives in themes/<version>.ts and is fetched only when that version runs.
 import { currentSystem, isWindows, WINDOWS, yearOf, type SystemId, type WinId } from '../registry';
+import { EDITIONS, eraOf, type Edition, type L } from './edition';
 import type { Strings } from './strings';
 
 export const WIN: WinId = (() => { const s = currentSystem(); return isWindows(s) ? s : 'xp'; })();
+/** The running version, as data (edition.ts). */
+export const ED: Edition = EDITIONS[WIN];
+/** A value that changed over the versions (see `eraOf`): `era({ xp: a, vista: b })`. */
+export const era = <T,>(m: Partial<Record<WinId, T>> & { xp: T }): T => eraOf(WIN, m);
+/** A label of the edition in the visit's language. */
+export const tr = (x: L, fr: boolean) => (fr ? x.fr : x.en);
 
-/** Vista and 7 share Aero (glass, the orb); 7 and 11 have a taskbar of pinned icons; 11 centres it. */
+/** Shorthands over the edition, for the code that only needs a yes or a no. */
 export const V = {
   id: WIN,
   year: yearOf(WIN),
@@ -15,19 +22,17 @@ export const V = {
   vista: WIN === 'vista',
   seven: WIN === 'seven',
   eleven: WIN === 'eleven',
-  aero: WIN === 'vista' || WIN === 'seven',
+  /** Vista and 7: glass, the orb. */
+  aero: ED.look === 'aero',
   /** Vista and later: no « My », no Luna, Segoe UI. */
-  modern: WIN !== 'xp',
-  /** 7 and 11: pinned icons, windows grouped by program, thumbnails. */
-  superbar: WIN === 'seven' || WIN === 'eleven',
-  /** 7 and 11 snap windows to the edges of the screen. */
-  snap: WIN === 'seven' || WIN === 'eleven',
-  /** The Facebook years (7 and 11): Facebook takes MSN's place, µTorrent LimeWire's, YouTube is on the desktop. */
-  fb: WIN === 'seven' || WIN === 'eleven',
-  name: ({ xp: 'Windows XP', vista: 'Windows Vista', seven: 'Windows 7', eleven: 'Windows 11' } as const)[WIN],
-  short: ({ xp: 'XP', vista: 'Vista', seven: '7', eleven: '11' } as const)[WIN],
-  /** What `ver` prints in the command prompt. */
-  build: ({ xp: '5.1.2600', vista: '6.0.6002', seven: '6.1.7601', eleven: '10.0.22000' } as const)[WIN],
+  modern: ED.look !== 'luna',
+  superbar: ED.superbar,
+  snap: ED.snap,
+  /** The Facebook years: Facebook takes MSN's place, µTorrent LimeWire's, YouTube is on the desktop. */
+  fb: ED.messenger.kind === 'facebook',
+  name: ED.name,
+  short: ED.short,
+  build: ED.build,
   /** The upgrade door: the next Windows (Vista, 7, 11); after 11 the update leads to the console's year, 2026. */
   next: (WINDOWS[WINDOWS.indexOf(WIN) + 1] ?? 'console') as SystemId,
 };
@@ -36,17 +41,22 @@ export const V = {
 export function winDate(d = new Date()) { const x = new Date(d); x.setFullYear(V.year); return x; }
 
 /** The icon of the way to write to Mohamed: MSN / Windows Live Messenger, then Facebook. */
-export const MSG_ICON = V.fb ? 'facebook' : 'msn';
+export const MSG_ICON = ED.messenger.icon;
 /** The file-sharing program of the era: LimeWire (XP, Vista), then µTorrent (7, 11). */
-export const P2P = V.fb ? { name: 'µTorrent', icon: 'utorrent' } : { name: 'LimeWire', icon: 'limewire' };
-/** The sites of the era (7, 11), as Facebook and YouTube shortcuts on the desktop. */
-export const FB_URL = 'http://www.facebook.com/mohamedmelekchtourou';
-export const YT_URL = 'http://www.youtube.com/user/mohamedmelekchtourou';
+export const P2P = ED.p2p;
+/** Mohamed's Facebook and YouTube, at the addresses of the era's web (web/*.ts draws them as they looked): the
+ *  « profile.php?id= » of thefacebook (2005) and Facebook (2007), the username of 2009, HTTPS in 2021. */
+const WEB = ED.browser.web;
+export const FB_URL = WEB < 2006 ? 'http://www.thefacebook.com/profile.php?id=4815162342'
+  : WEB < 2009 ? 'http://www.facebook.com/profile.php?id=4815162342'
+  : `${WEB < 2021 ? 'http' : 'https'}://www.facebook.com/mohamedmelekchtourou`;
+export const YT_URL = WEB < 2007 ? 'http://www.youtube.com/profile?user=mohamedmelekchtourou'
+  : `${WEB < 2021 ? 'http' : 'https'}://www.youtube.com/user/mohamedmelekchtourou`;
 
 /** Display names of the other systems, for the doors (Boot Camp, upgrade, restore points). */
 export const SYS_NAME: Record<SystemId, string> = { xp: 'Windows XP', vista: 'Windows Vista', seven: 'Windows 7', eleven: 'Windows 11', mac: 'macOS', console: 'MMC Console' };
-/** The upgrade door's label on the desktop: « Passer à Windows Vista » (XP, Vista, 7), « Windows Update » (11). */
-export const upgradeLabel = (fr: boolean) => (V.eleven ? 'Windows Update' : fr ? `Passer à ${SYS_NAME[V.next]}` : `Upgrade to ${SYS_NAME[V.next]}`);
+/** Where the upgrade door leads: « Passer à Windows Vista » (XP, Vista, 7), « Passer à MMC Console » (11). */
+export const upgradeLabel = (fr: boolean) => (fr ? `Passer à ${SYS_NAME[V.next]}` : `Upgrade to ${SYS_NAME[V.next]}`);
 
 type Over = Partial<Strings>;
 const legal = (fr: boolean) => fr
@@ -106,7 +116,7 @@ export const cmdBanner = (fr: boolean) => {
 };
 export const verLine = (fr: boolean) => (V.xp ? `Microsoft Windows XP [${fr ? 'version' : 'Version'} ${V.build}]` : `Microsoft Windows [${fr ? 'version' : 'Version'} ${V.build}${V.eleven ? '.0' : ''}]`);
 /** System Properties: the service pack of each version (11: its feature update). */
-export const servicePack = ({ xp: 'Service Pack 3', vista: 'Service Pack 2', seven: 'Service Pack 1', eleven: 'Version 21H2' } as const)[WIN];
+export const servicePack = ED.servicePack;
 
 /** The user folder of this version: « Documents and Settings » until XP, « Utilisateurs » from Vista on. */
 export const userRoot = (fr: boolean) => (V.xp ? 'C:\\Documents and Settings\\Mohamed' : `C:\\${fr ? 'Utilisateurs' : 'Users'}\\Mohamed`);

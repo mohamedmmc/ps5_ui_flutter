@@ -7,7 +7,7 @@ import { getSet } from '../settings';
 import { xsnd } from '../sounds';
 import type { Ctx } from '../types';
 import { esc } from '../util';
-import { SYS_NAME, V } from '../win';
+import { ED, SYS_NAME, V } from '../win';
 import type { WM } from '../wm';
 import { yearOf, type SystemId } from '../../registry';
 
@@ -32,10 +32,58 @@ function news(fr: boolean): string[] {
     : ['Feature update: the portfolio in 2026', 'The MMC Console, its tiles and its games', 'Come back to Windows any time, from the boot menu'];
 }
 
+/** Windows Update as each version had it (edition.ts › update): XP's web site, Vista's and 7's Control Panel page,
+ *  11's Settings page. Windows Anytime Upgrade (Vista, 7) is the other way to the next version. */
 export function openUpgrade(wm: WM, ctx: Ctx, kind: 'update' | 'anytime') {
-  if (V.eleven) { ctx.open('settings:update'); return; }
-  if (V.xp && kind === 'update') return xpUpdate(wm, ctx);
-  return anytime(wm, ctx);
+  if (kind === 'anytime' && ED.update === 'panel') return anytime(wm, ctx);
+  if (ED.update === 'settings') { ctx.open('settings:update'); return; }
+  if (ED.update === 'panel') return panelUpdate(wm, ctx);
+  return xpUpdate(wm, ctx);
+}
+
+// ------------------------------------------------------------------ Vista, 7: Control Panel › Windows Update
+function panelUpdate(wm: WM, ctx: Ctx) {
+  const fr = ctx.D.lang === 'fr';
+  const T = fr
+    ? { title: 'Windows Update', h: 'Windows Update', banner: 'Télécharger et installer les mises à jour pour votre ordinateur', one: '1 mise à jour importante est disponible', sel: `${SYS_NAME[NEXT]} Édition MMC (${yearOf(NEXT)}), sélectionnée`, go: 'Installer les mises à jour', last: 'Dernière recherche de mises à jour :', today: 'Aujourd’hui', inst: 'Les mises à jour ont été installées :', never: 'Jamais', recv: 'Vous recevez les mises à jour :', recvV: 'Pour Windows uniquement.', tasks: ['Rechercher des mises à jour', 'Modifier les paramètres', 'Afficher l’historique des mises à jour', 'Restaurer les mises à jour masquées', 'Mises à jour : questions fréquentes'], see: 'Voir aussi', anytime: 'Windows Anytime Upgrade', dl: 'Téléchargement des mises à jour…', of: 'sur', checking: 'Recherche des mises à jour…', what: 'Ce que vous obtenez :' }
+    : { title: 'Windows Update', h: 'Windows Update', banner: 'Download and install updates for your computer', one: '1 important update is available', sel: `${SYS_NAME[NEXT]} MMC Edition (${yearOf(NEXT)}), selected`, go: 'Install updates', last: 'Most recent check for updates:', today: 'Today', inst: 'Updates were installed:', never: 'Never', recv: 'You receive updates:', recvV: 'For Windows only.', tasks: ['Check for updates', 'Change settings', 'View update history', 'Restore hidden updates', 'Updates: frequently asked questions'], see: 'See also', anytime: 'Windows Anytime Upgrade', dl: 'Downloading updates…', of: 'of', checking: 'Checking for updates…', what: 'What you get:' };
+  return wm.open({
+    id: 'update',
+    title: T.title,
+    icon: 'update',
+    width: 760,
+    height: 520,
+    minWidth: 360,
+    cls: 'xw-app xw-wu7',
+    build: (body) => {
+      body.innerHTML = `<div class="xw-split"><aside class="xtp"><details class="xtp-s" open><summary>${esc(T.h)}</summary><div class="xtp-b">${T.tasks.map((t, i) => `<button type="button" class="xtp-l" data-x="${i === 0 ? 'check' : 'none'}"><span>${esc(t)}</span></button>`).join('')}</div></details><details class="xtp-s" open><summary>${esc(T.see)}</summary><div class="xtp-b"><button type="button" class="xtp-l" data-x="anytime">${iconImg('anytime', 16)}<span>${esc(T.anytime)}</span></button></div></details></aside>
+        <div class="xw-doc wu7"><h1>${esc(T.h)}</h1><div class="wu7-ban"><span class="wu7-shield">${iconImg('update', 48)}</span><div class="wu7-txt"><b>${esc(T.banner)}</b><p>${esc(T.one)}</p><p class="wu7-sel">${esc(T.sel)}</p></div><button type="button" class="xbtn wu7-go" data-x="go">${esc(T.go)}</button></div>
+        <div class="wu7-news"><div class="wup-art wup-art-${NEXT}" aria-hidden="true"></div><div><p><b>${esc(T.what)}</b></p><ul>${news(fr).map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div></div>
+        <dl class="wu7-dl"><dt>${esc(T.last)}</dt><dd data-last>${esc(T.today)}</dd><dt>${esc(T.inst)}</dt><dd>${esc(T.never)}</dd><dt>${esc(T.recv)}</dt><dd>${esc(T.recvV)}</dd></dl></div></div>`;
+      const ban = body.querySelector('.wu7-ban') as HTMLElement;
+      body.addEventListener('click', async (e) => {
+        const x = (e.target as HTMLElement).closest<HTMLElement>('[data-x]')?.dataset.x;
+        if (x === 'anytime') { ctx.open('anytime'); return; }
+        if (x === 'check') {
+          const last = body.querySelector('[data-last]') as HTMLElement;
+          last.textContent = T.checking;
+          await wait(calm() ? 100 : 1200);
+          last.textContent = `${T.today}, ${new Intl.DateTimeFormat(ctx.D.lang, { hour: '2-digit', minute: '2-digit' }).format(new Date())}`;
+          return;
+        }
+        if (x !== 'go') return;
+        ban.innerHTML = `<span class="wu7-shield">${iconImg('update', 48)}</span><div class="wu7-txt"><b>${esc(T.dl)}</b><p data-what></p><div class="xprog"><i data-p></i></div></div>`;
+        const what = ban.querySelector('[data-what]') as HTMLElement, bar = ban.querySelector('[data-p]') as HTMLElement;
+        for (let i = 1; i <= 5; i++) {
+          what.textContent = `${i * 401} ${T.of} 2 007 ${fr ? 'Mo' : 'MB'}`;
+          bar.style.width = `${(i / 5) * 100}%`;
+          xsnd.disk(3);
+          await wait(calm() ? 80 : 520);
+        }
+        install(ctx);
+      });
+    },
+  });
 }
 
 // ------------------------------------------------------------------ XP: Windows Update offers Windows Vista

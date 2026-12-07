@@ -305,6 +305,31 @@
 .ws-eleven .ws-user:hover, .ws-eleven .ws-pw:hover, .ws-eleven .ws-user.on, .ws-eleven .ws-pw.on { background: rgba(255, 255, 255, 0.7); }
 #xp.w-eleven .xm-power { min-width: 180px; }
 
+/* ---------- the look (looks.ts): the dark mode of Windows (taskbar, Start, menus), no transparency effects ---------- */
+#xp.w-eleven.w-noglass { --mica: #f3f3f3; --acrylic: #f9f9f9; }
+#xp.w-eleven.w-noglass .xp-taskbar { background: #eef1f6; }
+#xp.w-eleven.w-noglass .ws-eleven { background: #eef1f6; }
+#xp.w-eleven[data-mode="dark"] { --acrylic: rgba(44, 44, 44, 0.92); --stroke: rgba(255, 255, 255, 0.1); }
+#xp.w-eleven[data-mode="dark"] .xp-taskbar { background: rgba(28, 28, 28, 0.86); border-top-color: rgba(255, 255, 255, 0.08); color: #fff; }
+#xp.w-eleven[data-mode="dark"].w-noglass .xp-taskbar { background: #1c1c1c; }
+#xp.w-eleven[data-mode="dark"] :is(.xp-tray, .xp-tray-b, .xp-clock) { color: #fff; }
+#xp.w-eleven[data-mode="dark"] :is(.xp-start, .wtb-b, .wtb-app, .xp-tray-b, .xp-clock):is(:hover, .on) { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.04); }
+#xp.w-eleven[data-mode="dark"] :is(.xp-wifi, .xp-vol, .wtb-search i, .wtb-tv i) { filter: invert(1); }
+#xp.w-eleven[data-mode="dark"] .wtb-more::before { border-color: #fff; }
+#xp.w-eleven[data-mode="dark"] .wtb-peek { border-left-color: rgba(255, 255, 255, 0.1); }
+#xp.w-eleven[data-mode="dark"] .ws-eleven { background: rgba(36, 36, 36, 0.9); color: #fff; }
+#xp.w-eleven[data-mode="dark"].w-noglass .ws-eleven { background: #242424; }
+#xp.w-eleven[data-mode="dark"] .ws-eleven .ws-search input { border-color: rgba(255, 255, 255, 0.08); border-bottom-color: rgba(255, 255, 255, 0.5); background: #1f1f1f; color: #fff; }
+#xp.w-eleven[data-mode="dark"] .ws-eleven :is(.ws-lb small, .ws-search i) { color: #c5c5c5; }
+#xp.w-eleven[data-mode="dark"] .ws-eleven .ws-letter, #xp.w-eleven[data-mode="dark"] .ws-eleven .ws-pw { color: #fff; }
+#xp.w-eleven[data-mode="dark"] .ws-eleven .ws-pill { border-color: rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.06); color: #fff; }
+#xp.w-eleven[data-mode="dark"] .ws-eleven .ws-pill i, #xp.w-eleven[data-mode="dark"] .ws-eleven .ws-a.fold::after { border-color: #fff; }
+#xp.w-eleven[data-mode="dark"] .ws-eleven :is(.ws-tile, .ws-rec, .ws-i, .ws-a, .ws-user, .ws-pw, .ws-pill):is(:hover, :focus-visible, .on), #xp.w-eleven[data-mode="dark"] .ws-eleven .ws-res .ws-i.first { background: rgba(255, 255, 255, 0.07); }
+#xp.w-eleven[data-mode="dark"] .ws-eleven .ws-foot { border-top-color: rgba(255, 255, 255, 0.08); background: rgba(28, 28, 28, 0.7); }
+#xp.w-eleven[data-mode="dark"] :is(.xm, .wtb-fly, .wtb-pop) { color: #fff; }
+#xp.w-eleven[data-mode="dark"] .xm-i, #xp.w-eleven[data-mode="dark"] .xm-i:is(:hover, :focus, .open) { color: #fff; }
+#xp.w-eleven[data-mode="dark"] .xm-i:is(:hover, :focus, .open) { background: rgba(255, 255, 255, 0.08); }
+
 /* ---------- Alt+Tab ---------- */
 .wsw-eleven .wsw-panel { padding: 14px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; background: rgba(32, 32, 32, 0.82); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4); -webkit-backdrop-filter: blur(40px) saturate(1.3); backdrop-filter: blur(40px) saturate(1.3); }
 .wsw-eleven .wsw-items { gap: 10px; }
@@ -497,3 +522,78 @@
 }
 @media (prefers-reduced-motion: reduce) { .ws-eleven.in { animation: none; } }
 html.calm .ws-eleven.in { animation: none; }
+
+/* ---------- Settings › Personalisation › Colours, System › Display (apps/settings11.ts) ---------- */
+#xp .s11-main h1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#xp .s11-main h1 i { font-style: normal; font-weight: 400; color: #8a8a8a; }
+#xp .s11-up { padding: 0; border: 0; background: none; font: inherit; color: #5d5d5d; cursor: pointer; }
+#xp .s11-up:hover { color: #1a1a1a; }
+#xp .s11-pc { position: relative; }
+#xp .s11-one { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 600 30px var(--w-disp); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+/* the Colours preview: a little taskbar and window in the mode and accent picked */
+#xp .s11-pc-mode i { position: absolute; left: 0; right: 0; bottom: 0; height: 14%; background: rgba(243, 243, 243, 0.92); box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.08); }
+#xp .s11-pc-mode i::before { content: ''; position: absolute; left: 50%; top: 28%; width: 18%; height: 44%; margin-left: -9%; border-radius: 2px; background: var(--acc-p, #0078d4); }
+#xp .s11-pc-mode[data-mode="dark"] i { background: rgba(32, 32, 32, 0.92); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+#xp .s11-acc-c { flex-direction: column; align-items: stretch !important; gap: 12px; }
+#xp .s11-sws { display: grid; grid-template-columns: repeat(auto-fill, 40px); gap: 8px; }
+#xp .s11-sw { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 4px; background: var(--c); cursor: pointer; }
+#xp .s11-sw:hover { outline: 2px solid rgba(0, 0, 0, 0.35); outline-offset: 1px; }
+#xp .s11-sw[aria-checked="true"] { outline: 2px solid #1a1a1a; outline-offset: 2px; box-shadow: inset 0 0 0 2px #fff; }
+#xp.w-eleven .xcp-ct { color: var(--acc); font-weight: 600; font-size: 14px; }
+#xp.w-eleven .xcp-cs { color: #1a1a1a; }
+
+/* ---------- Tips (apps/tour.ts › tips): collections, then a page per tip ---------- */
+#xp .xw-tp .xw-body { background: var(--mica, #f3f3f3); }
+#xp .tp { flex: 1; min-height: 0; display: flex; flex-direction: column; color: #1a1a1a; font: 14px/1.45 var(--w-font); }
+#xp .tp-h { flex: none; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; }
+#xp .tp-h b { font: 600 14px var(--w-font); }
+#xp .tp-back { width: 32px; height: 28px; border: 0; border-radius: 4px; background: none; font-size: 16px; cursor: pointer; }
+#xp .tp-back:hover { background: rgba(0, 0, 0, 0.05); }
+#xp .tp-v { flex: 1; min-height: 0; overflow: auto; padding: 4px 28px 24px; }
+#xp .tp-hero { display: flex; align-items: center; gap: 24px; padding: 22px 26px; border-radius: 8px; background: linear-gradient(120deg, #cfe3ff, #e9dcff 55%, #ffe1ee); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+#xp .tp-hero img { width: 112px; height: 112px; flex: none; object-fit: cover; border-radius: 50%; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+#xp .tp-hero h1 { margin: 0 0 6px; font: 600 28px/1.2 var(--w-disp); }
+#xp .tp-hero p { margin: 0 0 14px; color: #3a3a3a; }
+#xp .tp-v h2 { margin: 22px 0 10px; font: 600 20px var(--w-disp); }
+#xp .tp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+#xp .tp-c { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 0 14px; overflow: hidden; border: 1px solid rgba(0, 0, 0, 0.06); border-radius: 8px; background: rgba(255, 255, 255, 0.85); text-align: left; font: inherit; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); transition: box-shadow 0.15s, transform 0.15s; }
+#xp .tp-c:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); transform: translateY(-1px); }
+#xp .tp-c-p { display: grid; place-items: center; width: 100%; height: 96px; margin-bottom: 8px; background: hsl(calc(205 + var(--i) * 34) 80% 90%); }
+#xp .tp-c b, #xp .tp-c small { padding: 0 14px; }
+#xp .tp-c b { font-weight: 600; }
+#xp .tp-c small { color: #5d5d5d; font-size: 12px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#xp .tp-btn { height: 32px; padding: 0 18px; border: 1px solid transparent; border-radius: 4px; background: var(--acc, #0067c0); color: #fff; font: 14px var(--w-font); cursor: pointer; }
+#xp .tp-btn:hover { filter: brightness(1.08); }
+#xp .tp-btn:disabled { opacity: 0.4; cursor: default; }
+#xp .tp-ghost { border-color: rgba(0, 0, 0, 0.12); background: #fff; color: #1a1a1a; }
+#xp .tp-p { max-width: 720px; margin: 4px auto 0; padding: 26px 30px; border-radius: 8px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); animation: trIn 0.35s cubic-bezier(0.2, 0, 0, 1) both; }
+#xp .tp-p h1 { margin: 10px 0 14px; font: 600 26px/1.2 var(--w-disp); }
+#xp .tp-p-b p { margin: 0 0 8px; }
+#xp .tp-f { display: flex; align-items: center; gap: 10px; max-width: 720px; margin: 14px auto 0; color: #5d5d5d; font-size: 12px; }
+#xp .tp-dots { flex: 1; display: flex; justify-content: center; gap: 6px; }
+#xp .tp-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(0, 0, 0, 0.2); }
+#xp .tp-dots i.on { width: 16px; border-radius: 3px; background: var(--acc, #0067c0); }
+#xp .tp .tr-nums { display: flex; gap: 12px; }
+#xp .tp .tr-nums p { flex: 1; display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 14px; border-radius: 6px; background: #f6f6f6; animation: trUp 0.45s cubic-bezier(0.2, 0, 0, 1) both; }
+#xp .tp .tr-nums b { font: 600 30px/1 var(--w-disp); color: var(--acc, #0067c0); font-variant-numeric: tabular-nums; }
+#xp .tp .tr-nums span { color: #5d5d5d; font-size: 12px; }
+#xp .tp .tr-cards { display: flex; gap: 12px; }
+#xp .tp .tr-card { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px; border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 6px; background: #fff; color: #1a1a1a; text-align: left; font: inherit; font-size: 13px; cursor: pointer; animation: trUp 0.4s calc(var(--i) * 0.06s) cubic-bezier(0.2, 0, 0, 1) both; }
+#xp .tp .tr-card:hover { background: #f9f9f9; }
+#xp .tp .tr-cv { aspect-ratio: 16 / 9; margin-bottom: 6px; border-radius: 4px; }
+#xp .tp .tr-card small { color: #5d5d5d; font-size: 11px; }
+#xp .tp .tr-card span { margin-top: 4px; color: var(--acc, #0067c0); font-size: 12px; }
+#xp .tp .tr-tip { padding: 10px 12px; border: 1px solid rgba(0, 0, 0, 0.06); border-radius: 6px; background: #f9f9f9; color: #1a1a1a; }
+#xp .tp .tr-tip:hover { background: #f0f0f0; }
+#xp .tp .tr-tip p { margin: 0; font-size: 12px; color: #5d5d5d; }
+#xp .tp .tr-tip b { display: block; color: #1a1a1a; font-size: 14px; font-weight: 600; }
+#xp .tp .tr-tip > span { color: var(--acc, #0067c0); font-size: 12px; font-weight: 400; }
+#xp .tp .tr-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 700px) {
+  #xp .tp-v { padding: 4px 12px 16px; }
+  #xp .tp-hero { flex-direction: column; text-align: center; padding: 18px; }
+  #xp .tp-p { padding: 18px; }
+  #xp .tp .tr-nums, #xp .tp .tr-cards { flex-direction: column; }
+  #xp .tp .tr-cv { display: none; }
+  #xp .tp .tr-tips { grid-template-columns: 1fr; }
+}

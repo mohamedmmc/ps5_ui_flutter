@@ -9,7 +9,7 @@
 
 /* ---------- the Superbar ---------- */
 #xp.w-seven .xp-taskbar { height: 40px; border-top: 1px solid rgba(255, 255, 255, 0.38); box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
-  background: var(--w-streaks), linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.07) 50%, rgba(0, 0, 0, 0.04) 51%, rgba(255, 255, 255, 0.1)), rgba(22, 48, 80, 0.52);
+  background: var(--w-streaks), linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.07) 50%, rgba(0, 0, 0, 0.04) 51%, rgba(255, 255, 255, 0.1)), var(--tb-g, rgba(22, 48, 80, 0.52));
   -webkit-backdrop-filter: blur(8px) saturate(1.4); backdrop-filter: blur(8px) saturate(1.4); }
 #xp.w-seven .wtb-c { flex: 1; min-width: 0; display: flex; align-items: stretch; }
 #xp.w-seven .w-orb { width: 46px; height: 46px; margin-top: -25px; }

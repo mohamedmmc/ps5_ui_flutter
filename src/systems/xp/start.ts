@@ -7,7 +7,7 @@ import { esc } from './util';
 import { programsMenu } from './programs';
 import { xsnd } from './sounds';
 import type { Ctx, XProject } from './types';
-import { V } from './win';
+import { ED, tr, V } from './win';
 import { createModernStart } from './startm';
 
 type Entry = { label: string; sub?: string; icon: string; target: string; bold?: boolean; menu?: () => MenuItem[] };
@@ -42,7 +42,7 @@ export function createStartMenu(root: HTMLElement, ctx: Ctx, hooks: StartHooks):
     { label: 'LimeWire', icon: 'limewire', target: 'p2p' },
     { label: fr ? 'Flipper MMC' : 'MMC Pinball', icon: 'pinball', target: 'pinball' },
     { label: 'Paint', icon: 'paint', target: 'paint' },
-    { label: fr ? 'Visite guidée de MMC XP' : 'Tour MMC XP', icon: 'tour', target: 'tour' },
+    { label: tr(ED.welcome.name, fr), icon: ED.welcome.icon, target: 'tour' },
   ];
   // the places column: the projects first, then the CV and the recent projects, and the ways to reach Mohamed
   const recentDocs = (): MenuItem[] => {

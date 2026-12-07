@@ -64,7 +64,7 @@ export function openSidebar(ctx: Ctx, user = false) {
   meter();
   // the notes
   const note = el.querySelector('.wsb-note textarea') as HTMLTextAreaElement;
-  try { note.value = localStorage.getItem(NOTE_KEY) ?? (fr ? 'À voir :\n– The Landlord\n– ePS5e (au centre du bureau)\n– Passer à Windows 7 !' : 'To see:\n– The Landlord\n– ePS5e (middle of the desktop)\n– Upgrade to Windows 7!'); } catch {}
+  try { note.value = localStorage.getItem(NOTE_KEY) ?? (fr ? 'À voir :\n– The Landlord\n– Au centre du bureau :\n  Windows Update, ePS5e,\n  Hackintosh' : 'To see:\n– The Landlord\n– Middle of the desktop:\n  Windows Update, ePS5e,\n  Hackintosh'); } catch {}
   note.addEventListener('input', () => { try { localStorage.setItem(NOTE_KEY, note.value); } catch {} });
 
   timers.forEach(clearInterval);

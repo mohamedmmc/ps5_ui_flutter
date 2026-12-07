@@ -4,15 +4,17 @@
 // Add or Remove Programs, User Accounts, Network Connections, and the Task Manager.
 import { isMuted, setMuted, setVolume } from '../../../scripts/sound';
 import { msgbox } from '../dialogs';
-import { flagSvg, iconImg } from '../icons';
+import type { LookPage } from '../edition';
+import { iconImg } from '../icons';
+import { getLook, setLook } from '../looks';
 import { real } from '../real';
 import { getSet, setSet, type Settings } from '../settings';
 import { xsnd } from '../sounds';
 import type { Ctx } from '../types';
 import { esc, tabs, wireTabs, winDate, WIN_YEAR } from '../util';
-import { defaultWall, wallpaperThumb, WALLPAPERS } from '../wallpaper';
-import { V, WALL_KEY } from '../win';
+import { ED, era, tr, V } from '../win';
 import type { Win, WM } from '../wm';
+import { changeMode, collectSaver, currentWall, previewSaver, resFields, saverFields, saverPreview, wallOptions, wallThumb, wireRes } from './display';
 import { pane, paneLink } from './project';
 
 const fr = (ctx: Ctx) => ctx.D.lang === 'fr';
@@ -21,8 +23,10 @@ const sheetBtns = (ok: string, cancel: string, apply?: string) =>
 export const check = (key: string, label: string, on: boolean) => `<label class="xchk"><input type="checkbox" data-k="${key}"${on ? ' checked' : ''}> ${esc(label)}</label>`;
 
 /** A property sheet: tabs, OK / Cancel / Apply. `collect` returns the settings to save. */
-export function sheet(wm: WM, ctx: Ctx, o: { id: string; title: string; icon: string; tabs: string[]; panes: string[]; width?: number; height?: number; collect?: (body: HTMLElement) => Partial<Settings> | void; init?: (body: HTMLElement, win: Win) => void }) {
+export function sheet(wm: WM, ctx: Ctx, o: { id: string; title: string; icon: string; tabs: string[]; panes: string[]; width?: number; height?: number; start?: number; collect?: (body: HTMLElement) => Partial<Settings> | void; init?: (body: HTMLElement, win: Win) => void }) {
   const F = fr(ctx);
+  // already open: brought forward (wm.open), on the tab asked for
+  if (o.start) wm.get(o.id)?.body.querySelector<HTMLElement>(`[data-tab="${o.start}"]`)?.click();
   return wm.open({
     id: o.id,
     title: o.title,
@@ -35,6 +39,7 @@ export function sheet(wm: WM, ctx: Ctx, o: { id: string; title: string; icon: st
       body.innerHTML = `<div class="xsheet">${tabs(o.tabs, o.panes)}</div>${sheetBtns('OK', F ? 'Annuler' : 'Cancel', o.collect ? (F ? 'Appliquer' : 'Apply') : undefined)}`;
       wireTabs(body);
       o.init?.(body, win);
+      if (o.start) body.querySelector<HTMLElement>(`[data-tab="${o.start}"]`)?.click();
       // « Appliquer » stays greyed until something in the sheet changes, as on XP
       const apply = body.querySelector<HTMLButtonElement>('[data-a="apply"]');
       if (apply) apply.disabled = true;
@@ -54,28 +59,63 @@ export function sheet(wm: WM, ctx: Ctx, o: { id: string; title: string; icon: st
 }
 
 // ------------------------------------------------------------------ Control Panel
+type Lx = { fr: string; en: string };
+const l = (fr: string, en = fr): Lx => ({ fr, en });
+/** The applets of the classic view, under each era's names (from the version they took them). */
+const APPLETS = (): { icon: string; label: Lx; to: string }[] => [
+  { icon: 'appearance', label: era({ xp: l('Affichage', 'Display'), vista: l('Personnalisation', 'Personalization') }), to: 'display' },
+  { icon: 'mouse', label: l('Souris', 'Mouse'), to: 'mouse' },
+  { icon: 'sound', label: era({ xp: l('Sons et périphériques audio', 'Sounds and Audio Devices'), vista: l('Son', 'Sound') }), to: 'sounds' },
+  { icon: 'clock', label: l('Date et heure', 'Date and Time'), to: 'datetime' },
+  { icon: 'taskbarProps', label: l('Barre des tâches et menu Démarrer', 'Taskbar and Start Menu'), to: 'taskbarprops' },
+  { icon: 'folderOpts', label: l('Options des dossiers', 'Folder Options'), to: 'folderopts' },
+  { icon: 'addremove', label: era({ xp: l('Ajout/Suppression de programmes', 'Add or Remove Programs'), vista: l('Programmes et fonctionnalités', 'Programs and Features') }), to: 'addremove' },
+  { icon: 'users', label: l('Comptes d’utilisateurs', 'User Accounts'), to: 'users' },
+  { icon: 'netconn', label: era({ xp: l('Connexions réseau', 'Network Connections'), vista: l('Centre Réseau et partage', 'Network and Sharing Center') }), to: 'netconn' },
+  { icon: 'sysinfo', label: l('Système', 'System'), to: 'sysprops' },
+  { icon: 'region', label: era({ xp: l('Options régionales et linguistiques', 'Regional and Language Options'), seven: l('Région et langue', 'Region and Language') }), to: 'lang' },
+  { icon: 'update', label: l('Windows Update'), to: 'update' },
+  // Vista's Welcome Center and 7's Getting Started were applets too (11's Tips is an app)
+  ...era<{ icon: string; label: Lx; to: string }[]>({ xp: [], vista: [{ icon: ED.welcome.icon, label: ED.welcome.name, to: 'tour' }], eleven: [] }),
+  { icon: 'switchOs', label: l('Changer de système', 'Switch system'), to: 'switchos' },
+];
+type Cat = { icon: string; label: Lx; to: string; subs?: [Lx, string][] };
+/** The categories: XP's, then Vista's and 7's (a title and its most used tasks). */
+const CATS = (): Cat[] => era<Cat[]>({
+  xp: [
+    { icon: 'appearance', label: l('Apparence et thèmes', 'Appearance and Themes'), to: 'display' },
+    { icon: 'sound', label: l('Sons, voix et périphériques audio', 'Sounds, Speech, and Audio Devices'), to: 'sounds' },
+    { icon: 'region', label: l('Options régionales, de date, d’heure et de langue', 'Date, Time, Language, and Regional Options'), to: 'datetime' },
+    { icon: 'users', label: l('Comptes d’utilisateurs', 'User Accounts'), to: 'users' },
+    { icon: 'perf', label: l('Performances et maintenance', 'Performance and Maintenance'), to: 'sysprops' },
+    { icon: 'addremove', label: l('Ajouter ou supprimer des programmes', 'Add or Remove Programs'), to: 'addremove' },
+    { icon: 'netconn', label: l('Connexions réseau et Internet', 'Network and Internet Connections'), to: 'netconn' },
+    { icon: 'switchOs', label: l('Changer de système', 'Switch system'), to: 'switchos' },
+  ],
+  vista: [
+    { icon: 'perf', label: era({ xp: l('Système et maintenance', 'System and Maintenance'), seven: l('Système et sécurité', 'System and Security') }), to: 'sysprops', subs: [...era<[Lx, string][]>({ xp: [[ED.welcome.name, 'tour']], seven: [[l('Vérifier l’état de votre ordinateur', 'Review your computer’s status'), 'sysprops']] }), [l('Windows Update'), 'update']] },
+    { icon: 'netconn', label: l('Réseau et Internet', 'Network and Internet'), to: 'netconn', subs: [[l('Afficher l’état et la gestion du réseau', 'View network status and tasks'), 'netconn']] },
+    { icon: 'sound', label: l('Matériel et audio', 'Hardware and Sound'), to: 'sounds', subs: [[l('Son', 'Sound'), 'sounds'], [l('Souris', 'Mouse'), 'mouse']] },
+    { icon: 'addremove', label: l('Programmes', 'Programs'), to: 'addremove', subs: [[l('Désinstaller un programme', 'Uninstall a program'), 'addremove']] },
+    { icon: 'users', label: era({ xp: l('Comptes d’utilisateurs et Contrôle parental', 'User Accounts and Family Safety'), seven: l('Comptes d’utilisateurs et protection des utilisateurs', 'User Accounts and Family Safety') }), to: 'users', subs: [[l('Modifier le type de compte', 'Change account type'), 'users']] },
+    { icon: 'appearance', label: l('Apparence et personnalisation', 'Appearance and Personalization'), to: 'display', subs: [[era({ xp: l('Modifier l’arrière-plan du Bureau', 'Change desktop background'), seven: l('Modifier le thème', 'Change the theme') }), era({ xp: 'wallpaper', seven: 'display' })], [l('Personnaliser les couleurs', 'Customize colors'), 'wincolor'], [l('Ajuster la résolution de l’écran', 'Adjust screen resolution'), 'resolution']] },
+    { icon: 'region', label: l('Horloge, langue et région', 'Clock, Language, and Region'), to: 'datetime', subs: [[l('Modifier la date et l’heure', 'Change the date and time'), 'datetime'], [l('Changer la langue d’affichage', 'Change display language'), 'lang']] },
+    { icon: 'switchOs', label: l('Changer de système', 'Switch system'), to: 'switchos', subs: [[l('Les autres systèmes de ce PC', 'The other systems on this PC'), 'switchos']] },
+  ],
+});
+
 export function openControl(wm: WM, ctx: Ctx) {
   const { S } = ctx;
   const F = fr(ctx);
-  const applets: [string, string, string][] = F
-    ? [
-        ['appearance', 'Affichage', 'display'], ['mouse', 'Souris', 'mouse'], ['sound', 'Sons et périphériques audio', 'sounds'],
-        ['clock', 'Date et heure', 'datetime'], ['taskbarProps', 'Barre des tâches et menu Démarrer', 'taskbarprops'], ['folderOpts', 'Options des dossiers', 'folderopts'],
-        ['addremove', 'Ajout/Suppression de programmes', 'addremove'], ['users', 'Comptes d’utilisateurs', 'users'], ['netconn', 'Connexions réseau', 'netconn'],
-        ['sysinfo', 'Système', 'sysprops'], ['region', 'Options régionales et linguistiques', 'lang'], ['update', 'Windows Update', 'update'],
-        ['switchOs', 'Changer de système', 'switchos'],
-      ]
-    : [
-        ['appearance', 'Display', 'display'], ['mouse', 'Mouse', 'mouse'], ['sound', 'Sounds and Audio Devices', 'sounds'],
-        ['clock', 'Date and Time', 'datetime'], ['taskbarProps', 'Taskbar and Start Menu', 'taskbarprops'], ['folderOpts', 'Folder Options', 'folderopts'],
-        ['addremove', 'Add or Remove Programs', 'addremove'], ['users', 'User Accounts', 'users'], ['netconn', 'Network Connections', 'netconn'],
-        ['sysinfo', 'System', 'sysprops'], ['region', 'Regional and Language Options', 'lang'], ['update', 'Windows Update', 'update'],
-        ['switchOs', 'Switch system', 'switchos'],
-      ];
-  const cats: [string, string, string][] = F
-    ? [['appearance', 'Apparence et thèmes', 'display'], ['sound', 'Sons, voix et périphériques audio', 'sounds'], ['region', 'Options régionales, de date, d’heure et de langue', 'datetime'], ['users', 'Comptes d’utilisateurs', 'users'], ['perf', 'Performances et maintenance', 'sysprops'], ['addremove', 'Ajouter ou supprimer des programmes', 'addremove'], ['netconn', 'Connexions réseau et Internet', 'netconn'], ['switchOs', 'Changer de système', 'switchos']]
-    : [['appearance', 'Appearance and Themes', 'display'], ['sound', 'Sounds, Speech, and Audio Devices', 'sounds'], ['region', 'Date, Time, Language, and Regional Options', 'datetime'], ['users', 'User Accounts', 'users'], ['perf', 'Performance and Maintenance', 'sysprops'], ['addremove', 'Add or Remove Programs', 'addremove'], ['netconn', 'Network and Internet Connections', 'netconn'], ['switchOs', 'Switch system', 'switchos']];
-  let classic = true;
+  const t = (x: Lx) => tr(x, F);
+  const applets = APPLETS();
+  const cats = CATS();
+  // XP opened on the classic view here; Vista and 7 open on their categories, as they shipped
+  let classic = era({ xp: true, vista: false });
+  const toggle = () => era({
+    xp: classic ? (F ? 'Basculer vers l’affichage des catégories' : 'Switch to Category View') : (F ? 'Basculer vers l’affichage classique' : 'Switch to Classic View'),
+    vista: classic ? (F ? 'Page d’accueil du Panneau de configuration' : 'Control Panel Home') : (F ? 'Affichage classique' : 'Classic View'),
+  });
   return wm.open({
     id: 'control',
     title: S.controlPanel,
@@ -87,145 +127,81 @@ export function openControl(wm: WM, ctx: Ctx) {
       const paint = () => {
         body.innerHTML = `<div class="xw-menu">${[S.file, S.edit, S.view, S.favorites, S.tools, S.helpMenu].map((m) => `<span>${esc(m)}</span>`).join('')}</div>
           <div class="xw-split">
-            <aside class="xtp">${pane(S.controlPanel, paneLink('control', classic ? (F ? 'Basculer vers l’affichage des catégories' : 'Switch to Category View') : (F ? 'Basculer vers l’affichage classique' : 'Switch to Classic View'), 'data-x="toggle"'))}${pane(F ? 'Voir aussi' : 'See Also', paneLink('update', 'Windows Update', 'data-t="update"') + paneLink('help', S.help, 'data-t="help"'))}</aside>
+            <aside class="xtp">${pane(S.controlPanel, paneLink('control', toggle(), 'data-x="toggle"'))}${pane(F ? 'Voir aussi' : 'See Also', paneLink('update', 'Windows Update', 'data-t="update"') + paneLink('help', S.help, 'data-t="help"'))}</aside>
             ${classic
-              ? `<div class="xw-doc xcp-classic">${applets.map(([i, l, t]) => `<button type="button" class="xcp-a" data-t="${t}">${iconImg(i, 32)}<span>${esc(l)}</span></button>`).join('')}</div>`
-              : `<div class="xw-doc xcp"><h2>${esc(F ? 'Choisissez une catégorie' : 'Pick a category')}</h2><div class="xcp-grid">${cats.map(([i, l, t]) => `<button type="button" class="xcp-c" data-t="${t}">${iconImg(i, 40)}<span>${esc(l)}</span></button>`).join('')}</div></div>`}
+              ? `<div class="xw-doc xcp-classic">${applets.map((a) => `<button type="button" class="xcp-a" data-t="${a.to}">${iconImg(a.icon, 32)}<span>${esc(t(a.label))}</span></button>`).join('')}</div>`
+              : `<div class="xw-doc xcp"><h2>${esc(era({ xp: F ? 'Choisissez une catégorie' : 'Pick a category', vista: F ? 'Ajuster les paramètres de l’ordinateur' : 'Adjust your computer’s settings' }))}</h2><div class="xcp-grid${cats[0].subs ? ' xcp-cats' : ''}">${cats.map((c) => c.subs
+                  ? `<div class="xcp-cv">${iconImg(c.icon, 48)}<div><button type="button" class="xcp-ct" data-t="${c.to}">${esc(t(c.label))}</button>${c.subs.map(([sl, to]) => `<button type="button" class="xcp-cs" data-t="${to}">${esc(t(sl))}</button>`).join('')}</div></div>`
+                  : `<button type="button" class="xcp-c" data-t="${c.to}">${iconImg(c.icon, 40)}<span>${esc(t(c.label))}</span></button>`).join('')}</div></div>`}
           </div>
           <div class="xw-status"><span>${S.items(classic ? applets.length : cats.length)}</span></div>`;
       };
       paint();
       body.addEventListener('click', (e) => {
-        const t = e.target as HTMLElement;
-        if (t.closest('[data-x="toggle"]')) { classic = !classic; paint(); return; }
-        const target = t.closest<HTMLElement>('[data-t]')?.dataset.t;
+        const el = e.target as HTMLElement;
+        if (el.closest('[data-x="toggle"]')) { classic = !classic; paint(); return; }
+        const target = el.closest<HTMLElement>('[data-t]')?.dataset.t;
         if (target) ctx.open(target);
       });
     },
   });
 }
 
-// ------------------------------------------------------------------ Display
-const RES: Settings['res'][] = ['800', '1024', '1280'];
-const RES_LABEL: Record<Settings['res'], string> = { '800': '800 × 600', '1024': '1024 × 768', '1280': '1280 × 1024' };
+// ------------------------------------------------------------------ Display (XP)
+const LOOK_TAB: Record<LookPage, number> = { display: 0, wallpaper: 1, saver: 2, wincolor: 3, resolution: 4 };
+/** XP's look panel: Display Properties, on the tab asked for. */
+export const openLook = (wm: WM, ctx: Ctx, page: LookPage) => openDisplay(wm, ctx, LOOK_TAB[page] ?? 0);
 
-/** The monitor changes mode: the screen goes black, then « Keep these settings? » with a 15-second countdown. */
-async function changeMode(ctx: Ctx, patch: Partial<Settings>) {
-  const F = fr(ctx);
-  const before: Partial<Settings> = { res: getSet().res, depth: getSet().depth };
-  const black = () => new Promise<void>((r) => {
-    const b = document.createElement('div');
-    b.className = 'xp-modeblack';
-    ctx.root.appendChild(b);
-    setTimeout(() => { b.remove(); r(); }, 900);
-  });
-  await black();
-  setSet(patch);
-  const wm = ctx.wm();
-  let left = 15;
-  const win = wm.open({
-    id: 'mode-confirm',
-    title: F ? 'Paramètres du moniteur' : 'Monitor Settings',
-    icon: 'appearance',
-    dialog: true,
-    width: 380,
-    build: (body, w) => {
-      body.classList.add('xmb-body');
-      body.innerHTML = `<div class="xmb">${iconImg('question', 32)}<p>${esc(F ? 'Votre bureau a été reconfiguré. Voulez-vous conserver ces paramètres ?' : 'Your desktop has been reconfigured. Do you want to keep these settings?')}<br><br><span data-left></span></p></div><div class="xmb-btns"><button type="button" class="xbtn" data-k="yes">${F ? 'Oui' : 'Yes'}</button><button type="button" class="xbtn" data-k="no">${F ? 'Non' : 'No'}</button></div>`;
-      const span = body.querySelector('[data-left]') as HTMLElement;
-      const paint = () => { span.textContent = F ? `Rétablissement des paramètres précédents dans ${left} secondes` : `Reverting in ${left} seconds`; };
-      paint();
-      const t = setInterval(() => { left--; paint(); if (left <= 0) { clearInterval(t); revert(); } }, 1000);
-      const revert = async () => { clearInterval(t); w.close(); await black(); setSet(before); };
-      body.addEventListener('click', (e) => {
-        const k = (e.target as HTMLElement).closest<HTMLElement>('[data-k]')?.dataset.k;
-        if (k === 'yes') { clearInterval(t); w.close(); }
-        else if (k === 'no') revert();
-      });
-      w.opts.onClose = () => clearInterval(t);
-    },
-  });
-  void win;
-}
-
-export function openDisplay(wm: WM, ctx: Ctx) {
+/** Display Properties: Themes, Desktop, Screen Saver, Appearance (the edition's styles and colour schemes),
+ *  Settings (resolution and colour quality). */
+export function openDisplay(wm: WM, ctx: Ctx, start = 0) {
   const F = fr(ctx);
   const s = getSet();
+  const A = ED.appearance;
+  const look = getLook();
   const T = F
-    ? { title: 'Propriétés de Affichage', tabs: ['Thèmes', 'Bureau', 'Écran de veille', 'Apparence', 'Paramètres'], theme: 'Un thème est un arrière-plan avec un ensemble de sons, d’icônes et d’autres éléments pour personnaliser votre ordinateur.', themeName: `${V.name} (Édition MMC)`, bg: 'Arrière-plan :', animated: 'animé', mine: 'Mon dessin (Paint)', saver: 'Écran de veille', wait: 'Délai :', minutes: 'minutes', preview: 'Aperçu', settings: 'Paramètres', text: 'Texte :', style: 'Fenêtres et boutons :', styleXp: 'Style Windows XP', styleClassic: 'Style Windows classique', scheme: 'Jeu de couleurs :', blue: 'Par défaut (bleu)', olive: 'Vert olive', silver: 'Argent', effects: 'Effets…', smooth: 'Utiliser la méthode suivante pour lisser les bords des polices écran : ClearType', res: 'Résolution de l’écran', less: 'Moins', more: 'Plus', depth: 'Qualité couleur', d16: 'Moyenne (16 bits)', d32: 'Optimale (32 bits)', pixels: 'pixels', none: '(Aucun)' }
-    : { title: 'Display Properties', tabs: ['Themes', 'Desktop', 'Screen Saver', 'Appearance', 'Settings'], theme: 'A theme is a background plus a set of sounds, icons, and other elements to help you personalize your computer.', themeName: `${V.name} (MMC Edition)`, bg: 'Background:', animated: 'animated', mine: 'My drawing (Paint)', saver: 'Screen saver', wait: 'Wait:', minutes: 'minutes', preview: 'Preview', settings: 'Settings', text: 'Text:', style: 'Windows and buttons:', styleXp: 'Windows XP style', styleClassic: 'Windows Classic style', scheme: 'Color scheme:', blue: 'Default (blue)', olive: 'Olive Green', silver: 'Silver', effects: 'Effects…', smooth: 'Use the following method to smooth edges of screen fonts: ClearType', res: 'Screen resolution', less: 'Less', more: 'More', depth: 'Color quality', d16: 'Medium (16 bit)', d32: 'Highest (32 bit)', pixels: 'pixels', none: '(None)' };
-  const savers: [Settings['saver'], string][] = F
-    ? [['none', T.none], ['pipes', 'Tuyaux 3D'], ['stars', 'Vol dans l’espace'], ['mystify', 'Mystify'], ['text3d', 'Texte 3D'], ['slides', 'Diaporama Mes images'], ['xp', V.name]]
-    : [['none', T.none], ['pipes', '3D Pipes'], ['stars', 'Starfield'], ['mystify', 'Mystify'], ['text3d', '3D Text'], ['slides', 'My Pictures Slideshow'], ['xp', V.name]];
-  let wall = defaultWall();
-  try { wall = localStorage.getItem(WALL_KEY) || defaultWall(); } catch {}
-  let hasPaint = false;
-  try { hasPaint = !!localStorage.getItem('mmc-xp-paint'); } catch {}
-  const options = [
-    ...Object.entries(WALLPAPERS).map(([id, w]) => ({ id, label: w.label[ctx.D.lang] })),
-    ...ctx.D.wallpapers.map((w) => ({ id: w.id, label: `${w.title} (${T.animated})` })),
-    ...(hasPaint ? [{ id: 'paint', label: T.mine }] : []),
-  ];
-  const thumb = (id: string) => {
-    const v = ctx.D.wallpapers.find((w) => w.id === id);
-    if (v) return `#000 url(${v.thumb}) center / cover no-repeat`;
-    if (id === 'paint') { try { return `#fff url(${localStorage.getItem('mmc-xp-paint')}) center / contain no-repeat`; } catch { return '#fff'; } }
-    return wallpaperThumb(id);
-  };
+    ? { title: 'Propriétés de Affichage', tabs: ['Thèmes', 'Bureau', 'Écran de veille', 'Apparence', 'Paramètres'], theme: 'Un thème est un arrière-plan avec un ensemble de sons, d’icônes et d’autres éléments pour personnaliser votre ordinateur.', themeName: `${V.name} (Édition MMC)`, bg: 'Arrière-plan :', style: 'Fenêtres et boutons :', scheme: 'Jeu de couleurs :', smooth: 'Utiliser la méthode suivante pour lisser les bords des polices écran : ClearType', res: 'Résolution de l’écran' }
+    : { title: 'Display Properties', tabs: ['Themes', 'Desktop', 'Screen Saver', 'Appearance', 'Settings'], theme: 'A theme is a background plus a set of sounds, icons, and other elements to help you personalize your computer.', themeName: `${V.name} (MMC Edition)`, bg: 'Background:', style: 'Windows and buttons:', scheme: 'Color scheme:', smooth: 'Use the following method to smooth edges of screen fonts: ClearType', res: 'Screen resolution' };
+  const wall = currentWall(ctx);
+  const options = wallOptions(ctx);
   const mon = (inner = '') => `<div class="xdp-mon"><div class="xdp-scr" data-scr>${inner}</div><div class="xdp-base"></div></div>`;
+  // the first style has colour schemes (Luna), the others (Classic) do not
+  const plain = (style: string) => style !== A.styles[0].id;
   let pick = wall;
   let res = s.res;
   return sheet(wm, ctx, {
-    id: 'display', title: T.title, icon: 'appearance', tabs: T.tabs, width: 430, height: 540,
+    id: 'display', title: T.title, icon: 'appearance', tabs: T.tabs, width: 430, height: 540, start,
     panes: [
       `<p class="xsp-p">${esc(T.theme)}</p><label class="xfield">${esc(T.tabs[0])} : <select disabled><option>${esc(T.themeName)}</option></select></label>${mon()}`,
       `${mon()}<label class="xfield-l">${esc(T.bg)}</label><ul class="xlist" role="listbox">${options.map((o) => `<li role="option" tabindex="0" data-wall="${o.id}"${o.id === wall ? ' class="sel" aria-selected="true"' : ''}>${iconImg('image', 16)}${esc(o.label)}</li>`).join('')}</ul>`,
-      `<div class="xdp-mon"><div class="xdp-scr xdp-saver">${flagSvg('dsv', 'xdp-saver-flag')}</div><div class="xdp-base"></div></div>
-       <fieldset class="xfs"><legend>${esc(T.saver)}</legend>
-         <div class="xfield"><select data-k="saver">${savers.map(([v, l]) => `<option value="${v}"${s.saver === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select><button type="button" class="xbtn" data-x="preview">${esc(T.preview)}</button></div>
-         <div class="xfield">${esc(T.wait)} <input type="number" min="1" max="30" value="${s.saverWait}" data-k="saverWait" style="width:52px"> ${esc(T.minutes)}</div>
-         <div class="xfield">${esc(T.text)} <input type="text" maxlength="24" value="${esc(s.saverText)}" data-k="saverText"></div>
-       </fieldset>`,
+      `${saverPreview()}${saverFields(ctx)}`,
       `${mon(`<div class="xdp-win"><i></i><b></b></div>`)}
-       <label class="xfield">${esc(T.style)} <select data-k="style"><option value="xp"${s.theme !== 'classic' ? ' selected' : ''}>${esc(T.styleXp)}</option><option value="classic"${s.theme === 'classic' ? ' selected' : ''}>${esc(T.styleClassic)}</option></select></label>
-       <label class="xfield">${esc(T.scheme)} <select data-k="scheme"${s.theme === 'classic' ? ' disabled' : ''}><option value="blue"${s.theme === 'blue' ? ' selected' : ''}>${esc(T.blue)}</option><option value="olive"${s.theme === 'olive' ? ' selected' : ''}>${esc(T.olive)}</option><option value="silver"${s.theme === 'silver' ? ' selected' : ''}>${esc(T.silver)}</option></select></label>
+       <label class="xfield">${esc(T.style)} <select data-k="style">${A.styles.map((x) => `<option value="${x.id}"${x.id === look.style ? ' selected' : ''}>${esc(tr(x.label, F))}</option>`).join('')}</select></label>
+       <label class="xfield">${esc(T.scheme)} <select data-k="scheme"${plain(look.style) ? ' disabled' : ''}>${A.colors.map((c) => `<option value="${c.id}"${c.id === look.color ? ' selected' : ''}>${esc(tr(c.label, F))}</option>`).join('')}</select></label>
        ${check('smooth', T.smooth, s.smooth === 'cleartype')}`,
-      `${mon()}<div class="xdp-res"><fieldset class="xfs"><legend>${esc(T.res)}</legend><div class="xfield">${esc(T.less)} <input type="range" min="0" max="2" step="1" value="${RES.indexOf(s.res)}" data-k="res"> ${esc(T.more)}</div><p class="xdp-reslabel" data-reslabel>${RES_LABEL[s.res]} ${esc(T.pixels)}</p></fieldset>
-       <fieldset class="xfs"><legend>${esc(T.depth)}</legend><select data-k="depth"><option value="16"${s.depth === '16' ? ' selected' : ''}>${esc(T.d16)}</option><option value="32"${s.depth === '32' ? ' selected' : ''}>${esc(T.d32)}</option></select><div class="xdp-depth"></div></fieldset></div>`,
+      `${mon()}<div class="xdp-res">${resFields(ctx)}</div>`,
     ],
     init: (body) => {
-      const paint = () => body.querySelectorAll<HTMLElement>('[data-scr]').forEach((x) => { x.style.background = thumb(pick); });
+      const paint = () => body.querySelectorAll<HTMLElement>('[data-scr]').forEach((x) => { x.style.background = wallThumb(ctx, pick); });
       paint();
       body.addEventListener('click', (e) => {
         const t = e.target as HTMLElement;
         const li = t.closest<HTMLElement>('[data-wall]');
         if (li) { pick = li.dataset.wall!; body.querySelectorAll('[data-wall]').forEach((x) => { x.classList.toggle('sel', x === li); x.setAttribute('aria-selected', String(x === li)); }); paint(); }
-        if (t.closest('[data-x="preview"]')) {
-          const v = (body.querySelector('[data-k="saver"]') as HTMLSelectElement).value;
-          import('./screensavers').then((m) => m.screensaver(ctx, v));
-        }
+        if (t.closest('[data-x="preview"]')) previewSaver(ctx, body);
       });
       const style = body.querySelector('[data-k="style"]') as HTMLSelectElement;
       const scheme = body.querySelector('[data-k="scheme"]') as HTMLSelectElement;
-      style.addEventListener('change', () => { scheme.disabled = style.value === 'classic'; });
-      const r = body.querySelector('[data-k="res"]') as HTMLInputElement;
-      r.addEventListener('input', () => { res = RES[Number(r.value)]; (body.querySelector('[data-reslabel]') as HTMLElement).textContent = `${RES_LABEL[res]} ${T.pixels}`; });
+      style.addEventListener('change', () => { scheme.disabled = plain(style.value); });
+      wireRes(body, (r) => { res = r; });
     },
     collect: (body) => {
       const val = (k: string) => (body.querySelector(`[data-k="${k}"]`) as HTMLInputElement | HTMLSelectElement).value;
-      const style = val('style');
-      const theme = (style === 'classic' ? 'classic' : val('scheme')) as Settings['theme'];
+      setLook({ style: val('style'), color: val('scheme') });
       ctx.setWallpaper(pick);
       const depth = val('depth') as Settings['depth'];
-      const patch: Partial<Settings> = {
-        theme,
-        saver: val('saver') as Settings['saver'],
-        saverWait: Math.max(1, Math.min(30, Number(val('saverWait')) || 3)),
-        saverText: val('saverText').slice(0, 24) || 'MMC XP',
-        smooth: (body.querySelector('[data-k="smooth"]') as HTMLInputElement).checked ? 'cleartype' : 'pixel',
-      };
       if (res !== getSet().res || depth !== getSet().depth) setTimeout(() => changeMode(ctx, { res, depth }), 50);
-      return patch;
+      return { ...collectSaver(body), smooth: (body.querySelector('[data-k="smooth"]') as HTMLInputElement).checked ? 'cleartype' : 'pixel' };
     },
   });
 }

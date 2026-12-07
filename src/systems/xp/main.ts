@@ -15,6 +15,7 @@ import { createStartMenu, rememberProject } from './start';
 import { STR } from './strings';
 import { createTaskbar } from './taskbar';
 import { busyCursor, initCursors } from './cursors';
+import { applyLook } from './looks';
 import { applyRoot, getSet, onSet, setSet } from './settings';
 import { initMenubars } from './menubars';
 import { initTips } from './tips';
@@ -22,9 +23,17 @@ import { overrideSounds, xsnd } from './sounds';
 import { loadTheme } from './theme';
 import type { Ctx, XData } from './types';
 import { defaultWall, useWallpapers, wallpaperCss } from './wallpaper';
-import { FB_URL, V, WALL_KEY, WIN, winStrings } from './win';
+import { ED, FB_URL, V, WALL_KEY, WIN, winStrings } from './win';
+import type { Edition, LookPage } from './edition';
 import { applyReal, loadReal, lockWall, preloadSounds } from './real';
 import { WM } from './wm';
+
+/** Where each version changes its look (edition.ts › appearance.panel); each module answers `openLook`. */
+const LOOK_PANEL: Record<Edition['appearance']['panel'], () => Promise<{ openLook: (wm: WM, ctx: Ctx, page: LookPage) => unknown }>> = {
+  display: () => import('./apps/settings'),
+  personalize: () => import('./apps/personalize'),
+  settings: () => import('./apps/settings11'),
+};
 
 function loadCss(href: string) {
   return new Promise<void>((resolve) => {
@@ -67,7 +76,8 @@ export async function mountXp() {
   if (lockWall()) root.style.setProperty('--w-lock', `#0a2e72 url("${lockWall()}") center / cover no-repeat`);
   document.body.appendChild(root);
   applyRoot(root);
-  onSet(() => applyRoot(root));
+  applyLook(root);
+  onSet((_, ch) => { applyRoot(root); if ('theme' in ch || 'looks' in ch) applyLook(root); });
   // « Qualité couleur : moyenne (16 bits) »: colours squeezed to a few levels per channel
   root.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="xp16" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0 .2 .4 .6 .8 1"/><feFuncG type="discrete" tableValues="0 .14 .28 .42 .57 .71 .85 1"/><feFuncB type="discrete" tableValues="0 .2 .4 .6 .8 1"/></feComponentTransfer></filter></svg>');
   initCursors(root);
@@ -211,7 +221,9 @@ export async function mountXp() {
       case 'about': (await import('./apps/notepad')).openAbout(wm, ctx); return;
       case 'sysprops': (await import('./apps/system')).openSysProps(wm, ctx); return;
       case 'control': (await import('./apps/settings')).openControl(wm, ctx); return;
-      case 'display': (await import('./apps/settings')).openDisplay(wm, ctx); return;
+      // the look: each version's own panel (XP's Display Properties, Vista's and 7's Personalization, 11's Settings)
+      case 'display': case 'personalize': case 'wallpaper': case 'saver': case 'wincolor': case 'resolution':
+        (await LOOK_PANEL[ED.appearance.panel]()).openLook(wm, ctx, kind === 'personalize' ? 'display' : kind as LookPage); return;
       case 'mouse': (await import('./apps/settings')).openMouse(wm, ctx); return;
       case 'sounds': (await import('./apps/settings')).openSounds(wm, ctx); return;
       case 'datetime': (await import('./apps/settings')).openDateTime(wm, ctx); return;
@@ -230,7 +242,8 @@ export async function mountXp() {
       // the upgrade door: Windows Update (XP, 11) or Windows Anytime Upgrade (Vista, 7), towards the next version
       case 'update': (await import('./apps/upgrade')).openUpgrade(wm, ctx, 'update'); return;
       case 'anytime': (await import('./apps/upgrade')).openUpgrade(wm, ctx, 'anytime'); return;
-      case 'upgrade': (await import('./apps/upgrade')).openUpgrade(wm, ctx, V.aero ? 'anytime' : 'update'); return;
+      case 'upgrade': (await import('./apps/upgrade')).openUpgrade(wm, ctx, 'update'); return;
+      case 'hackintosh': (await import('./apps/hackintosh')).hackintosh(ctx); return;
       // Boot Camp: restart into macOS (the tray icon, the desktop icon, the Control Panel)
       case 'bootcamp': (await import('./apps/bootcamp')).askBootCamp(ctx); return;
       case 'bootcampcp': (await import('./apps/bootcamp')).openBootCampPanel(wm, ctx); return;

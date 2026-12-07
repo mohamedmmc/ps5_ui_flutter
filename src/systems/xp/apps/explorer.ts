@@ -48,7 +48,7 @@ function folderOf(ctx: Ctx, id: string): Folder | null {
         { icon: 'addremove', label: fr ? 'Ajouter ou supprimer des programmes' : 'Add or remove programs', target: 'addremove' },
         { icon: 'control', label: fr ? 'Modifier un paramètre' : 'Change a setting', target: 'control' },
         { icon: 'switchOs', label: fr ? 'Changer de système' : 'Switch system', target: 'switchos' },
-        { icon: 'bootcamp', label: fr ? 'Redémarrer sous macOS' : 'Restart in macOS', target: 'bootcamp' },
+        { icon: 'hackintosh', label: fr ? 'Redémarrer sous macOS' : 'Restart in macOS', target: 'hackintosh' },
       ],
       items: [
         { key: 'c', name: `${V.name} (C:)`, icon: 'drive', type: fr ? 'Disque local' : 'Local Disk', info: `${S.myProjects} · ${D.projects.length}`, target: 'folder:projects', folder: true },

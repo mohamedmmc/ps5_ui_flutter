@@ -1,7 +1,8 @@
-// Internet Explorer (a 2003-style home page listing the live projects; a project's site is browsed through its
-// screenshots under the yellow information bar, which opens the real site) and MSN Messenger (contact list,
-// conversation with Mohamed that goes out by e-mail or WhatsApp, and the Wizz). From 7 on, Facebook takes MSN's
-// place (his profile in the browser, its chat opens the same conversations) and YouTube plays the trailers.
+// Internet Explorer, then Edge (a 2003-style home page listing the live projects; a project's site is browsed through
+// its screenshots under the yellow information bar, which opens the real site; Google, YouTube and Facebook are drawn
+// as they looked in the era's year by web/*.ts) and MSN Messenger (contact list, conversation with Mohamed that goes
+// out by e-mail or WhatsApp, and the Wizz). From 7 on, Facebook takes MSN's place: its chat opens the same
+// conversations.
 import { tone } from '../../../scripts/sound';
 import { xsnd } from '../sounds';
 import { iconImg } from '../icons';
@@ -10,20 +11,24 @@ import { esc } from '../util';
 import { popup } from '../menu';
 import { nowPlaying } from '../bus';
 import type { WM, Win } from '../wm';
-import { FB_URL, MSG_ICON, V, YT_URL } from '../win';
+import { ED, FB_URL, MSG_ICON, V, YT_URL } from '../win';
+import { googleSearch, googleUrl, siteAt } from '../web/index';
+import type { Site, WebCtx } from '../web/kit';
 
 const HOME = 'http://www.mohamedmelekchtourou.com/';
 const SKY = 'http://mmc-le-bogoss-du-code.skyblog.com/';
 /** The browser's name in its title bar: Microsoft Internet Explorer (XP), Windows Internet Explorer (Vista, 7), Edge (11). */
-const IE_NAME = V.eleven ? 'Microsoft Edge' : V.modern ? 'Windows Internet Explorer' : 'Microsoft Internet Explorer';
+const IE_NAME = ED.browser.name;
+/** « Best viewed with… »: the era's browser. */
+const BEST = ED.browser.name.includes('Edge') ? ED.browser.name : `Internet Explorer ${ED.browser.version}`;
 const host = (u: string) => { try { return new URL(u).host.replace(/^www\./, ''); } catch { return u; } };
 
 export function openIe(wm: WM, ctx: Ctx, start = '') {
   const { D, S } = ctx;
   const fr = D.lang === 'fr';
   const T = fr
-    ? { back: 'Précédente', stop: 'Arrêter', refresh: 'Actualiser', home: 'Démarrage', search: 'Rechercher', favs: 'Favoris', hist: 'Historique', links: 'Liens', address: 'Adresse', go: 'OK', done: 'Terminé', zone: 'Internet', info: 'Aperçu hors ligne de ce site, à travers ses captures. Cliquez ici pour ouvrir le vrai site dans un nouvel onglet…', welcome: 'Bienvenue sur MMC.net', sub: 'Le portail des projets en ligne de Mohamed Melek Chtourou', visit: 'Visiter le site', best: 'Meilleur affichage en 1024×768 avec Internet Explorer 6.', counter: 'Vous êtes le visiteur n°', online: 'Projets en ligne', errTitle: 'Impossible d’afficher la page', errText: 'La page que vous recherchez n’est pas disponible dans cet aperçu. Le site peut rencontrer des difficultés techniques, ou vous devez modifier les paramètres de votre navigateur.', errTry: 'Essayez la méthode suivante :', errOpen: 'Ouvrir cette adresse dans un vrai navigateur', errHome: 'Revenir à la page de démarrage', title: IE_NAME, news: 'Nouveautés', guestbook: `Signer le livre d’or (${V.fb ? 'Facebook' : 'MSN'})`, seeProject: 'Voir le projet dans le portfolio' }
-    : { back: 'Back', stop: 'Stop', refresh: 'Refresh', home: 'Home', search: 'Search', favs: 'Favorites', hist: 'History', links: 'Links', address: 'Address', go: 'Go', done: 'Done', zone: 'Internet', info: 'Offline preview of this site, through its screenshots. Click here to open the real site in a new tab…', welcome: 'Welcome to MMC.net', sub: 'The portal of Mohamed Melek Chtourou’s live projects', visit: 'Visit the site', best: 'Best viewed at 1024×768 with Internet Explorer 6.', counter: 'You are visitor no.', online: 'Live projects', errTitle: 'The page cannot be displayed', errText: 'The page you are looking for is not available in this preview. The site might be experiencing technical difficulties, or you may need to adjust your browser settings.', errTry: 'Please try the following:', errOpen: 'Open this address in a real browser', errHome: 'Go back to the home page', title: IE_NAME, news: 'What’s new', guestbook: `Sign the guestbook (${V.fb ? 'Facebook' : 'MSN'})`, seeProject: 'See the project in the portfolio' };
+    ? { back: 'Précédente', stop: 'Arrêter', refresh: 'Actualiser', home: 'Démarrage', search: 'Rechercher', favs: 'Favoris', hist: 'Historique', links: 'Liens', address: 'Adresse', go: 'OK', done: 'Terminé', zone: 'Internet', info: 'Aperçu hors ligne de ce site, à travers ses captures. Cliquez ici pour ouvrir le vrai site dans un nouvel onglet…', welcome: 'Bienvenue sur MMC.net', sub: 'Le portail des projets en ligne de Mohamed Melek Chtourou', visit: 'Visiter le site', best: `Meilleur affichage en 1024×768 avec ${BEST}.`, counter: 'Vous êtes le visiteur n°', online: 'Projets en ligne', errTitle: 'Impossible d’afficher la page', errText: 'La page que vous recherchez n’est pas disponible dans cet aperçu. Le site peut rencontrer des difficultés techniques, ou vous devez modifier les paramètres de votre navigateur.', errTry: 'Essayez la méthode suivante :', errOpen: 'Ouvrir cette adresse dans un vrai navigateur', errHome: 'Revenir à la page de démarrage', title: IE_NAME, news: 'Nouveautés', guestbook: `Signer le livre d’or (${V.fb ? 'Facebook' : 'MSN'})`, seeProject: 'Voir le projet dans le portfolio' }
+    : { back: 'Back', stop: 'Stop', refresh: 'Refresh', home: 'Home', search: 'Search', favs: 'Favorites', hist: 'History', links: 'Links', address: 'Address', go: 'Go', done: 'Done', zone: 'Internet', info: 'Offline preview of this site, through its screenshots. Click here to open the real site in a new tab…', welcome: 'Welcome to MMC.net', sub: 'The portal of Mohamed Melek Chtourou’s live projects', visit: 'Visit the site', best: `Best viewed at 1024×768 with ${BEST}.`, counter: 'You are visitor no.', online: 'Live projects', errTitle: 'The page cannot be displayed', errText: 'The page you are looking for is not available in this preview. The site might be experiencing technical difficulties, or you may need to adjust your browser settings.', errTry: 'Please try the following:', errOpen: 'Open this address in a real browser', errHome: 'Go back to the home page', title: IE_NAME, news: 'What’s new', guestbook: `Sign the guestbook (${V.fb ? 'Facebook' : 'MSN'})`, seeProject: 'See the project in the portfolio' };
   const live = D.projects.filter((p) => p.links.some((l) => l.kind === 'website'));
   const siteOf = (url: string) => live.find((p) => p.links.some((l) => l.kind === 'website' && host(l.url) === host(url)));
   const byStart = start ? (start.startsWith('http') ? start : ctx.bySlug(start)?.links.find((l) => l.kind === 'website')?.url ?? HOME) : HOME;
@@ -70,7 +75,7 @@ export function openIe(wm: WM, ctx: Ctx, start = '') {
         return `<div class="ie-home">
           <header class="ie-h"><b>MMC<span>.net</span></b><p>${esc(T.sub)}</p></header>
           <div class="ie-cols">
-            <nav class="ie-nav"><b>${esc(T.links)}</b>${live.map((p) => `<a href="#" data-go="${esc(p.links.find((l) => l.kind === 'website')!.url)}">${esc(p.name)}</a>`).join('')}<hr><a href="#" data-open="msn">${esc(T.guestbook)}</a></nav>
+            <nav class="ie-nav"><b>${esc(T.links)}</b>${live.map((p) => `<a href="#" data-go="${esc(p.links.find((l) => l.kind === 'website')!.url)}">${esc(p.name)}</a>`).join('')}<hr><b>Web</b><a href="#" data-go="${googleUrl(fr)}">Google</a><a href="#" data-go="${YT_URL}">YouTube</a><a href="#" data-go="${FB_URL}">Facebook</a><hr><a href="#" data-open="msn">${esc(T.guestbook)}</a></nav>
             <main class="ie-main"><h1>${esc(T.welcome)}</h1>
               <h2>${esc(T.online)} (${live.length})</h2>
               <div class="ie-grid">${live.map((p) => { const url = p.links.find((l) => l.kind === 'website')!.url; return `<article><img src="${p.card}" alt="" loading="lazy"><div><h3><img src="${p.icon}" width="16" height="16" alt=""> ${esc(p.name)}</h3><p>${esc(p.category)} · ${p.year}</p><a href="#" data-go="${esc(url)}">${esc(T.visit)} : ${esc(host(url))}</a></div></article>`; }).join('')}</div>
@@ -98,94 +103,48 @@ export function openIe(wm: WM, ctx: Ctx, start = '') {
           <main class="sky-main">${posts.map((p, i) => `<article class="sky-post"><h3>${fr ? 'Article' : 'Post'} ${26 - i} : ${esc(p.name)} ♥</h3><img src="${p.card}" alt="" loading="lazy"><p>${esc(sms[i % sms.length])}<br><i>${esc(p.tagline)}</i></p><p class="sky-meta">${fr ? 'Posté le' : 'Posted on'} 14/03/2005 ${fr ? 'à' : 'at'} 22:4${i} · <span class="sky-kiff">♥ ${146 - i * 17} kiffs</span> · <a href="#" data-open="msn">${fr ? 'Ajouter un commentaire' : 'Add a comment'}</a></p></article>`).join('')}
           <button type="button" class="sky-com" data-open="msn">${fr ? '>>> LÂCHEZ VOS COM’S !!! <<<' : '>>> LEAVE UR COMMENTS !!! <<<'}</button></main></div></div>`;
       };
-      // ---------- Facebook (7: the 2010 profile, blue bar and photo strip; 11: the 2021 one, cover and cards) ----------
-      const fbPage = () => {
-        const P = D.person;
-        const posts = D.projects.filter((p) => !p.parent && !p.archived).slice(0, 6);
-        const friends = [['oiia', 'Le chat OIIA', 'oiia-swing'], ['landy', 'Landy', 'the-landlord']].map(([id, n, slug]) => ({ id, n, p: ctx.bySlug(slug) })).filter((f) => f.p);
-        const when = fr
-          ? ['Il y a 2 heures', 'Hier, à 21:14', 'Mardi, à 18:02', '12 novembre, à 10:47', '3 novembre, à 22:31', '28 octobre, à 16:05']
-          : ['2 hours ago', 'Yesterday at 9:14pm', 'Tuesday at 6:02pm', 'November 12 at 10:47am', 'November 3 at 10:31pm', 'October 28 at 4:05pm'];
-        const likes = (i: number) => (fr ? `${48 - i * 7} personnes aiment ça.` : `${48 - i * 7} people like this.`);
-        return `<div class="fb ${V.eleven ? 'fb21' : 'fb10'}">
-          <header class="fb-top"><span class="fb-in"><b class="fb-logo">${V.eleven ? iconImg('facebook', 40) : 'facebook'}</b><input class="fb-q" placeholder="${fr ? 'Rechercher' : 'Search'}" readonly aria-label="${fr ? 'Rechercher' : 'Search'}"><nav><a href="#" data-go="${FB_URL}">${fr ? 'Accueil' : 'Home'}</a><a href="#" data-go="${FB_URL}">${fr ? 'Profil' : 'Profile'}</a><a href="#" data-open="chat:me">${fr ? 'Messages' : 'Messages'}</a></nav></span></header>
-          <div class="fb-cover"${posts[0] ? ` style="background-image:url(${posts[0].card})"` : ''}></div>
-          <div class="fb-body">
-            <aside class="fb-left">
-              <img class="fb-pic" src="${P.photo}" alt="${esc(P.name)}" width="180" height="180">
-              <h1 class="fb-name">${esc(P.name)}</h1>
-              <ul class="fb-menu"><li class="on">${fr ? 'Mur' : 'Wall'}</li><li>${fr ? 'Infos' : 'Info'}</li><li>${fr ? 'Photos' : 'Photos'} (${posts.length})</li><li>${fr ? 'Amis' : 'Friends'} (${friends.length})</li></ul>
-              <button type="button" class="fb-btn" data-open="chat:me">${fr ? 'Envoyer un message' : 'Send a message'}</button>
-              <div class="fb-box fb-intro"><h4>${fr ? 'Infos' : 'Intro'}</h4><p>💼 ${esc(P.role)}</p><p>📍 ${fr ? 'Habite à' : 'Lives in'} ${esc(P.location)}</p><p>✅ ${esc(P.available)}</p></div>
-              <div class="fb-box"><h4>${fr ? 'Amis' : 'Friends'} (${friends.length})</h4><div class="fb-friends">${friends.map((f) => `<button type="button" data-open="chat:${f.id}"><img src="${f.p!.iconLarge}" alt="" width="64" height="64"><span>${esc(f.n)}</span></button>`).join('')}</div></div>
-            </aside>
-            <main class="fb-main">
-              <h1 class="fb-name">${esc(P.name)}</h1>
-              <p class="fb-info">${esc(P.role)} · ${fr ? 'Habite à' : 'Lives in'} ${esc(P.location)}</p>
-              <div class="fb-strip">${posts.slice(0, 5).map((p) => `<button type="button" data-open="project:${p.slug}" title="${esc(p.name)}"><img src="${p.card}" alt="${esc(p.name)}" loading="lazy"></button>`).join('')}</div>
-              <div class="fb-compose"><textarea rows="2" placeholder="${fr ? `Écrivez quelque chose à ${esc(P.name.split(' ')[0])}…` : `Write something to ${esc(P.name.split(' ')[0])}…`}" aria-label="${fr ? 'Publier sur le mur' : 'Post on the wall'}"></textarea><button type="button" class="fb-btn" data-fbpost>${fr ? 'Partager' : 'Share'}</button></div>
-              <div class="fb-wall">${posts.map((p, i) => `<article class="fb-post"><img class="fb-av" src="${P.photo}" alt="" width="50" height="50"><div class="fb-pb"><p><b>${esc(P.name)}</b> ${fr ? 'a publié un projet.' : 'shared a project.'}<small>${esc(when[i % when.length])}</small></p>
-                <button type="button" class="fb-card" data-open="project:${p.slug}"><img src="${p.card}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${esc(p.category)} · ${p.year}</small><i>${esc(p.tagline)}</i></span></button>
-                <p class="fb-acts"><button type="button" data-fblike>${fr ? 'J’aime' : 'Like'}</button> · <button type="button" data-open="chat:me">${fr ? 'Commenter' : 'Comment'}</button> · <button type="button" data-open="project:${p.slug}">${fr ? 'Voir le projet' : 'See the project'}</button></p>
-                <p class="fb-likes" data-n="${48 - i * 7}">👍 ${likes(i)}</p></div></article>`).join('')}</div>
-            </main>
-          </div>
-          <button type="button" class="fb-chatbar" data-open="chat:me"><i></i>${fr ? 'Discussion instantanée' : 'Chat'} (${friends.length + 1})</button>
-        </div>`;
-      };
-      // ---------- YouTube: the trailers and the project videos, his channel (7: 2010, 11: 2021) ----------
-      const ytItems = D.projects.flatMap((p) => p.videos.filter((v) => v.orientation === 'landscape').map((v) => ({ p, v, trailer: v.src.includes('/media/trailer/') })))
-        .sort((a, b) => Number(b.trailer) - Number(a.trailer));
-      const ytSrc = (i: number) => { const it = ytItems[i]; return it.trailer && innerWidth < 900 ? it.v.src.replace(/trailer\.mp4$/, 'trailer-sd.mp4') : it.v.src; };
-      const ytTitle = (i: number) => { const it = ytItems[i]; return it.trailer ? `${it.p.name} - ${fr ? 'Bande-annonce officielle' : 'Official Trailer'} (HD)` : `${it.p.name} - ${it.v.title}`; };
-      const ytViews = (i: number) => `${(146012 - i * 9731).toLocaleString(D.lang)} ${fr ? 'vues' : 'views'}`;
-      const ytPage = () => {
-        if (!ytItems.length) return errorPage(YT_URL);
-        const user = 'mohamedmelekchtourou';
-        return `<div class="yt ${V.eleven ? 'yt21' : 'yt10'}">
-          <header class="yt-top"><b class="yt-logo">${V.eleven ? `${iconImg('youtube', 28)}<span>YouTube</span>` : 'You<span>Tube</span>'}</b><span class="yt-s"><input readonly value="${esc(D.person.name)}" aria-label="${fr ? 'Rechercher' : 'Search'}"><button type="button" tabindex="-1">${fr ? 'Rechercher' : 'Search'}</button></span><nav>${fr ? 'Créer un compte' : 'Create Account'} · ${fr ? 'Connexion' : 'Sign In'}</nav></header>
-          <div class="yt-body">
-            <main class="yt-main">
-              <h1 data-yt-title>${esc(ytTitle(0))}</h1>
-              <div class="yt-player"><video controls preload="none" playsinline poster="${ytItems[0].v.poster}" src="${ytSrc(0)}" data-yt-video></video></div>
-              <div class="yt-meta"><img src="${D.person.photo}" alt="" width="40" height="40"><span><b>${user}</b><small>${ytItems.length} ${fr ? 'vidéos' : 'videos'}</small></span><button type="button" class="yt-sub" data-open="chat:me">${fr ? 'S’abonner' : 'Subscribe'}</button><span class="yt-views" data-yt-views>${ytViews(0)}</span></div>
-              <p class="yt-desc"><span data-yt-desc>${esc(ytItems[0].p.tagline)}</span> <a href="#" data-open="project:${ytItems[0].p.slug}" data-yt-proj>${fr ? 'Voir le projet' : 'See the project'} ›</a></p>
-              <p class="yt-rate"><span class="yt-stars">★★★★★</span> ${fr ? '1 204 notes' : '1,204 ratings'}</p>
-            </main>
-            <aside class="yt-side"><h3>${fr ? `Plus de vidéos de ${user}` : `More from ${user}`}</h3>${ytItems.map((it, i) => `<button type="button" class="yt-it${i ? '' : ' on'}" data-yt="${i}"><img src="${it.v.poster}" alt="" loading="lazy"><span><b>${esc(ytTitle(i))}</b><small>${user}<br>${ytViews(i)}</small></span></button>`).join('')}</aside>
-          </div>
-        </div>`;
-      };
       const errorPage = (url: string) => `<div class="ie-err"><h1>${iconImg('info', 32)} ${esc(T.errTitle)}</h1><p>${esc(T.errText)}</p><hr><p>${esc(T.errTry)}</p><ul><li><a href="#" data-real="${esc(url)}">${esc(T.errOpen)}</a> : ${esc(url)}</li><li><a href="#" data-go="${HOME}">${esc(T.errHome)}</a></li></ul><p class="ie-small">${esc(fr ? 'Impossible de trouver le serveur ou erreur DNS' : 'Cannot find server or DNS Error')}<br>Internet Explorer</p></div>`;
 
-      const show = (url: string) => {
+      // the page being shown, when it belongs to a site of the era's web (its clicks and forms go to it)
+      let cur: { site: Site; c: WebCtx } | null = null;
+      let token = 0;
+      const show = async (url: string) => {
+        const my = ++token;
         realUrl = '';
+        cur = null;
         st.textContent = fr ? 'Ouverture de la page…' : 'Opening page…';
         page.classList.add('loading');
+        input.value = url;
+        activex = false;
+        bar.hidden = true;
+        (body.querySelector('[data-nav="back"]') as HTMLButtonElement).disabled = pos <= 0;
+        (body.querySelector('[data-nav="fwd"]') as HTMLButtonElement).disabled = pos >= hist.length - 1;
         let html: string;
         let title: string;
-        if (host(url) === host(HOME) || url === 'about:home') { html = homePage(); title = 'MMC.net'; }
+        const site = await siteAt(url).catch(() => null);
+        if (my !== token) return;
+        if (site) {
+          const c: WebCtx = { ctx, D, fr: fr && ED.browser.web >= (site.frenchFrom ?? 0), year: ED.browser.web, url: new URL(url), go, page };
+          ({ html, title } = site.render(c));
+          cur = { site, c };
+        }
+        else if (host(url) === host(HOME) || url === 'about:home') { html = homePage(); title = 'MMC.net'; }
         else if (host(url) === host(SKY)) { html = skyPage(); title = fr ? 'Skyblog de MMC' : 'MMC’s skyblog'; }
-        else if (host(url) === host(FB_URL)) { html = fbPage(); title = `Facebook | ${D.person.name}`; }
-        else if (host(url) === host(YT_URL)) { html = ytPage(); title = `YouTube - ${D.person.name}`; }
         else {
           const p = siteOf(url);
           if (p) { html = sitePage(p, url); title = p.name; realUrl = url; }
           else { html = errorPage(url); title = T.errTitle; }
         }
-        input.value = url;
-        activex = false;
         bar.hidden = !realUrl;
         (bar.querySelector('span') as HTMLElement).textContent = T.info;
         setTimeout(() => {
+          if (my !== token) return;
           page.innerHTML = html;
           page.scrollTop = 0;
           page.classList.remove('loading');
           st.textContent = T.done;
           w.setTitle(`${title} - ${T.title}`);
         }, 350);
-        (body.querySelector('[data-nav="back"]') as HTMLButtonElement).disabled = pos <= 0;
-        (body.querySelector('[data-nav="fwd"]') as HTMLButtonElement).disabled = pos >= hist.length - 1;
       };
       const go = (url: string) => {
         hist = hist.slice(0, pos + 1).concat(url);
@@ -193,66 +152,26 @@ export function openIe(wm: WM, ctx: Ctx, start = '') {
         show(url);
       };
       (w as Win & { go?: (u: string) => void }).go = go;
-      body.querySelector('form')!.addEventListener('submit', (e) => {
+      body.querySelector('.xw-addr')!.addEventListener('submit', (e) => {
         e.preventDefault();
         let u = input.value.trim();
         if (!u) return;
-        if (!/^[a-z]+:/i.test(u)) u = `http://${u}`;
+        // words that are not an address are searched with Google, as the browsers did
+        if (!/^[a-z]+:/i.test(u)) u = /\s/.test(u) || !/\.[a-z]{2,}/i.test(u) ? googleSearch(u, fr) : `http://${u}`;
         go(u);
+      });
+      // the forms of a page (Google's box): its site answers
+      page.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (cur?.site.submit) cur.site.submit(e.target as HTMLFormElement, (e as SubmitEvent).submitter, cur.c);
       });
       bar.addEventListener('click', () => { if (realUrl) window.open(realUrl, '_blank', 'noopener'); });
       body.addEventListener('click', (e) => {
         const t = e.target as HTMLElement;
         if (t.closest('[data-offer]')) { offerBar(); return; }
-        // YouTube: another video in the player
-        const yt = t.closest<HTMLElement>('[data-yt]');
-        if (yt) {
-          const i = Number(yt.dataset.yt);
-          const v = page.querySelector<HTMLVideoElement>('[data-yt-video]');
-          if (!v || !ytItems[i]) return;
-          v.pause();
-          v.poster = ytItems[i].v.poster;
-          v.src = ytSrc(i);
-          v.play().catch(() => {});
-          (page.querySelector('[data-yt-title]') as HTMLElement).textContent = ytTitle(i);
-          (page.querySelector('[data-yt-views]') as HTMLElement).textContent = ytViews(i);
-          (page.querySelector('[data-yt-desc]') as HTMLElement).textContent = ytItems[i].p.tagline;
-          (page.querySelector('[data-yt-proj]') as HTMLElement).dataset.open = `project:${ytItems[i].p.slug}`;
-          page.querySelectorAll('[data-yt]').forEach((b) => b.classList.toggle('on', b === yt));
-          page.querySelector('.yt-main')?.scrollIntoView({ block: 'start' });
-          return;
-        }
-        // Facebook: « J'aime », and a word on his wall (he likes it and answers)
-        const like = t.closest<HTMLElement>('[data-fblike]');
-        if (like) {
-          const n = like.closest('.fb-pb')?.querySelector<HTMLElement>('.fb-likes');
-          const on = like.classList.toggle('on');
-          like.textContent = on ? (fr ? 'Je n’aime plus' : 'Unlike') : (fr ? 'J’aime' : 'Like');
-          if (n) n.textContent = `👍 ${on ? (fr ? `Vous et ${n.dataset.n} autres personnes aiment ça.` : `You and ${n.dataset.n} others like this.`) : fr ? `${n.dataset.n} personnes aiment ça.` : `${n.dataset.n} people like this.`}`;
-          return;
-        }
-        if (t.closest('[data-fbpost]')) {
-          const ta = page.querySelector<HTMLTextAreaElement>('.fb-compose textarea');
-          const text = ta?.value.trim();
-          if (!ta || !text) { ta?.focus(); return; }
-          ta.value = '';
-          const post = document.createElement('article');
-          post.className = 'fb-post mine';
-          post.innerHTML = `<img class="fb-av" src="" alt="" width="50" height="50"><div class="fb-pb"><p><b></b> ▸ <b>${esc(D.person.name)}</b><small>${fr ? 'À l’instant' : 'Just now'}</small></p><p class="fb-txt"></p><p class="fb-likes" hidden></p></div>`;
-          const prof = D.profiles.find((x) => x.id === ctx.profile) ?? D.profiles[0];
-          (post.querySelector('.fb-av') as HTMLElement).replaceWith(Object.assign(document.createElement('span'), { className: 'fb-av', innerHTML: iconImg(prof.pic ?? prof.id, 50) }));
-          (post.querySelector('.fb-pb b') as HTMLElement).textContent = fr ? 'Vous' : 'You';
-          (post.querySelector('.fb-txt') as HTMLElement).textContent = text;
-          page.querySelector('.fb-wall')?.prepend(post);
-          setTimeout(() => {
-            if (!post.isConnected) return;
-            const l = post.querySelector('.fb-likes') as HTMLElement;
-            l.hidden = false;
-            l.innerHTML = `👍 ${esc(fr ? `${D.person.name.split(' ')[0]} aime ça.` : `${D.person.name.split(' ')[0]} likes this.`)}<span class="fb-re"><img src="${D.person.photo}" alt="" width="32" height="32"><span><b>${esc(D.person.name)}</b> ${esc(fr ? 'Merci ! 😊 Pour un projet, écris-moi en privé :' : 'Thanks! 😊 For a project, message me:')} <a href="#" data-open="chat:me">${fr ? 'Envoyer un message' : 'Send a message'}</a></span></span>`;
-            msgSound();
-          }, 1600);
-          return;
-        }
+        // a link of the page that only stands for itself must not move the real page
+        if (t.closest('.xie-page a[href="#"]')) e.preventDefault();
+        if (cur && page.contains(t) && cur.site.click?.(t, cur.c)) { e.preventDefault(); return; }
         const a = t.closest<HTMLElement>('[data-go]');
         if (a) { e.preventDefault(); go(a.dataset.go!); return; }
         const real = t.closest<HTMLElement>('[data-real]');
@@ -334,7 +253,9 @@ export function openIe(wm: WM, ctx: Ctx, start = '') {
           ...live.map((p) => ({ label: p.name, icon: 'ie', action: () => go(p.links.find((l) => l.kind === 'website')!.url) })),
           { sep: true },
           { label: fr ? 'Le skyblog de MMC (2005)' : 'MMC’s skyblog (2005)', icon: 'ie', action: () => go(SKY) },
-          ...(V.fb ? [{ label: 'Facebook', icon: 'facebook', action: () => go(FB_URL) }, { label: 'YouTube', icon: 'youtube', action: () => go(YT_URL) }] : []),
+          { label: 'Google', icon: 'ie', action: () => go(googleUrl(fr)) },
+          { label: 'YouTube', icon: 'ie', action: () => go(YT_URL) },
+          { label: ED.browser.web < 2006 ? 'Thefacebook' : 'Facebook', icon: 'ie', action: () => go(FB_URL) },
         ], r.left, r.bottom, ctx.root);
         else popup([
           { label: fr ? 'Gérer les modules complémentaires…' : 'Manage Add-ons…', disabled: !nBars, action: () => { nBars = 0; paintBars(); } },

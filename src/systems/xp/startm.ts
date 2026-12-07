@@ -11,7 +11,7 @@ import { xsnd } from './sounds';
 import { recentProjects, type StartHooks, type StartMenu } from './start';
 import type { Ctx, XProject } from './types';
 import { esc } from './util';
-import { MSG_ICON, V } from './win';
+import { ED, MSG_ICON, tr, V } from './win';
 
 type Leaf = { label: string; sub?: string; icon: string; t?: string; act?: () => void };
 
@@ -81,7 +81,7 @@ export function createModernStart(root: HTMLElement, ctx: Ctx, hooks: StartHooks
     const seen = new Set<string>();
     return [...flatten(programsMenu(ctx)), ...projectLeaves(), ...(places.filter((p) => p !== 'sep' && p.t) as Leaf[]),
       { label: fr ? 'Invite de commandes' : 'Command Prompt', icon: 'cmd', t: 'cmd' },
-      { label: fr ? 'Redémarrer sous macOS' : 'Restart in macOS', icon: 'bootcamp', t: 'bootcamp' },
+      { label: fr ? 'Redémarrer sous macOS (Hackintosh)' : 'Restart in macOS (Hackintosh)', icon: 'hackintosh', t: 'hackintosh' },
       ...(V.eleven ? [{ label: fr ? 'Paramètres' : 'Settings', icon: 'settings', t: 'settings' }, { label: 'Windows Update', icon: 'update', t: 'settings:update' }] : [])]
       .filter((l) => { const k = norm(l.label); if (seen.has(k)) return false; seen.add(k); return true; });
   };
@@ -190,10 +190,12 @@ export function createModernStart(root: HTMLElement, ctx: Ctx, hooks: StartHooks
       ? [{ label: fr ? 'Internet' : 'Internet', sub: S.ie, icon: 'ie', t: 'ie' }, { label: fr ? 'Courrier électronique' : 'E-mail', sub: 'Windows Mail', icon: 'outlook', t: 'outlook' }]
       : [{ label: 'ePS5e', sub: fr ? 'Lancer la console PS5' : 'Launch the PS5 console', icon: 'emu', t: 'emu' }];
     const mfu: Leaf[] = [
+      // the welcome program first, as on the real ones (Vista's Welcome Center, 7's Getting Started)
+      { label: tr(ED.welcome.name, fr), icon: ED.welcome.icon, t: 'tour' },
       ...(V.vista ? [{ label: 'ePS5e', icon: 'emu', t: 'emu' }] : []),
       { label: S.msn, icon: MSG_ICON, t: 'msn' },
       { label: S.wmp, icon: 'wmp', t: 'wmp' },
-      ...(V.vista ? [{ label: fr ? 'Galerie de photos Windows' : 'Windows Photo Gallery', icon: 'pictures', t: 'folder:pictures' }, { label: fr ? 'Volet Windows' : 'Windows Sidebar', icon: 'flip', t: 'gadgets' }] : [{ label: fr ? 'Prise en main' : 'Getting Started', icon: 'tour', t: 'tour' }, { label: 'Paint', icon: 'paint', t: 'paint' }]),
+      ...(V.vista ? [{ label: fr ? 'Galerie de photos Windows' : 'Windows Photo Gallery', icon: 'pictures', t: 'folder:pictures' }, { label: fr ? 'Volet Windows' : 'Windows Sidebar', icon: 'flip', t: 'gadgets' }] : [{ label: 'Paint', icon: 'paint', t: 'paint' }]),
       { label: fr ? 'Flipper MMC' : 'MMC Pinball', icon: 'pinball', t: 'pinball' },
       { label: S.solitaire, icon: 'cards', t: 'solitaire' },
       { label: 'Windows Anytime Upgrade', icon: 'anytime', t: 'anytime' },
@@ -327,7 +329,7 @@ export function createModernStart(root: HTMLElement, ctx: Ctx, hooks: StartHooks
       { label: 'Terminal', icon: 'cmd', t: 'cmd' },
       { label: 'Facebook', icon: MSG_ICON, t: 'msn' },
       { label: 'Boot Camp', icon: 'bootcamp', t: 'bootcamp' },
-      { label: fr ? 'Prise en main' : 'Tips', icon: 'tour', t: 'tour' },
+      { label: tr(ED.welcome.name, fr), icon: ED.welcome.icon, t: 'tour' },
     ];
     const grid = el.querySelector('.ws-grid') as HTMLElement;
     pins.forEach((p) => {

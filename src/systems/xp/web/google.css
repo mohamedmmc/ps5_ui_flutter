@@ -1,0 +1,120 @@
+/* Google of each era (web/google.ts). Values from the archived pages and stylesheets of 2005, 2007, 2009 and 2021.
+   The classic years use the system's own buttons and fields (.xbtn, .xinput), as the real page did. */
+#xp .gg { min-height: 100%; box-sizing: border-box; background: #fff; color: #000; font: 13px arial, sans-serif; }
+#xp .gg-classic a { color: #00c; text-decoration: underline; cursor: var(--cur-hand, pointer); }
+#xp .gg-classic { padding: 3px 8px 20px; text-align: center; }
+#xp .gg-top { margin: 0; text-align: right; }
+#xp .gg-bar { display: flex; justify-content: space-between; gap: 12px; height: 22px; margin: -3px -8px 0; padding: 0 8px; border-bottom: 1px solid #c9d7f1; line-height: 22px; text-align: left; white-space: nowrap; }
+#xp .gg-gb { overflow: hidden; }
+#xp .gg-gb b, #xp .gg-gb a { margin-right: 9px; }
+#xp .gg-gb a { text-decoration: none; }
+#xp .gg-more { text-decoration: underline !important; }
+#xp .gg-more small { font-size: 9px; }
+#xp .gg-user { font-size: 84%; }
+#xp .gg-logo { display: block; max-width: 100%; height: auto; margin: 30px auto 22px; }
+#xp .gg-tabs { margin: 0 0 6px; }
+#xp .gg-tabs b, #xp .gg-tabs a { margin: 0 9px; }
+#xp .gg-tabs sup { color: #f00; font-size: 9px; }
+#xp .gg-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: start; }
+#xp .gg-box input { box-sizing: border-box; width: 382px; max-width: 100%; height: 26px; font: 17px arial, sans-serif; }
+#xp .gg-btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#xp .gg-b { min-width: 0; }
+#xp .gg-adv { display: flex; flex-direction: column; align-items: flex-start; padding-left: 4px; font-size: 10px; text-align: left; }
+#xp .gg-radio { margin: 8px 0 0; }
+#xp .gg-radio label { margin: 0 4px; }
+#xp .gg-links { margin: 34px 0 6px; }
+#xp .gg-copy { margin: 0; color: #000; font-size: 11px; }
+
+/* results */
+#xp .gg-res { text-align: left; }
+#xp .gg-res .gg-top { margin-bottom: 4px; }
+#xp .gg-rh { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0 6px; }
+#xp .gg-rh .gg-tabs { margin: 4px 0 4px; }
+#xp .gg-rh .gg-tabs b, #xp .gg-rh .gg-tabs a { margin: 0 12px 0 0; }
+#xp .gg-sm img { display: block; height: auto; }
+#xp .gg-rh > div { padding-top: 8px; }
+#xp .gg-rh .gg-adv { padding-top: 14px; }
+#xp .gg-rf { display: flex; gap: 4px; }
+#xp .gg-rf input { box-sizing: border-box; width: 300px; max-width: 52vw; height: 24px; font: 15px arial, sans-serif; }
+#xp .gg-band { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 10px; padding: 2px 4px; border-top: 1px solid #36c; background: #e5ecf9; }
+#xp .gg-band > b { font-size: 16px; }
+#xp .gg-band span { text-align: right; }
+#xp .gg-classic.y2009 .gg-band { border-top-color: #6b90da; background: #f0f7f9; }
+#xp .gg-mean { margin: 0 0 14px; color: #c00; font-size: 16px; }
+#xp .gg-mean a { color: #00c; }
+#xp .gg-list { max-width: 42em; margin: 0; padding: 0; list-style: none; }
+#xp .gg-list li { margin: 0 0 16px; }
+#xp .gg-t { font-size: 16px; }
+#xp .gg-s { margin: 2px 0 0; font-size: 13px; }
+#xp .gg-s cite { color: #008000; font-style: normal; }
+#xp .gg-s a { color: #77c; }
+#xp .gg-none { max-width: 40em; }
+#xp .gg-none ul { margin: 4px 0; }
+#xp .gg-pages { margin: 20px 0 0; text-align: center; }
+#xp .gg-o { font: 700 28px/1 'Book Antiqua', Palatino, Georgia, serif; letter-spacing: -1px; color: #1a43ba; }
+#xp .gg-o .r { color: #c4161c; } #xp .gg-o .y { color: #e6a800; } #xp .gg-o .b { color: #1a43ba; } #xp .gg-o .g { color: #1d8b2c; }
+#xp .gg-cur { color: #a90a08; }
+#xp .gg-bot { display: flex; justify-content: center; margin: 22px 0 10px; padding: 12px 0; border-top: 1px solid #36c; border-bottom: 1px solid #36c; background: #e5ecf9; }
+#xp .gg-res .gg-copy { text-align: center; }
+
+/* 2021: Material */
+#xp .g21 { display: flex; flex-direction: column; color: #202124; font: 14px arial, sans-serif; }
+#xp .g21 a { color: inherit; text-decoration: none; cursor: var(--cur-hand, pointer); }
+#xp .g21-top { display: flex; justify-content: space-between; align-items: center; height: 60px; padding: 0 15px; font-size: 13px; }
+#xp .g21-top > span:first-child a { padding-right: 15px; color: rgba(0, 0, 0, 0.87); }
+#xp .g21-r { display: flex; align-items: center; gap: 15px; color: rgba(0, 0, 0, 0.87); font-size: 13px; }
+#xp .g21-apps { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+#xp .g21-apps:hover { background: rgba(60, 64, 67, 0.08); }
+#xp a.g21-in { padding: 9px 23px; border-radius: 4px; background: #1a73e8; color: #fff; font: 500 14px 'Google Sans', Roboto, arial, sans-serif; }
+#xp .g21-main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 0 20px 40px; }
+#xp .g21-logo { max-width: 100%; height: auto; margin: 70px 0 26px; }
+#xp .g21-f { width: 100%; max-width: 584px; }
+#xp .g21-box { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border: 1px solid #dfe1e5; border-radius: 24px; background: #fff; box-sizing: border-box; cursor: text; }
+#xp .g21-box:hover, #xp .g21-box:focus-within { border-color: transparent; box-shadow: 0 1px 6px rgba(32, 33, 36, 0.28); }
+#xp .g21-box input { flex: 1; min-width: 0; height: 34px; border: 0; outline: 0; background: none; color: #202124; font: 16px arial, sans-serif; }
+#xp .g21-box i { display: flex; }
+#xp .g21-btns { display: flex; justify-content: center; flex-wrap: wrap; padding-top: 18px; }
+#xp .g21-b { height: 36px; margin: 11px 4px; padding: 0 16px; border: 1px solid #f8f9fa; border-radius: 4px; background: #f8f9fa; color: #3c4043; font: 14px arial, sans-serif; cursor: var(--cur-hand, pointer); }
+#xp .g21-b:hover { border-color: #dadce0; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1); color: #202124; }
+#xp .g21-lang { margin: 18px 0 0; color: #4d5156; font-size: 13px; }
+#xp .g21-lang a { color: #1a0dab; }
+#xp .g21-foot { margin-top: auto; background: #f2f2f2; color: #70757a; font-size: 14px; }
+#xp .g21-foot p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin: 0; padding: 15px 30px; }
+#xp .g21-foot p:first-child { border-bottom: 1px solid #dadce0; }
+#xp .g21-foot span { display: flex; flex-wrap: wrap; gap: 8px 27px; }
+#xp .g21-res .g21-rh { display: flex; align-items: center; gap: 28px; padding: 20px 16px 8px 28px; }
+#xp .g21-rh img { display: block; width: 92px; height: auto; }
+#xp .g21-rh .g21-f { flex: 1; max-width: 692px; }
+#xp .g21-rh .g21-box { height: 46px; border-color: transparent; box-shadow: 0 1px 6px rgba(32, 33, 36, 0.28); }
+#xp .g21-rh .g21-r { margin-left: auto; }
+#xp .g21-rh .g21-r > a:not(.g21-in) { display: none; }
+#xp .g21-go { display: flex; padding: 0; border: 0; background: none; cursor: var(--cur-hand, pointer); }
+#xp .g21-go path { fill: #4285f4; }
+#xp .g21-tabs { display: flex; gap: 22px; padding: 12px 16px 0 148px; border-bottom: 1px solid #ebebeb; color: #5f6368; font-size: 13px; white-space: nowrap; overflow: hidden; }
+#xp .g21-tabs b, #xp .g21-tabs a { padding-bottom: 10px; }
+#xp .g21-tabs b { border-bottom: 3px solid #1a73e8; color: #1a73e8; font-weight: 400; }
+#xp .g21-tabs span { margin-left: 18px; }
+#xp .g21-body { flex: 1; padding: 0 16px 30px 148px; }
+#xp .g21-stats { margin: 0; padding: 12px 0 14px; color: #70757a; }
+#xp .g21-hit { max-width: 600px; margin-bottom: 28px; }
+#xp .g21-hit cite { display: block; color: #202124; font-size: 14px; font-style: normal; line-height: 1.3; }
+#xp .g21-hit cite span { color: #5f6368; }
+#xp .g21-hit h3 { margin: 4px 0 3px; color: #1a0dab; font: 400 20px/1.3 arial, sans-serif; }
+#xp .g21-hit a:hover h3 { text-decoration: underline; }
+#xp .g21-hit p { margin: 0; color: #4d5156; line-height: 1.58; }
+#xp .g21-none { margin: 18px 0 8px; }
+#xp .g21-mean { color: #70757a; }
+#xp .g21-mean a { color: #1a0dab; }
+
+/* a narrow window (a phone) */
+@container (max-width: 660px) {
+  #xp .gg-row { grid-template-columns: 1fr; }
+  #xp .gg-row > span:first-child { display: none; }
+  #xp .gg-adv { flex-direction: row; justify-content: center; gap: 10px; padding: 6px 0 0; }
+  #xp .gg-rh { flex-wrap: wrap; }
+  #xp .gg-rh .gg-adv, #xp .gg-user, #xp .gg-band span { display: none; }
+  #xp .g21-res .g21-rh { flex-wrap: wrap; gap: 12px; padding: 12px; }
+  #xp .g21-rh .g21-f { order: 3; flex-basis: 100%; }
+  #xp .g21-tabs, #xp .g21-body { padding-left: 16px; }
+  #xp .g21-foot p { padding: 12px 16px; }
+}
