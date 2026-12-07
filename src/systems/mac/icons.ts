@@ -1,8 +1,11 @@
 // The icons of macOS Big Sur, édition MMC. Apple's own Big Sur icons, served as WebP files: the apps, Launchpad, the
 // Trash, the internal disk, the folders and the preference panes, from Kevin Gutowski's collection (github.com/
 // KevinGutowski/Big-Sur-Icons), and Preview from Wikipedia's 2020 copy (kept by the Wayback Machine). The projects folder
-// is Apple's folder with the MMC ring embossed in the colour of Apple's own glyphs. Only what has no Big Sur original is
-// drawn here: the Calendar with today's date, the PDF, Parallels Desktop, PS Remote Play and the console.
+// is Apple's folder with the MMC ring embossed in the colour of Apple's own glyphs. The PDF is Big Sur's document icon for
+// Preview (the collection's PNG one, its label set again as « PDF » in SF Pro, as Big Sur did). Parallels Desktop is the
+// icon of Parallels Desktop 16.5 (April 2021, from Parallels' own installer) and PS Remote Play the one of PS Remote Play
+// 4.1 (Sony's installer of March 2021, kept by the Wayback Machine). Only the Calendar with today's date and the console
+// of 2026 are drawn here.
 
 /** A superellipse (n = 5), the squircle of Big Sur's icons: 104 px wide in a 128 px box. */
 function squircle(o = 12, s = 104, n = 5) {
@@ -39,8 +42,7 @@ export const MICONS: Record<string, string> = {
   missioncontrol: '/media/mac/missioncontrol.webp',
   // Calendar (the icon of the date, drawn with today's day by calIcon)
   trash: '/media/mac/trash.webp',
-  // a document: a white page, the corner folded, a red band
-  pdf: svg(`<g filter="url(#sh)"><path d="M30 10h48l24 24v80a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z" fill="#fff"/></g><path d="M78 10v20a4 4 0 0 0 4 4h20" fill="#e4e6ea"/>${[...Array(6)].map((_, i) => `<rect x="38" y="${44 + i * 9}" width="${i === 5 ? 30 : 52}" height="3" rx="1.5" fill="#d3d6db"/>`).join('')}<rect x="38" y="98" width="52" height="14" rx="4" fill="#e5383b"/><text x="64" y="109" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">PDF</text>`),
+  pdf: '/media/mac/pdf.webp',
   folder: '/media/mac/folder.webp',
   projects: '/media/mac/folder-projects.webp',
   docsFolder: '/media/mac/folder-documents.webp',
@@ -50,14 +52,10 @@ export const MICONS: Record<string, string> = {
   hd: '/media/mac/macintoshhd.webp',
   // web links open in the browser, as Spotlight showed them
   safari: '/media/mac/safari.webp',
-  // Parallels Desktop (an homage, drawn for the site): a pale plate, a virtual screen with its own desktop, and the two red
-  // bars of « parallels » standing beside it
-  parallels: svg(`${plate('url(#a)', '#000')}<rect x="24" y="36" width="64" height="48" rx="6" fill="#2b2f38"/><rect x="28" y="40" width="56" height="40" rx="3" fill="url(#s)"/><path d="M28 70l14-9 12 6 14-11 16 10v11a3 3 0 0 1-3 3H31a3 3 0 0 1-3-3Z" fill="#3f8f4a" opacity=".85"/><rect x="28" y="76" width="56" height="4" fill="#1f4fb8"/><rect x="20" y="86" width="72" height="5" rx="2.5" fill="#9aa1ab"/><rect x="94" y="28" width="7" height="72" rx="2" fill="url(#r)"/><rect x="104" y="28" width="7" height="72" rx="2" fill="url(#r)"/>`,
-    lin('a', '#ffffff', '#dfe2e7') + lin('s', '#7cc0ff', '#3a86e8') + lin('r', '#ff5a4f', '#d81f26')),
+  // Parallels Desktop 16.5: the iMac and the two red bars, filling the whole canvas as Parallels then drew it
+  parallels: '/media/mac/parallels.webp',
   terminal: '/media/mac/terminal.webp',
-  // PS Remote Play (an homage): a deep blue plate, a white gamepad
-  remoteplay: svg(`${plate('url(#a)')}<path d="M40 50h48c10 0 16 8 18 20l3 16c1 8-8 12-14 6l-9-9H42l-9 9c-6 6-15 2-14-6l3-16c2-12 8-20 18-20Z" fill="#fff"/><path d="M42 62v12M36 68h12" stroke="#1d4fc4" stroke-width="4" stroke-linecap="round"/><circle cx="82" cy="62" r="3.2" fill="#1d4fc4"/><circle cx="90" cy="69" r="3.2" fill="#1d4fc4"/><circle cx="74" cy="69" r="3.2" fill="#1d4fc4"/><circle cx="82" cy="76" r="3.2" fill="#1d4fc4"/>`,
-    lin('a', '#3d86ff', '#0b2f9e')),
+  remoteplay: '/media/mac/remoteplay.webp',
   // the console of 2026, as an app (TV, Launchpad): a black plate and the MMC ring
   console: svg(`${plate('url(#a)')}<circle cx="64" cy="70" r="20" fill="none" stroke="#fff" stroke-width="6"/><circle cx="64" cy="40" r="5" fill="#8fb8ff"/>`, lin('a', '#2d3038', '#08090b')),
   // System Preferences panes
@@ -83,8 +81,11 @@ export function calIcon(d: Date, lang: string) {
     lin('a', '#ffffff', '#ededed'));
 }
 
+/** Icons that fill their whole canvas, without Apple's margin: the Dock does not enlarge them. */
+const BLEED = new Set(['parallels']);
+
 /** An icon as an <img>: a name of MICONS, or a picture URL (a project's icon, masked to a squircle). */
 export const micon = (name: string, size: number, cls = '') => {
   const own = name in MICONS || name.startsWith('data:');
-  return `<img class="mi${own ? '' : ' sq'}${cls ? ` ${cls}` : ''}" src="${MICONS[name] ?? name}" width="${size}" height="${size}" alt="" draggable="false">`;
+  return `<img class="mi${own ? '' : ' sq'}${BLEED.has(name) ? ' bleed' : ''}${cls ? ` ${cls}` : ''}" src="${MICONS[name] ?? name}" width="${size}" height="${size}" alt="" draggable="false">`;
 };
