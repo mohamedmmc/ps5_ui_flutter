@@ -10,7 +10,6 @@ import { calm, coarse, esc, gly, wheelSign, type MCtx } from './types';
 
 const ACCENTS = [['multi', '#007aff'], ['blue', '#007aff'], ['purple', '#a550a7'], ['pink', '#f74f9e'], ['red', '#ff5257'], ['orange', '#f7821b'], ['yellow', '#ffc600'], ['green', '#62ba46'], ['graphite', '#8c8c8c']];
 export const accentOf = (id: string | null) => (ACCENTS.find((a) => a[0] === id) ?? ACCENTS[0])[1];
-const diskIcon = (id: string) => (id === 'mac' ? 'diskMac' : id === 'console' ? 'diskConsole' : 'diskWin');
 
 export function openPrefs(c: MCtx, start = '') {
   const { S, D } = c;
@@ -83,7 +82,7 @@ export function openPrefs(c: MCtx, start = '') {
         } else if (id === 'mouse') {
           box.innerHTML = `<div class="px-form"><p class="px-lbl">${esc(S.mouseTitle)}</p>${check('natural', S.mouseNatural, wheelSign() < 0)}<p class="px-sub"><button type="button" class="mbtn" data-open="project:mousecraft">MouseCraft</button></p></div>`;
         } else if (id === 'disk') {
-          box.innerHTML = `<p class="px-p">${esc(S.diskTitle)}</p><div class="px-disks" role="radiogroup">${SYSTEMS.filter((s) => !s.soon).map((s) => `<button type="button" role="radio" class="px-disk${s.id === 'mac' ? ' on' : ''}" aria-checked="${s.id === 'mac'}" data-disk="${s.id}">${micon(diskIcon(s.id), 64)}<b>${esc(s.name[D.lang])}</b><small>${s.year}</small></button>`).join('')}</div><p class="px-p px-sel">${esc(S.diskSame)}</p><div class="px-foot"><button type="button" class="mbtn mbtn-blue" data-a="restart" disabled>${esc(S.diskRestart)}</button></div>`;
+          box.innerHTML = `<p class="px-p">${esc(S.diskTitle)}</p><div class="px-disks" role="radiogroup">${SYSTEMS.filter((s) => !s.soon).map((s) => `<button type="button" role="radio" class="px-disk${s.id === 'mac' ? ' on' : ''}" aria-checked="${s.id === 'mac'}" data-disk="${s.id}">${micon('hd', 64)}<b>${esc(s.name[D.lang])}</b><small>${s.year}</small></button>`).join('')}</div><p class="px-p px-sel">${esc(S.diskSame)}</p><div class="px-foot"><button type="button" class="mbtn mbtn-blue" data-a="restart" disabled>${esc(S.diskRestart)}</button></div>`;
         }
       };
       body.addEventListener('px-go', (e) => show((e as CustomEvent).detail));

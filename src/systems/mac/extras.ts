@@ -199,8 +199,8 @@ export function spotlight(c: MCtx, anchor: HTMLElement) {
     { group: S.slDocs, label: S.cv, sub: 'PDF', icon: 'pdf', t: 'preview:cv', keys: 'cv curriculum resume pdf' },
     { group: S.slDocs, label: S.cvAts, sub: 'PDF · ATS', icon: 'pdf', t: 'preview:cvAts', keys: 'cv ats resume pdf' },
     { group: S.slContacts, label: D.person.name, sub: S.slMail, icon: 'contacts', t: 'compose', keys: `contact mail email e-mail courriel ecrire write ${D.person.email}` },
-    { group: S.slContacts, label: 'LinkedIn', sub: D.person.name, icon: 'globe', t: `url:${D.person.linkedin}`, keys: 'contact linkedin reseau network' },
-    { group: S.slContacts, label: 'GitHub', sub: D.person.name, icon: 'globe', t: `url:${D.person.github}`, keys: 'contact github code' },
+    { group: S.slContacts, label: 'LinkedIn', sub: D.person.name, icon: 'safari', t: `url:${D.person.linkedin}`, keys: 'contact linkedin reseau network' },
+    { group: S.slContacts, label: 'GitHub', sub: D.person.name, icon: 'safari', t: `url:${D.person.github}`, keys: 'contact github code' },
     ...SYSTEMS.filter((s) => s.id !== 'mac').map((s) => ({ group: S.slSystems, label: s.name[D.lang], sub: String(s.year), icon: s.id === 'console' ? 'console' : 'parallels', t: s.id === 'console' ? 'remoteplay' : `parallels:${s.id}`, keys: `${s.name.fr} ${s.name.en} ${s.year} systeme system` })),
     ...D.projects.map((p) => ({ group: S.projects, label: p.name, sub: `${p.category} · ${p.year}`, icon: p.icon, t: `project:${p.slug}`, keys: `${p.name} ${p.category} ${p.genre} ${p.tagline}`, p })),
   ];

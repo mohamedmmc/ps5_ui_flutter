@@ -1,7 +1,8 @@
-// The icons of macOS Big Sur, édition MMC. The app and system icons (Finder, Mail, Photos, TV, Contacts,
-// Preview, System Preferences, Time Machine, Mission Control, Trash, Terminal, Launchpad, Macintosh HD) are
-// Apple's originals, extracted from macOS and served as WebP files. The rest (Calendar, folders, Windows/console
-// disks, Parallels, Remote Play and the preference panes) are drawn for the site in the manner of 2020.
+// The icons of macOS Big Sur, édition MMC. Apple's own Big Sur icons, served as WebP files: the apps, Launchpad, the
+// Trash, the internal disk, the folders and the preference panes, from Kevin Gutowski's collection (github.com/
+// KevinGutowski/Big-Sur-Icons), and Preview from Wikipedia's 2020 copy (kept by the Wayback Machine). The projects folder
+// is Apple's folder with the MMC ring embossed in the colour of Apple's own glyphs. Only what has no Big Sur original is
+// drawn here: the Calendar with today's date, the PDF, Parallels Desktop, PS Remote Play and the console.
 
 /** A superellipse (n = 5), the squircle of Big Sur's icons: 104 px wide in a 128 px box. */
 function squircle(o = 12, s = 104, n = 5) {
@@ -25,11 +26,6 @@ const plate = (fill: string, rim = '#fff') => `<path d="${SQ}" fill="${fill}" fi
 export const APPLE = 'M50 27C44 23 36 20 28 21C12 23 4 36 4 52C4 72 16 94 28 96C35 97 40 93 50 93C60 93 65 97 72 96C82 94 90 80 94 70C84 65 78 56 79 46C80 38 85 32 90 29C84 22 76 20 70 21C62 21 56 24 50 27ZM50 22C49 12 56 4 66 2C67 12 60 20 50 22Z';
 export const appleSvg = (fill = 'currentColor') => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${APPLE}" fill="${fill}"/></svg>`;
 
-// the folder of Big Sur: a flat, rounded, sky-blue folder, its back a shade darker
-const FOLDER_DEFS = lin('fb', '#5ab6f5', '#3797e4') + lin('ff', '#8fd0fb', '#58b2f2');
-const folderWith = (glyph = '') => svg(`<g filter="url(#sh)"><path d="M10 32a8 8 0 0 1 8-8h28c3 0 5 1 7 3l5 5h52a8 8 0 0 1 8 8v58a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8Z" fill="url(#fb)"/><path d="M10 46a7 7 0 0 1 7-7h94a7 7 0 0 1 7 7v52a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8Z" fill="url(#ff)"/></g><path d="M17 40h94" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>${glyph}`, FOLDER_DEFS);
-const disk = (face: string, defs = '') => svg(`<g filter="url(#sh)"><rect x="14" y="34" width="100" height="64" rx="10" fill="url(#dk)"/><rect x="14" y="34" width="100" height="30" rx="10" fill="#fff" opacity=".35"/></g><rect x="14.5" y="34.5" width="99" height="63" rx="9.5" fill="none" stroke="#5b6066" stroke-opacity=".45"/>${face}`, lin('dk', '#eceef1', '#a9afb7') + defs);
-
 export const MICONS: Record<string, string> = {
   finder: '/media/mac/finder.webp',
   launchpad: '/media/mac/launchpad.webp',
@@ -45,18 +41,15 @@ export const MICONS: Record<string, string> = {
   trash: '/media/mac/trash.webp',
   // a document: a white page, the corner folded, a red band
   pdf: svg(`<g filter="url(#sh)"><path d="M30 10h48l24 24v80a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z" fill="#fff"/></g><path d="M78 10v20a4 4 0 0 0 4 4h20" fill="#e4e6ea"/>${[...Array(6)].map((_, i) => `<rect x="38" y="${44 + i * 9}" width="${i === 5 ? 30 : 52}" height="3" rx="1.5" fill="#d3d6db"/>`).join('')}<rect x="38" y="98" width="52" height="14" rx="4" fill="#e5383b"/><text x="64" y="109" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">PDF</text>`),
-  folder: folderWith(),
-  // a folder with the MMC ring embossed on it (the projects)
-  projects: folderWith('<circle cx="64" cy="75" r="16" fill="none" stroke="#2f86d6" stroke-width="5" opacity=".75"/><circle cx="64" cy="55" r="4" fill="#2f86d6" opacity=".75"/>'),
-  docsFolder: folderWith('<path d="M56 60h12l8 8v22H56Z" fill="none" stroke="#2f86d6" stroke-width="3.5" stroke-linejoin="round" opacity=".75"/>'),
-  appsFolder: folderWith('<path d="M52 92l12-30 12 30M57 80h14" fill="none" stroke="#2f86d6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>'),
-  desktopFolder: folderWith('<rect x="48" y="62" width="32" height="22" rx="3" fill="none" stroke="#2f86d6" stroke-width="3.5" opacity=".75"/><path d="M58 90h12" stroke="#2f86d6" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>'),
-  recentsFolder: folderWith('<circle cx="64" cy="75" r="15" fill="none" stroke="#2f86d6" stroke-width="3.5" opacity=".75"/><path d="M64 66v10l6 4" fill="none" stroke="#2f86d6" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>'),
+  folder: '/media/mac/folder.webp',
+  projects: '/media/mac/folder-projects.webp',
+  docsFolder: '/media/mac/folder-documents.webp',
+  appsFolder: '/media/mac/folder-applications.webp',
+  desktopFolder: '/media/mac/folder-desktop.webp',
+  // the internal disk, also every volume of Startup Disk, as Big Sur showed them
   hd: '/media/mac/macintoshhd.webp',
-  // the startup disks: Big Sur (the real Macintosh HD icon), Windows, the console
-  diskMac: '/media/mac/macintoshhd.webp',
-  diskWin: disk('<g transform="translate(50 46)"><rect width="13" height="13" rx="1" fill="#2a8de0"/><rect x="15" width="13" height="13" rx="1" fill="#2a8de0"/><rect y="15" width="13" height="13" rx="1" fill="#2a8de0"/><rect x="15" y="15" width="13" height="13" rx="1" fill="#2a8de0"/></g>'),
-  diskConsole: svg(`<g filter="url(#sh)"><rect x="14" y="34" width="100" height="64" rx="10" fill="url(#a)"/></g><circle cx="64" cy="68" r="15" fill="none" stroke="#fff" stroke-width="5"/><circle cx="64" cy="47" r="4" fill="#8fb8ff"/>`, lin('a', '#2c2f36', '#0c0d10')),
+  // web links open in the browser, as Spotlight showed them
+  safari: '/media/mac/safari.webp',
   // Parallels Desktop (an homage, drawn for the site): a pale plate, a virtual screen with its own desktop, and the two red
   // bars of « parallels » standing beside it
   parallels: svg(`${plate('url(#a)', '#000')}<rect x="24" y="36" width="64" height="48" rx="6" fill="#2b2f38"/><rect x="28" y="40" width="56" height="40" rx="3" fill="url(#s)"/><path d="M28 70l14-9 12 6 14-11 16 10v11a3 3 0 0 1-3 3H31a3 3 0 0 1-3-3Z" fill="#3f8f4a" opacity=".85"/><rect x="28" y="76" width="56" height="4" fill="#1f4fb8"/><rect x="20" y="86" width="72" height="5" rx="2.5" fill="#9aa1ab"/><rect x="94" y="28" width="7" height="72" rx="2" fill="url(#r)"/><rect x="104" y="28" width="7" height="72" rx="2" fill="url(#r)"/>`,
@@ -68,24 +61,15 @@ export const MICONS: Record<string, string> = {
   // the console of 2026, as an app (TV, Launchpad): a black plate and the MMC ring
   console: svg(`${plate('url(#a)')}<circle cx="64" cy="70" r="20" fill="none" stroke="#fff" stroke-width="6"/><circle cx="64" cy="40" r="5" fill="#8fb8ff"/>`, lin('a', '#2d3038', '#08090b')),
   // System Preferences panes
-  general: svg(`${plate('url(#a)')}<rect x="30" y="38" width="68" height="52" rx="8" fill="#f2f3f5"/><rect x="38" y="48" width="34" height="5" rx="2.5" fill="#9ca1a9"/><rect x="38" y="60" width="26" height="5" rx="2.5" fill="#9ca1a9"/><rect x="38" y="74" width="30" height="10" rx="5" fill="#34c759"/><circle cx="62" cy="79" r="4" fill="#fff"/><rect x="76" y="74" width="14" height="10" rx="5" fill="#0a84ff"/>`,
-    lin('a', '#a3a6ad', '#5f636b')),
-  wall: svg(`${plate('url(#a)')}<clipPath id="c"><rect x="26" y="34" width="76" height="56" rx="6"/></clipPath><g clip-path="url(#c)"><rect x="26" y="34" width="76" height="56" fill="url(#k)"/><path d="M26 76l18-14 12 8 16-16 30 24v12H26Z" fill="#4a2f6e"/><path d="M26 84l22-10 18 6 14-6 22 8v8H26Z" fill="#1d2c55"/></g><rect x="26" y="34" width="76" height="56" rx="6" fill="none" stroke="#fff" stroke-width="3"/>`,
-    lin('a', '#5ab0ff', '#1a62d6') + lin('k', '#ffb07a', '#b46bd6')),
-  dock: svg(`${plate('url(#a)')}<rect x="26" y="34" width="76" height="56" rx="6" fill="#eef1f5"/><rect x="34" y="74" width="60" height="12" rx="4" fill="#c9ced6"/>${['#0a84ff', '#30d158', '#ff9f0a', '#ff453a'].map((c, i) => `<rect x="${38 + i * 14}" y="76" width="10" height="8" rx="2.5" fill="${c}"/>`).join('')}`,
-    lin('a', '#3a3d44', '#141518')),
-  globe: svg(`${plate('url(#a)')}<circle cx="64" cy="64" r="32" fill="url(#g)"/><path d="M32 64h64M64 32c-14 16-14 48 0 64M64 32c14 16 14 48 0 64M37 48h54M37 80h54" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/>`,
-    lin('a', '#d9dde3', '#9aa0a9') + '<radialGradient id="g" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#1360d8"/></radialGradient>'),
-  sound: svg(`${plate('url(#a)')}<path d="M36 52h14l18-15v54L50 76H36Z" fill="#3b4048"/><path d="M78 50c7 8 7 20 0 28M87 42c12 12 12 32 0 44" stroke="#3b4048" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-    lin('a', '#f3f4f6', '#b8bcc3')),
-  notif: svg(`${plate('url(#a)')}<rect x="30" y="38" width="68" height="20" rx="6" fill="#fff"/><rect x="30" y="64" width="68" height="20" rx="6" fill="#fff" opacity=".85"/><circle cx="40" cy="48" r="5" fill="#ff453a"/><circle cx="40" cy="74" r="5" fill="#ff453a" opacity=".85"/><rect x="50" y="45" width="38" height="5" rx="2.5" fill="#c9ccd2"/><rect x="50" y="71" width="30" height="5" rx="2.5" fill="#c9ccd2"/>`,
-    lin('a', '#ff6b61', '#d92d23')),
-  access: svg(`${plate('url(#a)')}<circle cx="64" cy="64" r="32" fill="#fff"/><circle cx="64" cy="46" r="6" fill="#0a6fe0"/><path d="M44 56h40M64 56v18l-10 18M64 74l10 18" stroke="#0a6fe0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
-    lin('a', '#4aa8ff', '#0b5fd0')),
-  spotlightIcon: svg(`${plate('url(#a)')}<circle cx="58" cy="58" r="20" fill="none" stroke="#fff" stroke-width="8"/><path d="M73 73l18 18" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`,
-    lin('a', '#a3a6ad', '#5f636b')),
-  mouse: svg(`${plate('url(#a)')}<rect x="44" y="28" width="40" height="72" rx="20" fill="#fff"/><path d="M64 28v24M44 52h40" stroke="#c2c6cc" stroke-width="2"/><rect x="61" y="36" width="6" height="11" rx="3" fill="#9aa0a8"/>`,
-    lin('a', '#d9dde3', '#9aa0a9')),
+  general: '/media/mac/pane-general.webp',
+  wall: '/media/mac/pane-wall.webp',
+  dock: '/media/mac/pane-dock.webp',
+  globe: '/media/mac/pane-globe.webp',
+  sound: '/media/mac/pane-sound.webp',
+  notif: '/media/mac/pane-notif.webp',
+  access: '/media/mac/pane-access.webp',
+  spotlightIcon: '/media/mac/pane-spotlight.webp',
+  mouse: '/media/mac/pane-mouse.webp',
 };
 // Windows XP's door to the Mac (src/systems/xp/apps/leopard.ts) still asks for Leopard's Dashboard and Front Row:
 // their Big Sur heirs answer, the widgets and TV.
