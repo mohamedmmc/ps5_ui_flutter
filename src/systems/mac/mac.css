@@ -28,6 +28,8 @@
 :where(#mac) input, :where(#mac) textarea { user-select: text; -webkit-user-select: text; font: inherit; color: inherit; }
 :where(#mac) .mi { display: inline-block; vertical-align: middle; max-width: none; }
 #mac .mi.sq { border-radius: 22.5%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+/* The Calendar: Big Sur's own page under the <img>, which draws today's date on it */
+#mac .mi.cal { background: url(/media/mac/calendar.webp) center / 100% 100% no-repeat content-box; }
 .gly { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .gly .f { fill: currentColor; stroke: none; }
 .glass { background: var(--glass); -webkit-backdrop-filter: blur(40px) saturate(1.8); backdrop-filter: blur(40px) saturate(1.8); }

@@ -4,8 +4,8 @@
 // is Apple's folder with the MMC ring embossed in the colour of Apple's own glyphs. The PDF is Big Sur's document icon for
 // Preview (the collection's PNG one, its label set again as « PDF » in SF Pro, as Big Sur did). Parallels Desktop is the
 // icon of Parallels Desktop 16.5 (April 2021, from Parallels' own installer) and PS Remote Play the one of PS Remote Play
-// 4.1 (Sony's installer of March 2021, kept by the Wayback Machine). Only the Calendar with today's date and the console
-// of 2026 are drawn here.
+// 4.1 (Sony's installer of March 2021, kept by the Wayback Machine). The Calendar is the collection's icon too, its
+// « JUL 17 » taken off so that today's date is set on it, as the Dock did. Only the console of 2026 is drawn here.
 
 /** A superellipse (n = 5), the squircle of Big Sur's icons: 104 px wide in a 128 px box. */
 function squircle(o = 12, s = 104, n = 5) {
@@ -40,7 +40,7 @@ export const MICONS: Record<string, string> = {
   prefs: '/media/mac/prefs.webp',
   timemachine: '/media/mac/timemachine.webp',
   missioncontrol: '/media/mac/missioncontrol.webp',
-  // Calendar (the icon of the date, drawn with today's day by calIcon)
+  // Calendar: Big Sur's page, today's date set on it by calIcon
   trash: '/media/mac/trash.webp',
   pdf: '/media/mac/pdf.webp',
   folder: '/media/mac/folder.webp',
@@ -74,11 +74,16 @@ export const MICONS: Record<string, string> = {
 MICONS.dashboard = MICONS.notif;
 MICONS.frontrow = MICONS.tv;
 
-/** The Calendar icon carries the date, as on the Mac: the month in red, the day in big figures. */
+/** The date set on the Calendar's page: measured on Apple's « JUL 17 » at 1024 px, the month in SF Pro Bold 168 and the
+ * day in SF Pro Light 518, both centred on their advance at x 512, on baselines 293.6 and 801.7. */
+const CAL_HEAD = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">')}`;
+const SF = "-apple-system, BlinkMacSystemFont, system-ui, 'Helvetica Neue', Arial, sans-serif";
+
+/** The Calendar icon carries today's date, as Big Sur's Dock drew it: Big Sur's own icon, its « JUL 17 » taken off (the
+ * <img>'s background, .mi.cal), and the month and day of the date set on it as Apple set them. */
 export function calIcon(d: Date, lang: string) {
   const mon = new Intl.DateTimeFormat(lang, { month: 'short' }).format(d).replace('.', '').toUpperCase();
-  return svg(`${plate('url(#a)', '#000')}<text x="64" y="44" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#ff3b30" text-anchor="middle">${mon}</text><text x="64" y="98" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="56" font-weight="300" fill="#1d1d1f" text-anchor="middle">${d.getDate()}</text>`,
-    lin('a', '#ffffff', '#ededed'));
+  return CAL_HEAD + encodeURIComponent(`<g font-family="${SF}" text-anchor="middle"><text x="512" y="293.6" font-size="168" font-weight="700" fill="rgb(246,245,245)">${mon}</text><text x="512" y="801.7" font-size="518" font-weight="300" fill="rgb(44,44,44)">${d.getDate()}</text></g></svg>`);
 }
 
 /** Icons that fill their whole canvas, without Apple's margin: the Dock does not enlarge them. */
@@ -87,5 +92,6 @@ const BLEED = new Set(['parallels']);
 /** An icon as an <img>: a name of MICONS, or a picture URL (a project's icon, masked to a squircle). */
 export const micon = (name: string, size: number, cls = '') => {
   const own = name in MICONS || name.startsWith('data:');
-  return `<img class="mi${own ? '' : ' sq'}${BLEED.has(name) ? ' bleed' : ''}${cls ? ` ${cls}` : ''}" src="${MICONS[name] ?? name}" width="${size}" height="${size}" alt="" draggable="false">`;
+  const more = BLEED.has(name) ? ' bleed' : name.startsWith(CAL_HEAD) ? ' cal' : '';
+  return `<img class="mi${own ? '' : ' sq'}${more}${cls ? ` ${cls}` : ''}" src="${MICONS[name] ?? name}" width="${size}" height="${size}" alt="" draggable="false">`;
 };
