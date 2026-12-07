@@ -1,6 +1,7 @@
 // The great doors of macOS Big Sur, édition MMC (fan-made tribute), loaded the first time one opens: Time Machine (the
 // windows of the past in a starry sky, « Restaurer » travels through the time tunnel), Spotlight (the projects, the
-// technologies, the apps, the systems), Launchpad (every app, then every project as an app), Mission Control (the
+// technologies, the apps, the systems), Launchpad (every app, then every project as an app, The Landlord's in a
+// folder), Mission Control (the
 // windows spread out), the Notification Center (widgets only: it opens with a click on the date and nothing ever pops
 // up by itself) and the Control Center. Everything is drawn here; nothing is recorded.
 import { isMuted, noise, setMuted, tone } from '../../scripts/sound';
@@ -270,9 +271,19 @@ export function launchpad(c: MCtx) {
   if (old) { old.dispatchEvent(new Event('lp-close')); return; }
   const { D, S } = c;
   type Tile = { icon: string; label: string; t: string; keys: string };
+  type Folder = { id: string; label: string; items: Tile[] };
   const apps: Tile[] = appsOf(c).map((a) => ({ icon: a.icon, label: a.label, t: a.t, keys: a.keys }));
-  const projs: Tile[] = D.projects.map((p) => ({ icon: p.icon, label: p.name, t: `project:${p.slug}`, keys: `${p.category} ${p.genre} ${p.tech.join(' ')}` }));
-  const tiles = [...apps, ...projs];
+  const tileOf = (p: XProject): Tile => ({ icon: p.icon, label: p.name, t: `project:${p.slug}`, keys: `${p.category} ${p.genre} ${p.tech.join(' ')}` });
+  // The Landlord's apps share a folder named after the suite, as an app suite does in Launchpad; a search still finds each.
+  const suite = D.shelves.find((s) => s.id === 'landlord')?.slugs ?? [];
+  const inSuite = D.projects.filter((p) => suite.includes(p.slug));
+  const folders: Folder[] = inSuite.length ? [{ id: 'landlord', label: inSuite[0].name, items: inSuite.map(tileOf) }] : [];
+  const home: (Tile | Folder)[] = [...apps, ...folders, ...D.projects.filter((p) => !suite.includes(p.slug)).map(tileOf)];
+  const every: Tile[] = [...apps, ...D.projects.map(tileOf)];
+  const app = (t: Tile) => `<button type="button" class="lp-i" data-t="${esc(t.t)}">${micon(t.icon, 96)}<span>${esc(t.label)}</span></button>`;
+  const cell = (t: Tile | Folder) => ('items' in t
+    ? `<button type="button" class="lp-i" data-f="${esc(t.id)}" aria-haspopup="dialog"><i class="lp-fi" aria-hidden="true">${t.items.slice(0, 9).map((i) => micon(i.icon, 24)).join('')}</i><span>${esc(t.label)}</span></button>`
+    : app(t));
   const el = document.createElement('div');
   el.className = 'lp';
   el.setAttribute('role', 'dialog');
@@ -286,11 +297,11 @@ export function launchpad(c: MCtx) {
   const per = () => (phone() ? 20 : innerWidth < 1100 ? 30 : 35);
   const render = () => {
     const q = norm(input.value.trim());
-    const list = q ? tiles.filter((t) => norm(`${t.label} ${t.keys}`).includes(q)) : tiles;
+    const list: (Tile | Folder)[] = q ? every.filter((t) => norm(`${t.label} ${t.keys}`).includes(q)) : home;
     const n = per();
     pages = Math.max(1, Math.ceil(list.length / n));
     page = Math.min(page, pages - 1);
-    track.innerHTML = [...Array(pages)].map((_, k) => `<div class="lp-page">${list.slice(k * n, k * n + n).map((t) => `<button type="button" class="lp-i" data-t="${esc(t.t)}">${micon(t.icon, 96)}<span>${esc(t.label)}</span></button>`).join('')}</div>`).join('');
+    track.innerHTML = [...Array(pages)].map((_, k) => `<div class="lp-page">${list.slice(k * n, k * n + n).map(cell).join('')}</div>`).join('');
     dots.innerHTML = pages > 1 ? [...Array(pages)].map((_, k) => `<button type="button" data-p="${k}" aria-label="${k + 1}"></button>`).join('') : '';
     turn(page, false);
   };
@@ -300,8 +311,34 @@ export function launchpad(c: MCtx) {
     track.style.transform = `translateX(${-page * 100}%)`;
     dots.querySelectorAll<HTMLElement>('button').forEach((b, k) => b.classList.toggle('on', k === page));
   };
+  // An open folder: a frosted panel over the blurred pages, its apps in a grid; a click beside it or Escape closes it.
+  let fold: HTMLElement | null = null;
+  const openFolder = (id: string) => {
+    const f = folders.find((x) => x.id === id);
+    if (!f) return;
+    const cols = Math.min(phone() ? 3 : 4, Math.ceil(Math.sqrt(f.items.length)));
+    fold = document.createElement('div');
+    fold.className = 'lp-fo';
+    fold.dataset.f = id;
+    fold.setAttribute('role', 'dialog');
+    fold.setAttribute('aria-label', f.label);
+    fold.innerHTML = `<div class="lp-fp"><h3 class="lp-ft">${esc(f.label)}</h3><div class="lp-fg" style="--cols:${cols}">${f.items.map(app).join('')}</div></div>`;
+    el.appendChild(fold);
+    el.classList.add('lp-fon');
+    if (!calm()) (fold.firstElementChild as HTMLElement).animate([{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    fold.querySelector<HTMLElement>('.lp-i')?.focus({ preventScroll: true });
+  };
+  const closeFolder = (refocus = true) => {
+    const f = fold;
+    if (!f) return;
+    fold = null;
+    el.classList.remove('lp-fon');
+    if (refocus) track.querySelector<HTMLElement>(`[data-f="${CSS.escape(f.dataset.f ?? '')}"]`)?.focus({ preventScroll: true });
+    const gone = () => f.remove();
+    if (calm()) gone(); else f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(gone, gone);
+  };
   render();
-  input.addEventListener('input', () => { page = 0; render(); });
+  input.addEventListener('input', () => { closeFolder(false); page = 0; render(); });
   if (!calm()) {
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
     track.animate([{ transform: `translateX(${-page * 100}%) scale(1.12)`, opacity: 0 }, { transform: `translateX(${-page * 100}%)`, opacity: 1 }], { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
@@ -317,7 +354,9 @@ export function launchpad(c: MCtx) {
   el.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const tile = t.closest<HTMLElement>('.lp-i');
+    if (tile?.dataset.f) { openFolder(tile.dataset.f); return; }
     if (tile) { const to = tile.dataset.t!; close(() => c.open(to)); return; }
+    if (fold) { if (!t.closest('.lp-fp')) closeFolder(); return; }
     const p = t.closest<HTMLElement>('[data-p]')?.dataset.p;
     if (p) { turn(Number(p)); return; }
     if (!t.closest('.lp-s')) close();
@@ -325,14 +364,17 @@ export function launchpad(c: MCtx) {
   let acc = 0, lastTurn = 0;
   el.addEventListener('wheel', (e) => {
     e.preventDefault();
+    if (fold) return;
     acc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     if (Math.abs(acc) > 60 && performance.now() - lastTurn > 350) { turn(page + Math.sign(acc)); acc = 0; lastTurn = performance.now(); }
   }, { passive: false });
   let x0: number | null = null;
   el.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
-  el.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) { turn(page + (e.clientX < x0 ? 1 : -1)); el.addEventListener('click', (k) => k.stopPropagation(), { capture: true, once: true }); } x0 = null; });
+  el.addEventListener('pointerup', (e) => { if (x0 !== null && !fold && Math.abs(e.clientX - x0) > 50) { turn(page + (e.clientX < x0 ? 1 : -1)); el.addEventListener('click', (k) => k.stopPropagation(), { capture: true, once: true }); } x0 = null; });
   const keys = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' || e.key === 'F4') { e.preventDefault(); e.stopPropagation(); close(); }
+    if (e.key === 'Escape' && fold) { e.preventDefault(); e.stopPropagation(); closeFolder(); }
+    else if (e.key === 'Escape' || e.key === 'F4') { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (fold) return;
     else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !input.value) { e.preventDefault(); turn(page + (e.key === 'ArrowRight' ? 1 : -1)); }
     else if (e.key === 'Enter' && input.value) { e.preventDefault(); (track.querySelector('.lp-i') as HTMLElement | null)?.click(); }
   };

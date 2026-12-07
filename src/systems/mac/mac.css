@@ -121,8 +121,10 @@
 .m-icons { position: relative; display: flex; align-items: flex-end; gap: 2px; padding: 6px 0 6px; }
 .md-i { --s: 1; all: unset; position: relative; width: calc(var(--dock) * var(--s)); display: grid; justify-items: center; cursor: default; }
 .md-i .mi { width: 100%; height: auto; display: block; }
-.md-i .mi:not(.sq) { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.12)); }
-.md-i .mi.sq { width: 84%; margin: 8%; }
+/* Apple's icons leave a tenth of their canvas empty all round: in the Dock they overflow their tile by as much, so the
+   picture fills the tile while the Dock keeps its height and spacing (a transform would be lost while an icon bounces) */
+.md-i .mi:not(.sq) { width: 116%; margin: -8%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.12)); }
+.md-i .mi.sq { width: 92%; margin: 4%; }
 .md-i.run::after { content: ''; position: absolute; bottom: -5px; width: 4px; height: 4px; border-radius: 50%; background: var(--txt); opacity: 0.75; }
 .no-dots .md-i.run::after { display: none; }
 .md-l { position: absolute; bottom: calc(100% + 12px); padding: 3px 11px; border-radius: 6px; color: var(--txt); background: var(--glass); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); box-shadow: 0 0 0 0.5px var(--glass-line), 0 4px 12px rgba(0, 0, 0, 0.16); font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.1s; }
@@ -678,12 +680,23 @@ html.calm .tmc-95 small { animation: none; }
 .lp-track { display: flex; height: 100%; transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .lp-page { flex: none; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: max-content; align-content: start; gap: 26px 0; padding: 0 9vw calc(var(--dock) + 60px); }
 .lp-i { all: unset; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: default; text-align: center; }
-.lp-i .mi { width: clamp(56px, 7vw, 88px); height: auto; }
-.lp-i .mi.sq { width: clamp(50px, 6.2vw, 78px); margin: 4px; }
+.lp-i > .mi { width: clamp(56px, 7vw, 88px); height: auto; }
+.lp-i > .mi.sq, .lp-fi { width: clamp(50px, 6.2vw, 78px); margin: 4px; }
 .lp-i span { max-width: 120px; font-size: 12.5px; line-height: 1.2; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lp-i:active .mi { filter: brightness(0.7); }
+.lp-i:active > .mi, .lp-i:active > .lp-fi { filter: brightness(0.7); }
 .lp-i:focus-visible { outline: none; }
-.lp-i:focus-visible .mi { outline: 2px solid #fff; outline-offset: 3px; border-radius: 22%; }
+.lp-i:focus-visible > .mi, .lp-i:focus-visible > .lp-fi { outline: 2px solid #fff; outline-offset: 3px; border-radius: 22%; }
+/* a folder (The Landlord's apps): a frosted tile the size of an icon, its first nine apps in miniature; open, a frosted
+   panel over the blurred pages */
+.lp-fi { box-sizing: border-box; aspect-ratio: 1; padding: 9%; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; border-radius: 22.5%; background: rgba(255, 255, 255, 0.24); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.35), 0 2px 6px rgba(0, 0, 0, 0.18); }
+#mac .lp-fi .mi { width: 80%; height: auto; box-shadow: none; }
+.lp-s, .lp-pages, .lp-dots { transition: filter 0.25s, opacity 0.25s; }
+.lp-fon .lp-s, .lp-fon .lp-pages, .lp-fon .lp-dots { filter: blur(12px); opacity: 0.4; pointer-events: none; }
+.lp-fo { position: absolute; inset: 0; z-index: 3; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding-bottom: calc(var(--dock) + 24px); }
+.lp-fp { box-sizing: border-box; max-width: 92vw; padding: 20px 26px 26px; border-radius: 26px; background: rgba(255, 255, 255, 0.16); -webkit-backdrop-filter: blur(30px) saturate(1.4); backdrop-filter: blur(30px) saturate(1.4); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.3), 0 24px 60px rgba(0, 0, 0, 0.3); }
+.lp-ft { margin: 0 0 20px; text-align: center; font-size: 22px; font-weight: 500; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+.lp-fg { display: grid; grid-template-columns: repeat(var(--cols), clamp(104px, 12vw, 156px)); gap: 24px 0; }
+.lp-fg .lp-i span { max-width: 100%; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .lp-dots { position: absolute; left: 0; right: 0; bottom: calc(var(--dock) + 30px); display: flex; justify-content: center; gap: 10px; }
 .lp-dots button { all: unset; width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); cursor: pointer; }
 .lp-dots button.on { background: #fff; }
@@ -842,9 +855,12 @@ html.calm .tmc-95 small { animation: none; }
   .al { flex-direction: column; align-items: center; text-align: center; }
   .al-btns { justify-content: center; }
   .lp-page { grid-template-columns: repeat(4, 1fr); padding: 0 4vw calc(var(--dock) + 60px); gap: 20px 0; }
-  .lp-i .mi { width: 58px; }
-  .lp-i .mi.sq { width: 52px; }
+  .lp-i > .mi { width: 58px; }
+  .lp-i > .mi.sq, .lp-fi { width: 52px; }
   .lp-i span { max-width: 80px; font-size: 11px; }
+  .lp-fp { padding: 16px 12px 20px; }
+  .lp-ft { font-size: 18px; margin-bottom: 16px; }
+  .lp-fg { grid-template-columns: repeat(var(--cols), 84px); gap: 18px 0; }
   .sl-box { top: 9vh; }
   .sl-res { grid-template-columns: 1fr; }
   .sl-prev { display: none; }
@@ -865,9 +881,9 @@ html.calm .tmc-95 small { animation: none; }
 }
 
 /* ---------- calm mode and reduced motion ---------- */
-html.calm #mac .mc-win, html.calm #mac .lp-track, html.calm #mac .m-dock, html.calm #mac .tmc, html.calm #mac .ph-th img, html.calm #mac .tv-card img, html.calm #mac .tv-game img { transition: none !important; }
+html.calm #mac .mc-win, html.calm #mac .lp-track, html.calm #mac .lp-s, html.calm #mac .lp-pages, html.calm #mac .lp-dots, html.calm #mac .m-dock, html.calm #mac .tmc, html.calm #mac .ph-th img, html.calm #mac .tv-card img, html.calm #mac .tv-game img { transition: none !important; }
 html.calm #mac .rp-bar i { animation: none; left: 0; width: 100%; }
 @media (prefers-reduced-motion: reduce) {
-  #mac .mc-win, #mac .lp-track, #mac .m-dock, #mac .tmc, #mac .ph-th img { transition: none !important; }
+  #mac .mc-win, #mac .lp-track, #mac .lp-s, #mac .lp-pages, #mac .lp-dots, #mac .m-dock, #mac .tmc, #mac .ph-th img { transition: none !important; }
   #mac .rp-bar i { animation: none; left: 0; width: 100%; }
 }
