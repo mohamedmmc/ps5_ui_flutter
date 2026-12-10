@@ -737,8 +737,9 @@ const raw: Omit<Project, Extra>[] = [
     appCategory: 'GameApplication',
     links: [{ kind: 'website', url: 'https://guess-flag.mohamedmelekchtourou.com/', label: 'guess-flag.mohamedmelekchtourou.com' }],
     videos: [
-      { src: '/media/projects/guess-the-flag/solo.mp4', poster: '/media/projects/guess-the-flag/solo.webp', orientation: 'portrait', title: { fr: 'Une partie en solo', en: 'A solo game' } },
-      { src: '/media/projects/guess-the-flag/multiplayer.mp4', poster: '/media/projects/guess-the-flag/multiplayer.webp', orientation: 'portrait', title: { fr: 'Un salon à deux joueurs', en: 'A two-player room' } },
+      // new names with the new design (2026-12-11): the old files were cached for 30 days under the same names
+      { src: '/media/projects/guess-the-flag/solo-planet.mp4', poster: '/media/projects/guess-the-flag/solo-planet.webp', orientation: 'portrait', title: { fr: 'Une partie en solo', en: 'A solo game' } },
+      { src: '/media/projects/guess-the-flag/multiplayer-planet.mp4', poster: '/media/projects/guess-the-flag/multiplayer-planet.webp', orientation: 'portrait', title: { fr: 'Un salon à deux joueurs', en: 'A two-player room' } },
     ],
   },
   {
