@@ -11,7 +11,7 @@ import TopBar from './TopBar.astro';
 import SearchPanel from './SearchPanel.astro';
 import SettingsPanel from './SettingsPanel.astro';
 import Jaquette, { type Size } from './Jaquette.astro';
-import { projects, games, classics, dlcOf, parentOf, playable, type Lang, type Project } from '../data/projects';
+import { projects, games, classics, dlcOf, parentOf, playable, liveText as liveTextOf, type Lang, type Project } from '../data/projects';
 import { t, paths, person, cvOf } from '../i18n';
 import { stageMedia, responsive, fixed, showShape } from '../lib/media';
 import { byLayer } from '../lib/stack';
@@ -52,11 +52,11 @@ const others = await Promise.all(
   projects.filter((x) => x.slug !== p.slug).map(async (x) => ({ x, icon: (await stageMedia(x)).tileSmall })),
 );
 const home = paths.home[lang];
-// The real thing, when it is online: a game is played there, an app is opened there.
+// The real thing, when it is online: a game is played there, an app is opened there. The button says what it does,
+// never the address.
 const live = p.links.find((l) => l.kind === 'website');
-const liveHost = live ? new URL(live.url).host.replace(/^www\./, '') : '';
 const playFirst = !!live && playable(p);
-const liveText = playable(p) ? u.playOnline : p.appCategory === 'GameApplication' ? u.openSite : u.liveVersion;
+const liveText = liveTextOf(p, u);
 
 // ---------- the media: the trailer first, then the other videos, then every screenshot ----------
 const vids = [...(p.videos ?? [])].sort((a, b) => Number(b.src.includes('/media/trailer/')) - Number(a.src.includes('/media/trailer/')));
@@ -199,9 +199,9 @@ const cine = {
     </dl>
 
     <nav class="gmenu" aria-label={u.gameMenu} data-gmenu>
-      {playFirst && <a class="gm-item primary live" href={live!.url} target="_blank" rel="noopener"><Icon name="globe" /><span>{liveText}</span><small>{liveHost}</small></a>}
+      {playFirst && <a class="gm-item primary live" href={live!.url} target="_blank" rel="noopener"><Icon name="globe" /><span>{liveText}</span></a>}
       <button class:list={['gm-item', { primary: !playFirst }]} type="button" data-cine><Icon name="play" /><span>{u.newGame}</span></button>
-      {live && !playFirst && <a class="gm-item live" href={live.url} target="_blank" rel="noopener"><Icon name="globe" /><span>{liveText}</span><small>{liveHost}</small></a>}
+      {live && !playFirst && <a class="gm-item live" href={live.url} target="_blank" rel="noopener"><Icon name="globe" /><span>{liveText}</span></a>}
       <a class="gm-item" href="#brief" data-continue hidden><Icon name="right" /><span>{u.continueGame}</span><small data-continue-label /></a>
       <a class="gm-item" href="#chapitres"><Icon name="grid" /><span>{u.chapters}</span><small>{chapters.length}</small></a>
       {media.length > 0 && <a class="gm-item" href="#medias" data-tab="photo"><Icon name="spark" /><span>{u.chPhoto}</span><small>{shots.length || media.length}</small></a>}
@@ -397,7 +397,7 @@ const cine = {
       <button class="gm-item primary" type="button" data-resume><Icon name="play" /><span>{u.resume}</span><small data-pause-at /></button>
       <a class="gm-item" href="#chapitres"><Icon name="grid" /><span>{u.chapters}</span><small>{chapters.length}</small></a>
       {media.length > 0 && <a class="gm-item" href="#medias" data-tab="photo"><Icon name="spark" /><span>{u.chPhoto}</span></a>}
-      {live && <a class="gm-item" href={live.url} target="_blank" rel="noopener"><Icon name="globe" /><span>{liveText}</span><small>{liveHost}</small></a>}
+      {live && <a class="gm-item" href={live.url} target="_blank" rel="noopener"><Icon name="globe" /><span>{liveText}</span></a>}
       <a class="gm-item" href={paths.profile[lang]}><Icon name="user" /><span>{u.navProfile}</span></a>
       <a class="gm-item" href={home} data-quit><Icon name="power" /><span>{u.quit}</span></a>
     </nav>

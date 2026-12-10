@@ -5,7 +5,7 @@ import BottomTabs from './BottomTabs.astro';
 import TopBar from './TopBar.astro';
 import SearchPanel from './SearchPanel.astro';
 import SettingsPanel from './SettingsPanel.astro';
-import { projects, games, classics, dlcOf, pitchOf, type Lang } from '../data/projects';
+import { projects, games, classics, dlcOf, pitchOf, liveText, type Lang } from '../data/projects';
 import { t, paths, person } from '../i18n';
 import { stageMedia, showShape, responsive } from '../lib/media';
 
@@ -28,7 +28,8 @@ const data = live.map((p) => ({
   kicker: `${states[p.state]} · ${p.year}`,
   state: p.state,
   tagline: pitchOf(p)[lang],
-  link: p.links[0] ? { href: p.links[0].url, label: p.links[0].label ?? linkLabel[p.links[0].kind] } : null,
+  // the button next to « Jouer »: a website says what it does there (« Aperçu en ligne »), never its address
+  link: p.links[0] ? { href: p.links[0].url, label: p.links[0].kind === 'website' ? liveText(p, u) : p.links[0].label ?? linkLabel[p.links[0].kind] } : null,
   dlc: dlcOf(p.slug).length,
   hub: {
     key: p.metric ? { value: p.metric.value[lang], label: p.metric.label[lang], href: `${paths.project(lang, p.slug)}#resultats` } : null,

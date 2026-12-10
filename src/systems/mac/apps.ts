@@ -322,7 +322,6 @@ export function openProject(c: MCtx, p: XProject) {
   c.remember(p.slug);
   const live = p.links.find((l) => l.kind === 'website');
   const liveLabel = p.liveKind === 'play' ? S.play : p.liveKind === 'site' ? S.site : S.live;
-  const host = (u: string) => { try { return new URL(u).host.replace(/^www\./, ''); } catch { return u; } };
   return c.wm.open({
     id: `project:${p.slug}`, title: p.name, icon: p.icon, app: p.name, appId: `project:${p.slug}`, width: 880, height: 640, minW: 420, cls: 'bw-proj', path: p.href, unified: true,
     build: (body) => {
@@ -341,7 +340,7 @@ export function openProject(c: MCtx, p: XProject) {
         <div class="mp-doc">
           <header class="mp-head" style="--acc:${esc(p.accent)}">
             <span class="mp-icon">${micon(p.icon, 96)}</span>
-            <div class="mp-id"><p class="mp-kicker">${esc(p.category)} · ${esc(p.year)}</p><h3>${esc(p.name)}</h3><p class="mp-tag">${esc(p.tagline)}</p>${live ? `<p class="mp-host">${gly('globe')}${esc(host(live.url))}</p>` : ''}</div>
+            <div class="mp-id"><p class="mp-kicker">${esc(p.category)} · ${esc(p.year)}</p><h3>${esc(p.name)}</h3><p class="mp-tag">${esc(p.tagline)}</p></div>
             ${p.metric ? `<div class="mp-metric"><b>${esc(p.metric.value)}</b><small>${esc(p.metric.label)}</small></div>` : ''}
           </header>
           ${v ? `<button type="button" class="mp-hero" data-a="ql" aria-label="${esc(S.trailer)}"><img src="${esc(v.poster)}" alt="" loading="lazy"><span class="mp-play">${gly('play')}</span></button>` : p.card ? `<div class="mp-hero"><img src="${esc(p.card)}" alt="" loading="lazy"></div>` : ''}

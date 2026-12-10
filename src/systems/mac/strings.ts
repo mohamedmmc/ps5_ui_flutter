@@ -33,7 +33,7 @@ export const MSTR = {
     folder: 'Dossier', utilities: 'Utilitaires', app: 'Application', emptyTrash: 'La Corbeille est vide.', noMatch: 'Aucun projet ne correspond.', noRecents: 'Les projets ouverts apparaîtront ici.',
     back: 'Précédent', forward: 'Suivant', share: 'Partager', closeBtn: 'Fermer', more: 'Plus d’infos…',
     // projects
-    play: 'Jouer en ligne', site: 'Ouvrir le site', live: 'Voir en ligne', trailer: 'Bande-annonce', shots: 'Captures', page: 'Fiche complète',
+    play: 'Jouer en ligne', site: 'Ouvrir le site', live: 'Aperçu en ligne', trailer: 'Bande-annonce', shots: 'Captures', page: 'Fiche complète',
     highlights: 'Points clés', features: 'Fonctions', tech: 'Technologies', links: 'Liens', role: 'Rôle', period: 'Période', status: 'Statut', platforms: 'Plateformes',
     qlOpen: (a: string) => `Ouvrir avec ${a}`, fullScreen: 'Plein écran', noVideo: 'Pas de bande-annonce : voici les images.',
     // Preview
@@ -127,7 +127,7 @@ export const MSTR = {
     items: (n: number) => `${n} item${n > 1 ? 's' : ''}`, selOf: (n: number, m: number) => `${n} of ${m} selected`, openN: (n: number) => `Open ${n} items`, name: 'Name', kind: 'Kind', year: 'Year', state: 'State', search: 'Search',
     folder: 'Folder', utilities: 'Utilities', app: 'Application', emptyTrash: 'The Trash is empty.', noMatch: 'No project matches.', noRecents: 'The projects you open will show up here.',
     back: 'Back', forward: 'Forward', share: 'Share', closeBtn: 'Close', more: 'More Info…',
-    play: 'Play online', site: 'Open the site', live: 'See it live', trailer: 'Trailer', shots: 'Screenshots', page: 'Full page',
+    play: 'Play online', site: 'Open the site', live: 'Live preview', trailer: 'Trailer', shots: 'Screenshots', page: 'Full page',
     highlights: 'Highlights', features: 'Features', tech: 'Technologies', links: 'Links', role: 'Role', period: 'Period', status: 'Status', platforms: 'Platforms',
     qlOpen: (a: string) => `Open with ${a}`, fullScreen: 'Full Screen', noVideo: 'No trailer: here are the pictures.',
     pdfOpen: 'Open the PDF', pdfSave: 'Download', pdfPhone: 'The CV opens in your phone’s PDF reader.', sidebar: 'Sidebar',

@@ -297,8 +297,6 @@
 .mp-kicker { margin: 0; color: var(--acc, var(--accent)); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
 .mp-id h3 { margin: 2px 0 4px; font-size: 28px; line-height: 1.12; font-weight: 700; }
 .mp-tag { margin: 0; color: var(--txt2); font-size: 14px; }
-.mp-host { display: flex; align-items: center; gap: 5px; margin: 6px 0 0; color: var(--accent); font-size: 12.5px; }
-.mp-host .gly { width: 13px; height: 13px; }
 .mp-metric { flex: none; display: flex; flex-direction: column; align-items: center; padding: 10px 16px; border-radius: 12px; background: var(--field); }
 .mp-metric b { font-size: 22px; }
 .mp-metric small { color: var(--txt2); font-size: 11px; text-align: center; max-width: 140px; }

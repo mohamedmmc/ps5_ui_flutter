@@ -9,7 +9,6 @@ import type { Ctx, XProject } from '../types';
 import type { WM } from '../wm';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const host = (url: string) => { try { return new URL(url).host.replace(/^www\./, ''); } catch { return url; } };
 
 /** One collapsible section of the blue task pane. */
 export const pane = (title: string, body: string, open = true) =>
@@ -58,7 +57,7 @@ export function openProject(wm: WM, ctx: Ctx, p: XProject) {
       // « Que voulez-vous faire ? »: the console's title-screen menu, worded the XP way (big icon, bold verb, grey hint).
       const act = (icon: string, label: string, sub: string, attrs: string) =>
         `<li><button type="button" class="xpj-act" ${attrs}>${iconImg(icon, 32)}<span><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button></li>`;
-      const liveAct = live ? act(p.liveKind === 'play' ? 'gamepad' : 'ie', liveLabel, host(live.url), `data-url="${esc(live.url)}"`) : '';
+      const liveAct = live ? act(p.liveKind === 'play' ? 'gamepad' : 'ie', liveLabel, S.actLiveSub, `data-url="${esc(live.url)}"`) : '';
       const actions = [
         p.liveKind === 'play' ? liveAct : '',
         hasVideo ? act('wmp', S.actTrailer, S.actTrailerSub, `data-open="wmp:${p.slug}"`) : '',

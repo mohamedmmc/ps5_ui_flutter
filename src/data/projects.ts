@@ -1872,6 +1872,9 @@ export const games = projects.filter((p) => !p.parent && !p.archived);
 export const classics = projects.filter((p) => !p.parent && p.archived);
 /** Games that are played in the browser: « Jouer en ligne » comes before « Nouvelle partie ». */
 export const playable = (p: Project) => ['oiia-swing', 'guess-the-flag', 'cyber-cv'].includes(p.slug);
+/** What the button to a project's live site says: what it does there (play, open, preview), never the address. */
+export const liveText = (p: Project, u: { playOnline: string; openSite: string; liveVersion: string }) =>
+  playable(p) ? u.playOnline : p.appCategory === 'GameApplication' ? u.openSite : u.liveVersion;
 
 /** The pitch on the home hero: two lines at most, and no number (the key figure has its own card next to it). */
 const PITCH: Record<string, T> = {

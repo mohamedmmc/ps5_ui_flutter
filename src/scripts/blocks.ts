@@ -20,7 +20,6 @@ const pic = (im: RImg, sizes: string, cls = '') =>
   `<img class="${cls}" src="${im.src}" srcset="${im.srcset}" sizes="${sizes}" width="${im.w}" height="${im.h}" alt="" loading="lazy" decoding="async">`;
 const shot = (im: RImg, wide: string) =>
   `${im.tall ? `<img class="bk-blur" src="${im.thumb}" alt="" aria-hidden="true">` : ''}${pic(im, im.tall ? '(max-width: 960px) 60vw, 360px' : wide, 'bk-img')}`;
-const host = (url: string) => { try { return new URL(url).host.replace(/^www\./, ''); } catch { return url; } };
 
 type Of<K extends RBlock['kind']> = Extract<RBlock, { kind: K }>;
 
@@ -112,7 +111,7 @@ function sign(b: Of<'sign'>, ui: BlockUi) {
 }
 
 function qr(b: Of<'qr'>, ui: BlockUi) {
-  return `<div class="qrb">${b.svg ?? ''}<div><p>${esc(b.text)}</p><a class="st-go" ${ui.ext(b.url)}>${esc(host(b.url))} <span aria-hidden="true">↗</span></a></div></div>`;
+  return `<div class="qrb">${b.svg ?? ''}<div><p>${esc(b.text)}</p><a class="st-go" ${ui.ext(b.url)}>${esc(ui.open)} <span aria-hidden="true">↗</span></a></div></div>`;
 }
 
 function langs(b: Of<'langs'>) {

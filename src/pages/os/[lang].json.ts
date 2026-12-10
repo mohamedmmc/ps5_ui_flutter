@@ -2,7 +2,7 @@
 // Fetched only when XP is the chosen system, so console visitors never download it.
 import type { APIRoute } from 'astro';
 import { getImage } from 'astro:assets';
-import { projects, dlcOf, playable, SHELVES, type Lang } from '../../data/projects';
+import { projects, dlcOf, playable, liveText, SHELVES, type Lang } from '../../data/projects';
 import { wallpapers } from '../../data/media';
 import { t, paths, person, cvOf } from '../../i18n';
 import { fixed, responsive } from '../../lib/media';
@@ -65,7 +65,8 @@ export const GET: APIRoute = async ({ params }) => {
       tech: p.tech,
       facts: p.facts.map((f) => [f.label[lang], f.value[lang]]),
       platforms: p.platforms,
-      links: p.links.map((l) => ({ kind: l.kind, url: l.url, label: l.label ?? linkLabel[l.kind] })),
+      // a website is named by what it does there, never by its address (the label in projects.ts is only a note)
+      links: p.links.map((l) => ({ kind: l.kind, url: l.url, label: l.kind === 'website' ? liveText(p, u) : l.label ?? linkLabel[l.kind] })),
       news: p.news ? { title: p.news.title[lang], text: p.news.text[lang] } : null,
       gallery: await Promise.all(
         p.gallery.map(async (img) => {
