@@ -115,7 +115,7 @@ export const ui = {
     profiles: [
       ['recruiter', 'Recruteur', 'the-landlord', 'Commencez par The Landlord : 146 000+ utilisateurs actifs.'],
       ['client', 'Client', 'dar3d-boutique', 'Besoin d’un site ou d’une app ? Dar3D : une boutique trilingue livrée de bout en bout.'],
-      ['dev', 'Développeur', 'mmcai', 'MMCAI : un agent Claude à 55 outils, une app de bureau et un bot Telegram.'],
+      ['dev', 'Développeur', 'mmcai', 'MMCAI : une IA reliée par API, 55 outils, une app de bureau et un bot Telegram.'],
       ['player', 'Joueur', 'tesa-fighting-league', 'Gehenna-mmc, bronze SF6 2024. TESA est pour vous.'],
     ],
     welcome: 'Bienvenue',
@@ -383,7 +383,7 @@ export const ui = {
     profiles: [
       ['recruiter', 'Recruiter', 'the-landlord', 'Start with The Landlord: 146,000+ active users.'],
       ['client', 'Client', 'dar3d-boutique', 'Need a site or an app? Dar3D: a trilingual shop delivered end to end.'],
-      ['dev', 'Developer', 'mmcai', 'MMCAI: a Claude agent with 55 tools, a desktop app and a Telegram bot.'],
+      ['dev', 'Developer', 'mmcai', 'MMCAI: an AI connected through an API, 55 tools, a desktop app and a Telegram bot.'],
       ['player', 'Player', 'tesa-fighting-league', 'Gehenna-mmc, SF6 bronze 2024. TESA is for you.'],
     ],
     welcome: 'Welcome',

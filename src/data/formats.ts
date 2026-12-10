@@ -220,7 +220,7 @@ export const FORMATS: Record<string, Block[]> = {
             node(same('Airbnb'), t('via Channel Manager', 'via Channel Manager')),
             node(same('Booking'), t('via Channel Manager', 'via Channel Manager')),
             node(same('Expedia'), t('via Channel Manager', 'via Channel Manager')),
-            node(same('thelandlord.tn'), t('le site', 'the website'), 'the-landlord'),
+            node(same('app.thelandlord.tn'), t('le site', 'the website'), 'the-landlord'),
           ],
         },
         {
@@ -394,22 +394,22 @@ export const FORMATS: Record<string, Block[]> = {
     },
   ],
 
-  // Guess the Flag: « Une question avant de jouer », the real answers of question.webp clickable (Kyrgyzstan is right), and
+  // Guess the Flag: « Une question avant de jouer », the real answers of question.webp clickable (Bangladesh is right), and
   // a QR code to the live game, built for phones.
   'guess-the-flag': [
     {
       at: 'gameplay',
       kind: 'hotspots',
       title: t('Une question avant de jouer', 'One question before you play'),
-      intro: t('La vraie première manche : touchez le bon pays. Un aperçu, le jeu complet est en ligne.', 'The real first round: tap the right country. A preview; the full game is online.'),
+      intro: t('Une vraie manche : touchez le bon pays. Un aperçu, le jeu complet est en ligne.', 'A real round: tap the right country. A preview; the full game is online.'),
       img: 'question',
       spots: [
-        { x: 5.2, y: 55.3, w: 43.5, h: 9.6, label: t('Kirghizistan', 'Kyrgyzstan'), text: t('Bonne réponse : c’est le Kirghizistan.', 'Right: it’s Kyrgyzstan.'), ok: true },
-        { x: 51.3, y: 55.3, w: 43.5, h: 9.6, label: t('Émirats arabes unis', 'United Arab Emirates'), text: t('Raté. En mode survie, une seule erreur et la partie s’arrête.', 'Wrong. In survival mode, one mistake ends the game.') },
-        { x: 5.2, y: 66.5, w: 43.5, h: 9.6, label: same('Sri Lanka'), text: t('Raté : ce n’est pas le Sri Lanka.', 'Wrong: it isn’t Sri Lanka.') },
-        { x: 51.3, y: 66.5, w: 43.5, h: 9.6, label: t('Mongolie', 'Mongolia'), text: t('Raté : regardez bien le soleil au centre.', 'Wrong: look closely at the sun in the middle.') },
+        { x: 5, y: 65.4, w: 90, h: 7, label: same('Philippines'), text: t('Raté : ce ne sont pas les Philippines.', 'Wrong: it isn’t the Philippines.') },
+        { x: 5, y: 73.6, w: 90, h: 7, label: t('Jordanie', 'Jordan'), text: t('Raté. En mode survie, une seule erreur et la partie s’arrête.', 'Wrong. In survival mode, one mistake ends the game.') },
+        { x: 5, y: 81.8, w: 90, h: 7, label: same('Bangladesh'), text: t('Bonne réponse : c’est le Bangladesh.', 'Right: it’s Bangladesh.'), ok: true },
+        { x: 5, y: 90.1, w: 90, h: 7, label: same('Iran'), text: t('Raté : regardez bien, un seul disque rouge sur fond vert.', 'Wrong: look again, a single red disc on green.') },
       ],
-      done: t('Dans le jeu, la fiche pays suit : une anecdote et l’intro Wikipédia, sur un panneau teinté de rouge.', 'In the game, the country card comes next: a fun fact and the Wikipedia intro, on a panel tinted red.'),
+      done: t('Dans le jeu, la fiche pays suit : capitale, population, langues, une anecdote et l’intro Wikipédia.', 'In the game, the country card comes next: capital, population, languages, a fun fact and the Wikipedia intro.'),
     },
     {
       at: 'gameplay',
@@ -544,15 +544,15 @@ export const FORMATS: Record<string, Block[]> = {
     },
   ],
 
-  // MMCAI: « un cerveau, trois portes » in place of the lone icon: the agent on the VPS in the middle, the three doors of
-  // the summary around it (desktop app, quick ask, Telegram). No screenshot: text only.
+  // MMCAI: « un cerveau, trois portes »: the server on the VPS in the middle, the three doors of the summary around it
+  // (desktop app, quick ask, Telegram).
   mmcai: [
     {
-      at: 'title',
+      at: 'gameplay',
       kind: 'diagram',
       title: t('Un cerveau, trois portes', 'One brain, three doors'),
-      intro: t('Un seul agent sur un VPS, qui répond par l’app de bureau, la question rapide et Telegram.', 'One agent on a VPS, answering through the desktop app, the quick ask and Telegram.'),
-      center: { label: t('Agent Claude', 'Claude agent'), sub: t('VPS · 55 outils · SQLite · 18 tâches', 'VPS · 55 tools · SQLite · 18 jobs') },
+      intro: t('Un seul serveur sur un VPS, relié à une IA par API, qui répond par l’app de bureau, la question rapide et Telegram.', 'One server on a VPS, connected to an AI through an API, answering through the desktop app, the quick ask and Telegram.'),
+      center: { label: t('IA par API', 'AI through an API'), sub: t('VPS · 55 outils · SQLite · 18 tâches', 'VPS · 55 tools · SQLite · 18 jobs') },
       cols: [
         {
           title: t('App de bureau', 'Desktop app'),

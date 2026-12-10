@@ -8,8 +8,8 @@ export type WorldFx = 'glass' | 'rain' | 'code' | 'embers';
 export interface Media { id: string; title: T; description: T; technique: T; tech: string[]; video: string; videoSmall: string; poster: string; thumb: string;
   duration: number; clip: T; date: T; fx: WorldFx; note?: T;
   /** The Mac download: a zip of the installer and this wallpaper's video (hosted apart, in /telechargements/ on the
-      server, not in the repository). `mb` is the zip's size, `movMb` what install.sh prints when it copies the video. */
-  /** Left out when the wallpaper is made of other people's images (Nokron: DS Cinematics' films): shown, not handed out. */
+      server, not in the repository). `mb` is the zip's size, `movMb` what install.sh prints when it copies the video.
+      Every world has one; a world without it simply shows no « Télécharger » button. */
   download?: { file: string; mb: number; movMb: number };
   credits?: { note: T; items: { title: string; author: string; license: string; url: string }[] } }
 
@@ -21,8 +21,8 @@ const files = (id: string) => ({ video: `/media/wallpapers/${id}.mp4`, videoSmal
 export const mediaUi = {
   fr: {
     label: 'Fonds animés, quatre mondes', roledesc: 'carrousel', choose: 'Choisir un monde', prev: 'Monde précédent', next: 'Monde suivant',
-    kickerMac: 'Fond animé pour macOS', use: 'Utiliser ce fond', useMac: 'Sur mon Mac', useMacSub: 'Le télécharger et l’installer', useMacNo: 'Montré ici, pas distribué',
-    useXp: 'Sur Windows XP', useXpSub: 'Redémarrer sur XP avec ce fond', useMacos: 'Sur macOS Big Sur', useMacosSub: 'Redémarrer sur le Mac (2021) avec ce fond', jump: 'Aller à',
+    kickerMac: 'Fond animé pour macOS', jump: 'Aller à',
+    tryHere: 'Pas de Mac sous la main ? Essaie-le ici, sans rien installer :', onXp: 'Sur Windows XP', onMacos: 'Sur macOS Big Sur',
     trailers: 'Bandes-annonces', trailersSub: 'Les vraies images des apps, avec la voix et la musique. Chaque film se termine devant la porte de son jeu.',
     videosSub: 'Les enregistrements d’écran des projets, rangés par jeu.', openGame: 'Ouvrir le jeu', openX: 'Ouvrir {t}',
     music: 'Bandes originales', musicSub: 'Les musiques des bandes-annonces, les mêmes que dans le Winamp de Windows XP.', listen: 'Écouter {t}', pauseX: 'Mettre {t} en pause',
@@ -36,6 +36,7 @@ export const mediaUi = {
       kicker: 'Fond d’écran animé pour Mac', title: '{t} sur ton Mac',
       lead: 'Comme les fonds d’Apple, il s’anime sur l’écran verrouillé et se fige doucement sur le bureau.',
       needs: 'macOS 26 Tahoe ou plus récent', time: '2 minutes', get: 'Télécharger', mb: 'Mo',
+      started: 'Le téléchargement a commencé : pendant ce temps, voici comment l’installer. Rien ne vient ? Clique sur le bouton.',
       steps: [
         { t: 'Télécharge le zip', d: 'Puis double-clique dessus pour l’ouvrir : tu obtiens un dossier {t}.' },
         { t: 'Ouvre une fois Réglages Système › Fond d’écran', d: 'Puis quitte-les : macOS prépare ainsi sa liste de fonds.' },
@@ -58,8 +59,8 @@ export const mediaUi = {
   },
   en: {
     label: 'Animated wallpapers, four worlds', roledesc: 'carousel', choose: 'Choose a world', prev: 'Previous world', next: 'Next world',
-    kickerMac: 'Animated wallpaper for macOS', use: 'Use this wallpaper', useMac: 'On my Mac', useMacSub: 'Download and install it', useMacNo: 'Shown here, not handed out',
-    useXp: 'On Windows XP', useXpSub: 'Restart on XP with it', useMacos: 'On macOS Big Sur', useMacosSub: 'Restart on the Mac (2021) with it', jump: 'Jump to',
+    kickerMac: 'Animated wallpaper for macOS', jump: 'Jump to',
+    tryHere: 'No Mac at hand? Try it here, with nothing to install:', onXp: 'On Windows XP', onMacos: 'On macOS Big Sur',
     trailers: 'Trailers', trailersSub: 'Real footage of the apps, with voice and music. Each one ends at the door of its game.',
     videosSub: 'Screen recordings of the projects, sorted by game.', openGame: 'Open the game', openX: 'Open {t}',
     music: 'Original soundtracks', musicSub: 'The music of the trailers, the same as in Windows XP’s Winamp.', listen: 'Play {t}', pauseX: 'Pause {t}',
@@ -73,6 +74,7 @@ export const mediaUi = {
       kicker: 'Animated wallpaper for Mac', title: '{t} on your Mac',
       lead: 'Like Apple’s own wallpapers, it moves on the lock screen and slows to a still on the desktop.',
       needs: 'macOS 26 Tahoe or later', time: '2 minutes', get: 'Download', mb: 'MB',
+      started: 'The download has started: meanwhile, here is how to install it. Nothing coming? Click the button.',
       steps: [
         { t: 'Download the zip', d: 'Then double-click it to open it: you get a folder named {t}.' },
         { t: 'Open System Settings › Wallpaper once', d: 'Then quit it: this is how macOS sets up its wallpaper list.' },
@@ -174,6 +176,7 @@ export const wallpapers: Media[] = [
     },
     tech: ['Python', 'FFmpeg', 'Swift', 'Metal', 'HEVC'],
     ...files('nokron'),
+    download: { file: 'Nokron-macOS.zip', mb: 234, movMb: 234 },
     duration: 12,
     clip,
     fx: 'embers',

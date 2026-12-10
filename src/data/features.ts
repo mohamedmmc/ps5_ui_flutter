@@ -1,7 +1,7 @@
 /*
  * « Le gameplay » of each project: 3 to 5 things the product does, each with a short title written by hand, one
  * sentence and the screenshot that shows it (a file of the project's own images, never a new one). Only facts that
- * are already in projects.ts (the CV) are used here. Projects without screenshots (MMCAI) get a plain list.
+ * are already in projects.ts (the CV) are used here. A project without screenshots would get a plain list.
  */
 import type { T } from './projects';
 
@@ -76,11 +76,11 @@ export const FEATURES: Record<string, FeatureSrc[]> = {
     f('survey', ['Le questionnaire', 'Fermé par un compte à rebours, puis les statistiques des réponses.'], ['The survey', 'Closed by a countdown, then the statistics of the answers.']),
   ],
   'guess-the-flag': [
-    f('menu', ['Le globe', 'Un globe 3D qu’on fait tourner au doigt ; on touche une région pour filtrer les questions.'], ['The globe', 'A 3D globe you spin with a finger; tap a region to filter the questions.']),
+    f('menu', ['La planète', 'La vraie Terre en CesiumJS, éclairée par le soleil du moment ; on touche un pays pour jouer sur son continent.'], ['The planet', 'The real Earth in CesiumJS, lit by the sun of the moment; tap a country to play on its continent.']),
+    f('satellite', ['Jusqu’aux rues', 'Du globe entier à un quartier en images satellite, avec une échelle d’altitudes nommées.'], ['Down to the streets', 'From the whole globe to a neighbourhood in satellite imagery, with a scale of named altitudes.']),
     f('question', ['Quatre modes', 'Drapeaux, capitales, duel de population et survie, plus un défi du jour identique pour tous.'], ['Four modes', 'Flags, capitals, population duel and survival, plus one daily challenge for everyone.']),
-    f('reveal', ['La fiche pays', 'Une anecdote et l’introduction Wikipédia, sur un panneau teinté de la couleur du drapeau.'], ['The country card', 'A fun fact and the Wikipedia intro, on a panel tinted with the flag’s colour.']),
+    f('reveal', ['La fiche pays', 'Capitale, population, langues, monnaie, une anecdote et l’introduction Wikipédia.'], ['The country card', 'Capital, population, languages, currency, a fun fact and the Wikipedia intro.']),
     f('multiplayer', ['Jusqu’à 8 joueurs', 'Une salle à code de 4 lettres, le même drapeau au même moment, le classement en direct.'], ['Up to 8 players', 'A room with a 4-letter code, the same flag at the same moment, live standings.']),
-    f('stats', ['Progresser', 'Niveaux et XP, succès, statistiques par continent et collection de drapeaux.'], ['Level up', 'Levels and XP, achievements, stats by continent and a flag collection.']),
   ],
   'oiia-swing': [
     f('swing', ['La corde', 'Une vraie contrainte de distance en physique Havok, une visée assistée et deux mains (J et L).'], ['The rope', 'A real distance constraint in Havok physics, aim assist and two hands (J and L).']),
@@ -109,11 +109,11 @@ export const FEATURES: Record<string, FeatureSrc[]> = {
     f('apps', ['App par app', 'Une liste d’apps où MouseCraft s’efface complètement.'], ['App by app', 'A list of apps where MouseCraft steps aside completely.']),
   ],
   mmcai: [
-    f(undefined, ['55 outils, rien d’autre', 'Un agent Claude avec 55 outils MCP : mémoire, objectifs, argent, habitudes, travail, rappels.'], ['55 tools, nothing else', 'A Claude agent with 55 MCP tools: memory, goals, money, habits, work, reminders.']),
-    f(undefined, ['Trois portes', 'L’app de bureau Tauri, le bot Telegram et le mot de réveil vocal.'], ['Three doors', 'The Tauri desktop app, the Telegram bot and the voice wake word.']),
-    f(undefined, ['Le briefing de 7 h 30', '18 tâches planifiées, dont le briefing du matin.'], ['The 7:30 briefing', '18 scheduled jobs, the morning briefing among them.']),
-    f(undefined, ['L’argent au millime', 'Montants en unités mineures entières (le dinar a 3 décimales), budgets, banque et factures.'], ['Money to the millime', 'Amounts in whole minor units (the dinar has 3 decimals), budgets, bank and invoices.']),
-    f(undefined, ['Agir sur le Mac', 'Un ensemble fermé de commandes, même demandées depuis le téléphone.'], ['Acting on the Mac', 'A closed set of commands, even when asked from the phone.']),
+    f('chat', ['55 outils, rien d’autre', 'Une IA reliée par API, avec 55 outils MCP : mémoire, objectifs, argent, habitudes, travail, rappels.'], ['55 tools, nothing else', 'An AI connected through an API, with 55 MCP tools: memory, goals, money, habits, work, reminders.']),
+    f('quick-ask', ['Trois portes', 'L’app de bureau Tauri, la question rapide au raccourci clavier, le bot Telegram et le mot de réveil vocal.'], ['Three doors', 'The Tauri desktop app, the quick ask on a keyboard shortcut, the Telegram bot and the voice wake word.']),
+    f('briefing', ['Le briefing de 7 h 30', '18 tâches planifiées, dont le briefing du matin.'], ['The 7:30 briefing', '18 scheduled jobs, the morning briefing among them.']),
+    f('finances', ['L’argent au millime', 'Montants en unités mineures entières (le dinar a 3 décimales), budgets, banque et factures.'], ['Money to the millime', 'Amounts in whole minor units (the dinar has 3 decimals), budgets, bank and invoices.']),
+    f('work', ['Le temps de travail', 'Reconstruit à partir des commits GitHub et des tickets Jira, affiché comme une estimation (≈).'], ['Work time', 'Rebuilt from GitHub commits and Jira tickets, shown as an estimate (≈).']),
   ],
   'dar3d-boutique': [
     f('home', ['L’impression en direct', 'L’emblème s’imprime couche par couche, 348 couches, en Three.js.'], ['Printing live', 'The emblem prints layer by layer, 348 layers, in Three.js.']),

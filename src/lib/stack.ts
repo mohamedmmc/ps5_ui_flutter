@@ -6,7 +6,7 @@ export type Layer = 'client' | 'server' | 'data' | 'services' | 'infra' | 'tools
 
 const RULES: [Layer, RegExp][] = [
   ['data', /^(MySQL|SQLite|PostgreSQL|MongoDB|Redis|Drizzle|Prisma|Sequelize|Doctrine|Cloudflare KV)/i],
-  ['services', /^(Firebase|APNs|OpenAI|WhatsApp|Telegram|Twilio|SendBird|Google (Places|Analytics)|Challonge|Web Push|SMTP|Cloudflare Workers|Claude Agent SDK)/i],
+  ['services', /^(Firebase|APNs|OpenAI|WhatsApp|Telegram|Twilio|SendBird|Google (Places|Analytics)|Challonge|Web Push|SMTP|Cloudflare Workers)/i],
   ['infra', /^(Docker|GitHub Actions|Caddy|PM2|OVH|Linux|Makefile)/i],
   ['tools', /^(Vitest|Playwright|PHPUnit|XCTest|node:test|supertest|Git$|Jira|Figma|Xcode|Doxygen|Swift Package Manager)/i],
   ['server', /^(Node\.js|Express|Hono|Fastify|Laravel|Symfony|PHP|Spring Boot|Java$|GraphQL|REST|Socket\.?io|WebSocket|JWT|NextAuth|Better Auth|Spatie|helmet|Zod|Python|MCP|pg-boss|Carbon|Dompdf|mPDF|TCPDF|PHPMailer|Nodemailer|sharp|grammY|Livewire|Inertia|Blade|Twig)/i],

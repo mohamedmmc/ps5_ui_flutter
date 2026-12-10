@@ -1,6 +1,7 @@
 // Media tab: the world carousel at the top (one animated wallpaper per world, each arriving with its own transition,
 // a portal when you click, moving on by itself), the lock screen that shows one world full screen until you change it,
-// « Utiliser ce fond » (the Mac download dialog, or Windows XP with this world as its wallpaper), then the trailers
+// « Télécharger » (the world on show starts downloading and the dialog explains how to install it on a Mac, or how
+// to try it on XP or Big Sur), then the trailers
 // (full screen with sound, ending on « Ouvrir le jeu »), the game videos in the player, and the soundtracks.
 import { sfx, unlock } from './sound';
 import { $, $$, overlayOpen, reduced, withModifier } from './ui';
@@ -41,7 +42,7 @@ export function initMediaPage() {
   const raw = $('#mw-data');
   const D = raw ? (JSON.parse(raw.textContent || '{}') as StageData) : null;
   const stage = D ? initWorlds(D) : null;
-  if (D && stage) { initLock(D, stage); initUse(D, stage, initDownload(D, stage)); }
+  if (D && stage) { initLock(D, stage); initDownload(D, stage); }
   initPlayer(stage);
   initTrailers(stage);
   initTracks();
@@ -116,11 +117,14 @@ function initWorlds(D: StageData): Stage | null {
     if (date) date.textContent = w.date;
     cards.forEach((c, k) => c.setAttribute('aria-current', String(k === j)));
     $('[data-mw-lock-open]', stage)?.setAttribute('aria-label', tpl(D.watchFull, w.title));
-    // « Sur mon Mac » only for the worlds that are handed out (Nokron is made of other people's films).
-    const mac = $<HTMLElement>('[data-mw-use-mac]', stage);
-    const macSub = $<HTMLElement>('[data-mw-use-mac-sub]', stage);
-    if (mac) { if (w.download) mac.removeAttribute('aria-disabled'); else mac.setAttribute('aria-disabled', 'true'); }
-    if (macSub) macSub.textContent = (w.download ? macSub.dataset.yes : macSub.dataset.no) || '';
+    // « Télécharger » follows the world on show: its name for screen readers, its size.
+    const get = $<HTMLButtonElement>('[data-mw-get]', stage);
+    if (get) {
+      get.hidden = !w.download;
+      get.setAttribute('aria-label', tpl(D.downloadFor, w.title));
+      const size = $('[data-mw-get-size]', get);
+      if (size && w.download) size.textContent = `${w.download.mb} ${D.mb}`;
+    }
     // While the slideshow turns by itself, screen readers are not interrupted at every world.
     if (live && announce) live.textContent = D.live.replace('{i}', String(j + 1)).replace('{n}', String(n)).replace('{t}', w.title);
     clearTimeout(fillTimer);
@@ -483,11 +487,11 @@ function initLock(D: StageData, stage: Stage) {
   addEventListener('load', () => idle(() => { loadGlass().catch(() => {}); }), { once: true });
 }
 
-/* ---------- the Mac download: what you get and how to install it, step by step ---------- */
+/* ---------- « Télécharger »: the zip starts downloading, and the dialog says how to install it, step by step ---------- */
 
-function initDownload(D: StageData, stage: Stage): (k: number) => void {
+function initDownload(D: StageData, stage: Stage) {
   const dlg = $<HTMLDialogElement>('[data-mw-dl]');
-  if (!dlg) return () => {};
+  if (!dlg) return;
   const W = D.worlds;
   const vid = $<HTMLVideoElement>('[data-mw-dl-video]', dlg);
   const poster = $<HTMLImageElement>('[data-mw-dl-poster]', dlg);
@@ -499,6 +503,17 @@ function initDownload(D: StageData, stage: Stage): (k: number) => void {
   const isMac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
   let typing = 0;
   let url = '';
+  let shown = 0;
+
+  // The download itself, at the click (still a user gesture): on a Mac only. Elsewhere the dialog says these
+  // wallpapers are for macOS and offers the link, so a phone never pulls a few hundred MB by surprise.
+  const fetchZip = (w: WorldData) => {
+    if (!isMac || !w.download) return false;
+    const a = document.createElement('a');
+    a.href = w.download.url; a.download = w.download.file; a.hidden = true;
+    document.body.append(a); a.click(); a.remove();
+    return true;
+  };
 
   // The Terminal as the installer leaves it (its messages, word for word, are in French).
   const terminal = (w: WorldData) => {
@@ -530,7 +545,10 @@ function initDownload(D: StageData, stage: Stage): (k: number) => void {
   const open = (k: number) => {
     const w = W[k];
     if (!w.download) return;
+    shown = k;
     unlock(); sfx.open();
+    const started = $('[data-mw-dl-started]', dlg);
+    if (started) started.hidden = !fetchZip(w);
     stage.hold('download', true);
     $$<HTMLElement>('[data-mw-tpl]', dlg).forEach((el) => (el.textContent = tpl(el.dataset.mwTpl || '', w.title)));
     const size = `${w.download.mb} ${D.mb}`;
@@ -576,6 +594,14 @@ function initDownload(D: StageData, stage: Stage): (k: number) => void {
   $('[data-mw-dl-close]', dlg)?.addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   get?.addEventListener('click', () => sfx.ok());
+  // No Mac at hand: the same world as the wallpaper of Windows XP or of macOS Big Sur, read when their desktop is drawn
+  // (src/systems/xp/main.ts, src/systems/mac/main.ts), then a restart into that system.
+  $$<HTMLButtonElement>('[data-mw-try]', dlg).forEach((b) => b.addEventListener('click', () => {
+    const os = b.dataset.mwTry === 'xp' ? 'xp' : 'mac';
+    try { localStorage.setItem(os === 'xp' ? 'mmc-xp-wall' : 'mmc-mac-wall', W[shown].id); } catch {}
+    sfx.ok(); dlg.close();
+    bootInto(os);
+  }));
   copyBtn?.addEventListener('click', () => {
     navigator.clipboard?.writeText(new URL(url, location.href).href).then(() => {
       const was = copyBtn.textContent;
@@ -588,59 +614,6 @@ function initDownload(D: StageData, stage: Stage): (k: number) => void {
     clearTimeout(typing);
     if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load(); vid.classList.remove('on'); }
     stage.hold('download', false);
-  });
-  return open;
-}
-
-/* ---------- « Utiliser ce fond »: on my Mac (the download dialog), on Windows XP or macOS Big Sur (its wallpaper, then a restart) ---------- */
-
-function initUse(D: StageData, stage: Stage, openMac: (k: number) => void) {
-  const btn = $<HTMLButtonElement>('[data-mw-use]', stage.el);
-  const menu = $<HTMLElement>('[data-mw-use-menu]', stage.el);
-  if (!btn || !menu) return;
-  const items = () => $$<HTMLButtonElement>('[role=menuitem]', menu);
-  const isOpen = () => !menu.hidden;
-  const close = (refocus = false) => {
-    if (!isOpen()) return;
-    menu.hidden = true;
-    btn.setAttribute('aria-expanded', 'false');
-    stage.hold('use', false);
-    if (refocus) btn.focus({ preventScroll: true });
-  };
-  const open = () => {
-    unlock(); sfx.open();
-    menu.hidden = false;
-    btn.setAttribute('aria-expanded', 'true');
-    stage.hold('use', true);
-    (items().find((b) => !b.hasAttribute('aria-disabled')) ?? items()[0])?.focus({ preventScroll: true });
-  };
-  btn.addEventListener('click', () => (isOpen() ? close(true) : open()));
-  menu.addEventListener('keydown', (e) => {
-    const list = items();
-    const i = list.indexOf(document.activeElement as HTMLButtonElement);
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault(); e.stopPropagation();
-      list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]?.focus();
-    } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
-    else if (e.key === 'Tab') close();
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.stopPropagation();
-  });
-  document.addEventListener('pointerdown', (e) => { if (isOpen() && !menu.contains(e.target as Node) && e.target !== btn && !btn.contains(e.target as Node)) close(); });
-  $('[data-mw-use-mac]', menu)?.addEventListener('click', (e) => {
-    if ((e.currentTarget as HTMLElement).hasAttribute('aria-disabled')) return;
-    close(); openMac(stage.current());
-  });
-  $('[data-mw-use-xp]', menu)?.addEventListener('click', () => {
-    // Windows XP reads it at log-on (src/systems/xp/main.ts) and paints this world on its desktop.
-    try { localStorage.setItem('mmc-xp-wall', D.worlds[stage.current()].id); } catch {}
-    sfx.ok(); close();
-    bootInto('xp');
-  });
-  $('[data-mw-use-macos]', menu)?.addEventListener('click', () => {
-    // The Mac reads it when its desktop is drawn (src/systems/mac/main.ts).
-    try { localStorage.setItem('mmc-mac-wall', D.worlds[stage.current()].id); } catch {}
-    sfx.ok(); close();
-    bootInto('mac');
   });
 }
 

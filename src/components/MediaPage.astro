@@ -2,7 +2,8 @@
 // « Médias » (the console's Media tab): the world carousel (one animated wallpaper per world, moving on by itself),
 // then the eight trailers (played full screen with sound and subtitles, each ending at the door of its game), the
 // screen recordings shelved by game, the three soundtracks, and behind the scenes of the wallpapers (credits written
-// once). « Regarder » shows a world full screen as a lock screen; « Utiliser ce fond » takes it to a Mac or to XP.
+// once). « Regarder » shows a world full screen as a lock screen; « Télécharger » downloads the world on show and
+// opens the dialog that explains how to install it on a Mac (or how to try it here, on XP or Big Sur).
 import { Image } from 'astro:assets';
 import { existsSync, readFileSync } from 'node:fs';
 import Icon from './Icon.astro';
@@ -95,14 +96,7 @@ const stageData = {
           <p class="mw-note" data-mw-note>{first.note?.[lang]}</p>
           <div class="md-actions">
             <button class="btn-play" type="button" data-mw-lock-open aria-label={withTitle(ui.watchFull, first.title[lang])}><Icon name="play" />{u.watch}</button>
-            <div class="mw-use">
-              <button class="btn-more mw-get" type="button" data-mw-use aria-haspopup="menu" aria-expanded="false" aria-controls="mw-use-menu"><Icon name="wallpaper" />{ui.use}</button>
-              <div class="mw-menu" id="mw-use-menu" role="menu" aria-label={ui.use} data-mw-use-menu hidden>
-                <button type="button" role="menuitem" data-mw-use-mac aria-disabled={first.download ? undefined : 'true'}><Icon name="download" /><span><b>{ui.useMac}</b><small data-mw-use-mac-sub data-yes={ui.useMacSub} data-no={ui.useMacNo}>{first.download ? ui.useMacSub : ui.useMacNo}</small></span></button>
-                <button type="button" role="menuitem" data-mw-use-xp><span class="flag" set:html={flag} /><span><b>{ui.useXp}</b><small>{ui.useXpSub}</small></span></button>
-                <button type="button" role="menuitem" data-mw-use-macos><span class="flag" set:html={apple} /><span><b>{ui.useMacos}</b><small>{ui.useMacosSub}</small></span></button>
-              </div>
-            </div>
+            <button class="btn-more mw-get" type="button" data-mw-dl-open data-mw-get hidden={!first.download} aria-label={withTitle(ui.downloadFor, first.title[lang])}><Icon name="download" />{ui.download}<small data-mw-get-size>{first.download?.mb} {dl.mb}</small></button>
           </div>
         </div>
       </div>
@@ -212,7 +206,7 @@ const stageData = {
             {(w.note || w.credits) && (
               <p class="md-meta md-credit">{w.note?.[lang]} {w.credits && <>{w.credits.note[lang]} {w.credits.items.map((c, k) => <>{k > 0 && ', '}<a href={c.url} target="_blank" rel="noopener">{c.title} · {c.author}</a></>)}</>}</p>
             )}
-            {w.download && <button class="btn-more mw-get sm" type="button" data-mw-dl-open={i} aria-label={withTitle(ui.downloadFor, w.title[lang])}><Icon name="download" />{ui.useMac}<small>{w.download.mb} {dl.mb}</small></button>}
+            {w.download && <button class="btn-more mw-get sm" type="button" data-mw-dl-open={i} aria-label={withTitle(ui.downloadFor, w.title[lang])}><Icon name="download" />{ui.download}<small>{w.download.mb} {dl.mb}</small></button>}
           </div>
         </article>
       ))}
@@ -282,6 +276,7 @@ const stageData = {
           <li>{dl.time}</li>
         </ul>
         <a class="btn-play mw-dl-get" href={first.download ? downloadUrl(first.download.file) : undefined} download={first.download?.file} data-mw-dl-get><Icon name="download" /><span data-mw-dl-get-label>{dl.get} · {first.download?.mb} {dl.mb}</span></a>
+        <p class="mw-dl-started" data-mw-dl-started hidden>{dl.started}</p>
         <p class="mw-dl-notmac" data-mw-dl-notmac hidden>{dl.notMac} <button class="mw-dl-copy" type="button" data-mw-dl-copy>{dl.copy}</button></p>
       </div>
     </header>
@@ -306,6 +301,11 @@ const stageData = {
       <summary>{dl.good}</summary>
       <ul>{dl.goodItems.map((g) => <li>{g}</li>)}</ul>
     </details>
+    <div class="mw-dl-try">
+      <p>{ui.tryHere}</p>
+      <button class="pill" type="button" data-mw-try="xp"><span class="flag" set:html={flag} />{ui.onXp}</button>
+      <button class="pill" type="button" data-mw-try="mac"><span class="flag" set:html={apple} />{ui.onMacos}</button>
+    </div>
     <p class="mw-dl-credit" data-mw-dl-credit></p>
   </div>
 </dialog>

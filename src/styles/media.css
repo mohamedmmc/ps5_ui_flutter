@@ -54,6 +54,7 @@
 .mw-auto:hover, .mw-auto:focus-visible { background: rgba(255, 255, 255, 0.18); outline: none; box-shadow: 0 0 0 3px #fff; }
 .mw-get small { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-left: 2px; }
 .mw-get.sm { height: 44px; padding: 0 18px; font-size: 15px; margin-top: 14px; }
+.mw-get[hidden] { display: none; }
 .mw-card:hover, .mw-card:focus-visible { opacity: 1; outline: none; box-shadow: 0 0 0 3px #fff; }
 
 .mw-arrow { position: absolute; z-index: 5; top: 50%; width: 56px; height: 56px; margin-top: -28px; display: grid; place-items: center; color: #fff; border: 1px solid var(--line); border-radius: 50%; background: rgba(10, 12, 18, 0.35); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); cursor: pointer; opacity: 0.75; transition: opacity 0.25s, transform 0.3s var(--ease), box-shadow 0.25s; }
@@ -172,6 +173,8 @@ dialog.mw-dl[open] { animation: mw-pop 0.5s var(--ease) both; }
 .mw-dl-get svg { width: 22px; height: 22px; }
 .mw-dl-notmac { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; background: rgba(255, 200, 90, 0.1); border: 1px solid rgba(255, 200, 90, 0.25); font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .mw-dl-copy { margin-left: 4px; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.mw-dl-started { margin: 12px 2px 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.mw-dl-started[hidden], .mw-dl-notmac[hidden] { display: none; }
 
 .mw-dl-steps { position: relative; list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .mw-dl-steps > li { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 14px; padding: 18px 18px 18px 16px; border-radius: 20px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.07); }
@@ -204,6 +207,10 @@ dialog.mw-dl[open] .mw-dl-steps > li { animation: mw-rise 0.6s var(--ease) both;
 .mw-dl-good[open] summary::after { content: '–'; }
 .mw-dl-good summary:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .mw-dl-good ul { margin: 0; padding: 0 18px 16px 36px; display: grid; gap: 8px; color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
+.mw-dl-try { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+.mw-dl-try p { flex: 1 1 100%; margin: 0 2px 2px; font-size: 14px; color: var(--ink-2); }
+.mw-dl-try .pill { gap: 9px; }
+.mw-dl-try .flag svg { width: 18px; height: 17px; display: block; }
 .mw-dl-credit { margin: 16px 2px 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
 .mw-dl-credit[hidden] { display: none; }
 .mw-dl-credit a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
@@ -248,22 +255,6 @@ html.calm .mw-term-caret { animation: none; }
   .mw-body, .mw-card { transition: opacity 0.3s; }
 }
 html.calm .mw-body, html.calm .mw-card { transition: opacity 0.3s; }
-
-/* ---------- « Utiliser ce fond »: a small menu over the button ---------- */
-.mw-use { position: relative; display: inline-flex; }
-.mw-menu { position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 20; min-width: 290px; padding: 6px; border-radius: 20px; display: grid; gap: 2px;
-  background: rgba(14, 17, 27, 0.94); -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 24px 60px rgba(0, 0, 0, 0.55); animation: mwMenu 0.18s var(--ease) both; }
-.mw-menu[hidden] { display: none; }
-@keyframes mwMenu { from { opacity: 0; transform: translateY(6px); } }
-.mw-menu button { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 10px 14px 10px 10px; border-radius: 14px; text-align: left; color: #fff; }
-.mw-menu button svg { width: 22px; height: 22px; justify-self: center; }
-.mw-menu .flag svg { width: 22px; height: 20px; display: block; }
-.mw-menu b { display: block; font-size: 15px; font-weight: 500; }
-.mw-menu small { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 1px; }
-.mw-menu button:hover, .mw-menu button:focus-visible { background: rgba(255, 255, 255, 0.12); outline: none; }
-.mw-menu button[aria-disabled='true'] { opacity: 0.45; cursor: default; }
-.mw-menu button[aria-disabled='true']:hover { background: none; }
 
 /* ---------- under the worlds: anchors, trailers, videos by game, soundtracks, behind the wallpapers ---------- */
 .md-jump { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
@@ -345,8 +336,8 @@ dialog.md-end[open] .md-end-in > :nth-child(4) { animation-delay: 0.18s; }
 .md-end-acts .btn-more small { font-size: 12px; color: var(--ink-2); }
 .md-end-small { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .md-end-small .pill svg { width: 16px; height: 16px; }
-@media (prefers-reduced-motion: reduce) { dialog.md-end[open] .md-end-in > *, .mw-menu { animation: none; } }
-html.calm dialog.md-end[open] .md-end-in > *, html.calm .mw-menu { animation: none; }
+@media (prefers-reduced-motion: reduce) { dialog.md-end[open] .md-end-in > * { animation: none; } }
+html.calm dialog.md-end[open] .md-end-in > * { animation: none; }
 
 @media (max-width: 960px) {
   .md-tr { width: 78vw; max-width: 340px; }
@@ -359,7 +350,6 @@ html.calm dialog.md-end[open] .md-end-in > *, html.calm .mw-menu { animation: no
   .md-tbar { display: none; }
   .media .md-walls { grid-template-columns: 1fr; }
   .media .md-wall { grid-template-columns: 1fr; }
-  .mw-menu { min-width: min(300px, calc(100vw - 2 * var(--pad))); }
   .md-end-in { padding: 0 var(--pad); }
   .md-end h2 { gap: 14px; }
   .md-end-acts { width: 100%; }
