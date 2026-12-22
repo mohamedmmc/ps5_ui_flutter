@@ -579,6 +579,59 @@ export const FORMATS: Record<string, Block[]> = {
     },
   ],
 
+  // Botsitter: the open notch of the site's demo, to answer for real (zones in % of notch-open.webp, its close-up), and the road of a
+  // request, from Claude Code's hooks to the robot and back.
+  botsitter: [
+    {
+      at: 'gameplay',
+      kind: 'hotspots',
+      title: t('À toi de répondre', 'Your call'),
+      intro: t('L’encoche ouverte : quatre sessions de Claude Code, et une qui attend ton accord.', 'The open notch: four Claude Code sessions, and one waiting for your OK.'),
+      img: 'notch-open',
+      spots: [
+        { x: 5.9, y: 10.5, w: 20.2, h: 39, label: same('Bip · Cart bug'), text: t('Point orange : Claude écrit un test, rien à faire.', 'Orange dot: Claude is writing a test, nothing to do.') },
+        { x: 51.6, y: 10.5, w: 19.7, h: 39, label: same('Rivet · Payments'), text: t('Orange aussi : Claude lit un fichier.', 'Orange too: Claude is reading a file.') },
+        { x: 74.5, y: 10.5, w: 19.7, h: 39, label: same('Omega · Translation'), text: t('Point vert : la traduction est finie.', 'Green dot: the translation is done.') },
+        { x: 66.6, y: 51, w: 29.8, h: 21, label: t('Les limites du forfait', 'Your plan’s limits'), text: t('Les cinq heures, la semaine et le modèle ; Bip prévient à 90 %.', 'The five hours, the week and the model; Bip warns you at 90%.') },
+        { x: 6.4, y: 70.4, w: 26.2, h: 12, label: t('Refuser', 'Deny'), text: t('Refusé : Claude ne lance pas la commande.', 'Denied: Claude doesn’t run the command.') },
+        { x: 33.2, y: 70.4, w: 26.2, h: 12, label: t('Autoriser', 'Allow'), text: t('Autorisé : Claude lance npm run build.', 'Allowed: Claude runs npm run build.'), ok: true },
+      ],
+      done: t('Dans l’app, Claude reprend aussitôt son travail, et tu n’as pas quitté ta fenêtre.', 'In the app, Claude gets straight back to work, and you never left your window.'),
+    },
+    {
+      at: 'results',
+      kind: 'diagram',
+      title: t('Le chemin d’une demande', 'The road of a request'),
+      intro: t('Claude Code prévient Bip, Bip te prévient, ta réponse repart. Tout reste sur le Mac.', 'Claude Code tells Bip, Bip tells you, your answer goes back. It all stays on the Mac.'),
+      cols: [
+        {
+          title: same('Claude Code'),
+          nodes: [
+            node(same('16 hooks'), t('début, outil, question, fin…', 'start, tool, question, end…')),
+            node(t('Plusieurs sessions', 'Several sessions'), t('Terminal, iTerm2 ou app Claude', 'Terminal, iTerm2 or the Claude app')),
+          ],
+        },
+        {
+          title: t('Bip, dans son coin', 'Bip, in his corner'),
+          nodes: [
+            node(t('Il tape', 'He types'), t('Claude travaille', 'Claude is working')),
+            node(t('Il lève la main', 'He raises his hand'), t('Claude a besoin de toi', 'Claude needs you')),
+            node(t('Il fait la fête', 'He parties'), t('Claude a fini', 'Claude is done')),
+            node(t('Il fait la sieste', 'He naps'), t('rien à signaler', 'nothing to report')),
+          ],
+        },
+        {
+          title: t('Ta réponse', 'Your answer'),
+          nodes: [
+            node(t('Autoriser ou refuser', 'Allow or deny'), t('jamais par défaut', 'never by default')),
+            node(t('Choisir ou écrire', 'Pick or write'), t('les questions de Claude', 'Claude’s questions')),
+            node(t('Ouvrir la session', 'Open the session'), t('la bonne, d’un clic', 'the right one, in a click')),
+          ],
+        },
+      ],
+    },
+  ],
+
   // MouseCraft: the mouse drawn with its set buttons as in buttons.webp (middle button, buttons 4 and 5, only the cases that
   // do something) and the cross of gestures.
   mousecraft: [

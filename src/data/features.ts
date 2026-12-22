@@ -102,6 +102,13 @@ export const FEATURES: Record<string, FeatureSrc[]> = {
     f('boot', ['Le démarrage', 'Façon BIOS, puis le noyau et la connexion, une fois par session.'], ['The boot', 'BIOS style, then the kernel and the login, once per session.']),
     f('skills', ['Le CV en façade', 'Compétences, projets et contact, en français, anglais ou leet, avec quatre thèmes.'], ['The CV up front', 'Skills, projects and contact, in French, English or leet, with four themes.']),
   ],
+  botsitter: [
+    f('ask', ['Il lève la main', 'Claude veut lancer une commande : autorise ou refuse, sans changer de fenêtre.'], ['He raises his hand', 'Claude wants to run a command: allow or deny it without switching windows.']),
+    f('three-sessions', ['Trois sessions, un coup d’œil', 'Une bulle par session au-dessus de sa tête ; un clic ouvre la bonne.'], ['Three sessions, one look', 'One bubble per session above his head; a click opens the right one.']),
+    f('notch-answer', ['Dans l’encoche', 'Un personnage par session, les questions de Claude et les limites du forfait.'], ['In the notch', 'One character per session, Claude’s questions and your plan’s limits.']),
+    f('hides', ['Jamais dans le passage', 'Il se range au bord de l’écran quand il cache quelque chose.'], ['Never in the way', 'He tucks himself behind the screen edge when he covers something.']),
+    f('end-card', ['Quatre caractères', 'Bip, Ronin, Rivet et Omega : le même travail, chacun ses animations et ses répliques.'], ['Four personalities', 'Bip, Ronin, Rivet and Omega: the same job, each with their own animations and lines.']),
+  ],
   mousecraft: [
     f('scroll', ['Chaque appareil son sens', 'Le sens de la molette se règle à part pour la souris et pour le trackpad, sans toucher au défilement naturel.'], ['Each device its own direction', 'Wheel direction is set apart for the mouse and the trackpad, leaving natural scrolling alone.']),
     f('hero-scroll', ['Défilement à 120 Hz', 'Vitesse, douceur et accélération réglables, désactivable app par app.'], ['120 Hz scrolling', 'Adjustable speed, smoothness and acceleration, off app by app.']),

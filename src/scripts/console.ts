@@ -470,9 +470,14 @@ export function initConsole() {
   addEventListener('resize', () => { layoutRow(); fit(); });
   document.fonts?.ready.then(() => { layoutRow(); fit(); });
 
-  // Coming back to the console (this session): pick up on the tile you left.
+  // The console always opens on the first tile, The Landlord. Coming back to it from one of the site's pages (or with
+  // the browser's Back button), it picks up on the tile you left; a new visit or a reload starts over.
   let saved = 0;
-  try { saved = Number(sessionStorage.getItem('mmc-sel')) || 0; } catch {}
+  try {
+    const how = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
+    const inside = !!document.referrer && new URL(document.referrer).origin === location.origin;
+    if (how === 'back_forward' || (inside && how !== 'reload')) saved = Number(sessionStorage.getItem('mmc-sel')) || 0;
+  } catch {}
   if (saved > 0 && saved < items.length) {
     lis[0].classList.remove('focus');
     focus(saved, { sound: false });
@@ -617,7 +622,8 @@ export function initConsole() {
       setTimeout(() => stage!.classList.remove('enter'), 2200);
       if (pick !== undefined) {
         const prof = D.profiles[pick];
-        const k = D.projects.findIndex((p) => p.slug === prof.slug);
+        // The opening stays on The Landlord whoever visits; « Changer de visiteur » shows that visitor's project.
+        const k = visitors ? D.projects.findIndex((p) => p.slug === prof.slug) : 0;
         if (k >= 0) focus(k, { sound: false, scroll: true });
         sfx.logon();
         // One visitor for both systems: XP's welcome screen preselects it, the profile menu names it.

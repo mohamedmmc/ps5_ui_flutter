@@ -1,4 +1,4 @@
-// Windows Explorer: « Mes projets » (the 26 projects shown in groups, one per shelf of the console's Library, the
+// Windows Explorer: « Mes projets » (the 27 projects shown in groups, one per shelf of the console's Library, the
 // visitor's shelf first), « Mes documents », « Mes images », « Poste de travail ». Thumbnails, Tiles or Details view
 // (sortable columns), « Afficher par groupes », back / forward / up, the task pane (one click on a project previews
 // it there, with its tasks) and the status bar.

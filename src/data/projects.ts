@@ -936,6 +936,85 @@ const raw: Omit<Project, Extra>[] = [
     ],
   },
   {
+    slug: 'botsitter',
+    legacyId: '',
+    name: 'Botsitter',
+    accent: '#d97757',
+    tileBg: '#2a2824',
+    icon: pic('botsitter', 'icon.webp'),
+    // The website and its playable demo (a recreation: no Claude runs there), stills of the film, and the app's own menu
+    // and installer. Every session on screen is made up.
+    shape: 'landscape',
+    hero: [pic('botsitter', 'site.webp'), pic('botsitter', 'demo-notch.webp')],
+    gallery: ['site', 'demo-desk', 'demo-notch', 'ask', 'three-sessions', 'hides', 'characters', 'notch-answer', 'menu', 'installer', 'end-card'].map((f) => pic('botsitter', `${f}.webp`)),
+    category: { fr: 'Compagnon macOS pour Claude Code', en: 'macOS companion for Claude Code' },
+    status: { fr: 'En ligne, gratuit et open source', en: 'Live, free and open source' },
+    tagline: {
+      fr: 'Un petit robot en 3D qui vit dans un coin du Mac et garde un œil sur Claude Code : il tape quand Claude travaille, lève la main quand Claude a besoin de toi, et tu réponds d’un clic.',
+      en: 'A tiny 3D robot that lives in a corner of your Mac and keeps an eye on Claude Code: he types while Claude works, raises his hand when Claude needs you, and you answer in one click.',
+    },
+    seoTitle: { fr: 'Botsitter, compagnon macOS pour Claude Code en Swift', en: 'Botsitter, a macOS companion for Claude Code, built in Swift' },
+    metric: { value: same('4'), label: { fr: 'personnages au choix', en: 'characters to choose from' } },
+    role: { fr: 'Créateur, développeur solo', en: 'Creator, solo developer' },
+    org: { fr: 'Projet personnel', en: 'Personal project' },
+    period: { fr: 'Décembre 2026', en: 'December 2026' },
+    year: 2026,
+    summary: {
+      fr: 'On lance une tâche à Claude Code, on part faire autre chose, et on revient un quart d’heure plus tard : il attendait un simple « oui ». Botsitter règle ça. Bip, un petit robot en 3D, montre d’un coup d’œil où en est chaque session, et les demandes de Claude s’affichent à côté de lui : on répond sans changer de fenêtre. Une app macOS en Swift, sans aucune dépendance externe, avec son site, sa démo jouable et son film.',
+      en: 'You give Claude Code a task, go do something else, and come back a quarter of an hour later: it was waiting for a simple “yes”. Botsitter fixes that. Bip, a tiny 3D robot, shows at a glance where every session is, and Claude’s requests pop up next to him: you answer without switching windows. A macOS app in Swift, with no external dependencies, plus its website, its playable demo and its film.',
+    },
+    highlights: {
+      fr: [
+        'Quatre états lisibles d’un coup d’œil : il tape sur son ordinateur (Claude travaille), lève la main (Claude a besoin de toi), fait la fête (Claude a fini) ou la sieste (rien à signaler).',
+        'Autoriser ou refuser une commande, choisir une réponse ou écrire la sienne depuis la carte de Bip ; rien n’est jamais autorisé par défaut.',
+        'Une bulle par session au-dessus de sa tête ; un clic ouvre la bonne session, dans le Terminal, iTerm2 ou l’app Claude.',
+        'Mode encoche : un point de couleur par session, et l’encoche s’ouvre sur un personnage par session, avec les limites d’usage du forfait et une alerte à 90 %.',
+        'Quatre personnages animés en 3D (Bip, Ronin, Rivet et Omega), chacun avec ses répliques, en français et en anglais. Bip existe aussi en pixels.',
+        'Il sait se faire oublier : il se range au bord de l’écran quand il cache quelque chose et disparaît pendant une vidéo en plein écran.',
+        'Branché aux hooks de Claude Code (16 événements) par un petit serveur local : ce que fait chaque session reste sur le Mac.',
+        'Publication automatique : GitHub Actions construit le dmg, l’installe et le teste sur des macOS 15 et 26 vierges, puis publie la version ; mises à jour en un clic, signées en Ed25519.',
+      ],
+      en: [
+        'Four states you read at a glance: he types on his laptop (Claude is working), raises his hand (Claude needs you), throws a party (Claude is done) or takes a nap (nothing to report).',
+        'Allow or deny a command, pick an answer or write your own from Bip’s card; nothing is ever allowed by default.',
+        'One bubble per session above his head; a click opens the right session, in Terminal, iTerm2 or the Claude app.',
+        'Notch mode: one coloured dot per session, and the notch opens on one character per session, with your plan’s usage limits and a warning at 90%.',
+        'Four animated 3D characters (Bip, Ronin, Rivet and Omega), each with their own lines, in French and English. Bip also comes in pixels.',
+        'He knows how to stay out of the way: he tucks himself behind the screen edge when he covers something and disappears during a full-screen video.',
+        'Plugged into Claude Code’s hooks (16 events) through a small local server: what each session does stays on the Mac.',
+        'Automatic releases: GitHub Actions builds the dmg, installs and tests it on fresh macOS 15 and 26 machines, then publishes the version; one-click updates, signed with Ed25519.',
+      ],
+    },
+    tech: ['Swift', 'AppKit', 'SceneKit', 'Metal', 'QuartzCore', 'ScreenCaptureKit', 'Network', 'CryptoKit', 'Claude Code hooks', 'Blender', 'GitHub Actions'],
+    facts: [
+      { label: { fr: 'Plateforme', en: 'Platform' }, value: { fr: 'macOS 13 ou plus récent, puce Apple', en: 'macOS 13 or later, Apple silicon' } },
+      { label: { fr: 'Prix', en: 'Price' }, value: { fr: 'Gratuit, code ouvert (licence MIT)', en: 'Free, open source (MIT license)' } },
+      { label: { fr: 'Personnages', en: 'Characters' }, value: { fr: '4, animés en 3D', en: '4, animated in 3D' } },
+      { label: { fr: 'Événements suivis', en: 'Events tracked' }, value: { fr: '16 hooks de Claude Code', en: '16 Claude Code hooks' } },
+      { label: { fr: 'Langues', en: 'Languages' }, value: { fr: 'Français et anglais', en: 'French and English' } },
+      { label: { fr: 'Dépendances', en: 'Dependencies' }, value: { fr: 'Aucune', en: 'None' } },
+    ],
+    platforms: ['macOS'],
+    appCategory: 'UtilitiesApplication',
+    links: [
+      { kind: 'website', url: 'https://botsitter.mohamedmelekchtourou.com/', label: 'botsitter.mohamedmelekchtourou.com' },
+      { kind: 'github', url: 'https://github.com/mohamedmmc/botsitter' },
+    ],
+    videos: [
+      { src: '/media/projects/botsitter/answer.mp4', poster: '/media/projects/botsitter/answer.webp', orientation: 'landscape', title: { fr: 'Il lève la main, tu réponds d’un clic', en: 'He raises his hand, you answer in one click' } },
+      { src: '/media/projects/botsitter/notch.mp4', poster: '/media/projects/botsitter/notch.webp', orientation: 'landscape', title: { fr: 'Dans l’encoche : un personnage par session', en: 'In the notch: one character per session' } },
+      { src: '/media/projects/botsitter/characters.mp4', poster: '/media/projects/botsitter/characters.webp', orientation: 'landscape', title: { fr: 'Il se cache, il danse, et ses trois collègues', en: 'He hides, he dances, and his three colleagues' } },
+      { src: '/media/trailer/botsitter/trailer.mp4', poster: '/media/trailer/botsitter/poster.webp', orientation: 'landscape', title: { fr: 'La bande-annonce', en: 'The trailer' } },
+    ],
+    credits: {
+      note: {
+        fr: 'Projet indépendant, sans lien avec Anthropic ; Claude est une marque d’Anthropic. Les sessions montrées sont inventées. La musique du film est arrangée à partir des Apple Loops de GarageBand et de Logic.',
+        en: 'An independent project, not affiliated with Anthropic; Claude is a trademark of Anthropic. The sessions shown are made up. The film’s music is arranged from the Apple Loops of GarageBand and Logic.',
+      },
+      items: [{ title: 'Mechanical keyboard clicking. Different keys (3)', author: 'humi74', license: 'CC0 1.0', url: 'https://freesound.org/people/humi74/sounds/412925/' }],
+    },
+  },
+  {
     slug: 'mousecraft',
     legacyId: '',
     name: 'MouseCraft',
@@ -1810,7 +1889,7 @@ export const SHELVES: { id: Shelf; slugs: string[] }[] = [
   { id: 'landlord', slugs: ['the-landlord', 'the-landlord-checkin', 'the-landlord-tv', 'the-landlord-team', 'the-landlord-manager', 'the-landlord-owner'] },
   { id: 'clients', slugs: ['bausch-lomb-africa-summit', 'workiversary', 'dr-chami-sofien', 'dar3d-boutique'] },
   { id: 'player', slugs: ['oiia-swing', 'guess-the-flag', 'nightfarer-ledger', 'crimson-keep', 'tesa-fighting-league'] },
-  { id: 'home', slugs: ['cyber-cv', 'max-muscle-coaching', 'mmcai', 'mousecraft'] },
+  { id: 'home', slugs: ['botsitter', 'cyber-cv', 'max-muscle-coaching', 'mmcai', 'mousecraft'] },
   { id: 'classics', slugs: ['witch-undo-the-spell', 'eurorent-a-car', 'lost-and-found', 'randev', 'esprit-app', '4in-shield', 'artisan-d-art'] },
 ];
 
@@ -1834,6 +1913,7 @@ const EXTRA: Record<string, Omit<Project, keyof Omit<Project, Extra> | 'shelf' |
   'cyber-cv': { state: 'live', started: '2026-04', cover: pic('cyber-cv', 'hero.webp'), coverPos: 'left center', genre: g('Portfolio avec CTF', 'Portfolio with a CTF') },
   'max-muscle-coaching': { state: 'dev', started: '2025-12', cover: pic('max-muscle-coaching', 'today-workout.webp'), genre: g('Coaching sportif', 'Fitness coaching') },
   mmcai: { state: 'personal', started: '2026-08', cover: pic('mmcai', 'dashboard.webp'), genre: g('Assistant IA', 'AI assistant') },
+  botsitter: { state: 'live', started: '2026-12', cover: pic('botsitter', 'site.webp'), coverPos: 'left center', genre: g('Compagnon macOS', 'macOS companion') },
   mousecraft: { state: 'personal', started: '2026-11', cover: pic('mousecraft', 'hero-scroll.webp'), coverPos: 'left top', genre: g('Utilitaire macOS', 'macOS utility') },
   'witch-undo-the-spell': { state: 'archived', started: '2019', cover: pic('witch-undo-the-spell', 'title.webp'), era: 'C · SDL', genre: g('Jeu de plateforme 2D', '2D platformer') },
   'eurorent-a-car': { state: 'archived', started: '2020-05', cover: pic('eurorent-a-car', 'web-home.webp'), era: 'PHP · MySQL', genre: g('Location de voitures', 'Car rental') },
@@ -1868,8 +1948,11 @@ export const projectBySlug = (slug: string) => projects.find((p) => p.slug === s
 export const dlcOf = (slug: string) => projects.filter((p) => p.parent === slug);
 /** The main game of a DLC. */
 export const parentOf = (p: Project) => (p.parent ? projectBySlug(p.parent) : undefined);
-/** Games with their own tile: current ones on the console row, retired ones in the classics shelf. */
-export const games = projects.filter((p) => !p.parent && !p.archived);
+/** Games with their own tile: current ones on the console row, retired ones in the classics shelf. The row always opens
+ *  on The Landlord; the others follow from the most recent to the oldest (`started`, then shelf order). */
+const FIRST = 'the-landlord';
+const rowOrder = (a: Project, b: Project) => Number(b.slug === FIRST) - Number(a.slug === FIRST) || b.started.localeCompare(a.started);
+export const games = projects.filter((p) => !p.parent && !p.archived).sort(rowOrder);
 export const classics = projects.filter((p) => !p.parent && p.archived);
 /** Games that are played in the browser: « Jouer en ligne » comes before « Nouvelle partie ». */
 export const playable = (p: Project) => ['oiia-swing', 'guess-the-flag', 'cyber-cv'].includes(p.slug);
@@ -1892,6 +1975,7 @@ const PITCH: Record<string, T> = {
   'cyber-cv': g('Mon ancien portfolio : un faux BIOS et, derrière la touche « / », un terminal qui cache un CTF.', 'My previous portfolio: a fake BIOS and, behind the “/” key, a terminal hiding a CTF.'),
   'max-muscle-coaching': g('Une app de coaching qui adapte les séances et suit chaque série, construite en solo.', 'A coaching app that adapts workouts and tracks every set, built solo.'),
   mmcai: g('Mon assistant personnel : une IA toujours allumée, reliée par API, une app HUD et un bot Telegram.', 'My personal assistant: an always-on AI connected through an API, a HUD desktop app and a Telegram bot.'),
+  botsitter: g('Un petit robot dans un coin du Mac : il lève la main quand Claude Code a besoin de toi, et tu réponds d’un clic.', 'A tiny robot in a corner of your Mac: he raises his hand when Claude Code needs you, and you answer in one click.'),
   mousecraft: g('Une app de barre des menus qui rend les souris classiques agréables sur Mac.', 'A menu-bar app that makes classic mice feel right on a Mac.'),
 };
 export const pitchOf = (p: Project) => PITCH[p.slug] ?? p.tagline;

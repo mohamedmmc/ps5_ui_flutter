@@ -35,7 +35,8 @@ async function loadManifest(c: Cine): Promise<Voice | null> {
     const r = await fetch(`/media/voice/en/${c.slug}.json`);
     if (!r.ok) return null;
     const v = (await r.json()) as Voice;
-    return Array.isArray(v?.segments) && v.segments.length ? v : null;
+    // A film with no narration (Botsitter: its text is already in the picture) has a trailer and no voice line.
+    return Array.isArray(v?.segments) && (v.segments.length || v.trailer) ? v : null;
   } catch {
     return null;
   }
@@ -90,11 +91,9 @@ export async function playCinematic(c: Cine, ui: UI, onEnd: () => void) {
   if (document.querySelector('.cine')) return;
   const manifest = await loadManifest(c);
   if (document.querySelector('.cine')) return;
-  if (manifest?.trailer) {
-    playTrailer(c, manifest.trailer, ui, onEnd, () => montage(c, isMuted() ? null : manifest, ui, onEnd));
-    return;
-  }
-  montage(c, isMuted() ? null : manifest, ui, onEnd);
+  const still = () => montage(c, isMuted() || !manifest?.segments.length ? null : manifest, ui, onEnd);
+  if (manifest?.trailer) playTrailer(c, manifest.trailer, ui, onEnd, still);
+  else still();
 }
 
 const skipButton = (ui: UI) =>
@@ -323,7 +322,8 @@ function playTrailer(c: Cine, tr: Trailer, ui: UI, onEnd: () => void, fallback: 
     const t = video.currentTime;
     // A slam card says the line itself: no subtitle under it.
     const slam = tr.cards.some((k) => k.kind === 'slam' && t >= k.t0 && t < k.t1);
-    const i = slam ? -1 : tr.cues.findIndex((q) => t >= q.t0 && t < q.t1);
+    // A cue without text in this language is already written in the picture.
+    const i = slam ? -1 : tr.cues.findIndex((q) => t >= q.t0 && t < q.t1 && q[lang]);
     if (i !== cue) {
       cue = i;
       if (i >= 0) { sub.innerHTML = `<span>${esc(tr.cues[i][lang])}</span>`; sub.classList.add('on'); }
