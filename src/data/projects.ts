@@ -1001,17 +1001,20 @@ const raw: Omit<Project, Extra>[] = [
       { kind: 'github', url: 'https://github.com/mohamedmmc/botsitter' },
     ],
     videos: [
-      { src: '/media/projects/botsitter/answer.mp4', poster: '/media/projects/botsitter/answer.webp', orientation: 'landscape', title: { fr: 'Il lève la main, tu réponds d’un clic', en: 'He raises his hand, you answer in one click' } },
-      { src: '/media/projects/botsitter/notch.mp4', poster: '/media/projects/botsitter/notch.webp', orientation: 'landscape', title: { fr: 'Dans l’encoche : un personnage par session', en: 'In the notch: one character per session' } },
+      { src: '/media/projects/botsitter/answer-fullscreen.mp4', poster: '/media/projects/botsitter/answer-fullscreen.webp', orientation: 'landscape', title: { fr: 'Il lève la main, tu réponds d’un clic', en: 'He raises his hand, you answer in one click' } },
+      { src: '/media/projects/botsitter/notch-fullscreen.mp4', poster: '/media/projects/botsitter/notch.webp', orientation: 'landscape', title: { fr: 'Dans l’encoche : un personnage par session', en: 'In the notch: one character per session' } },
       { src: '/media/projects/botsitter/characters.mp4', poster: '/media/projects/botsitter/characters.webp', orientation: 'landscape', title: { fr: 'Il se cache, il danse, et ses trois collègues', en: 'He hides, he dances, and his three colleagues' } },
-      { src: '/media/trailer/botsitter/trailer.mp4', poster: '/media/trailer/botsitter/poster.webp', orientation: 'landscape', title: { fr: 'La bande-annonce', en: 'The trailer' } },
+      { src: '/media/trailer/botsitter/trailer-fullscreen.mp4', poster: '/media/trailer/botsitter/poster.webp', orientation: 'landscape', title: { fr: 'La bande-annonce', en: 'The trailer' } },
     ],
     credits: {
       note: {
         fr: 'Projet indépendant, sans lien avec Anthropic ; Claude est une marque d’Anthropic. Les sessions montrées sont inventées. La musique du film est arrangée à partir des Apple Loops de GarageBand et de Logic.',
         en: 'An independent project, not affiliated with Anthropic; Claude is a trademark of Anthropic. The sessions shown are made up. The film’s music is arranged from the Apple Loops of GarageBand and Logic.',
       },
-      items: [{ title: 'Mechanical keyboard clicking. Different keys (3)', author: 'humi74', license: 'CC0 1.0', url: 'https://freesound.org/people/humi74/sounds/412925/' }],
+      items: [
+        { title: 'Mechanical keyboard clicking. Different keys (3)', author: 'humi74', license: 'CC0 1.0', url: 'https://freesound.org/people/humi74/sounds/412925/' },
+        { title: 'Computer mouse clicks and scroll wheel play', author: 'khenshom', license: 'CC0 1.0', url: 'https://freesound.org/people/khenshom/sounds/530192/' },
+      ],
     },
   },
   {
