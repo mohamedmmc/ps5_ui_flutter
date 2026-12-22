@@ -341,6 +341,17 @@ html.calm .gh-sec, html.calm .trailer, html.calm .trailer-in { animation: none; 
   .p-hero .gm-item { padding: 9px 18px; font-size: 17px; }
   .glinks { margin-top: 14px; }
 }
+/* A lower window still (Safari on a 13-inch laptop): tighter, so the last button stays in view */
+@media (min-width: 961px) and (max-height: 820px) {
+  .p-stage { padding-top: 98px; padding-bottom: 24px; }
+  .p-hero .crumbs { margin-bottom: 10px; }
+  .p-hero .p-title { margin-top: 8px; }
+  .p-tag { margin-top: 10px; }
+  .fiche { margin-top: 12px; }
+  .gmenu { margin-top: 14px; gap: 4px; }
+  .p-hero .gm-item { padding-block: 8px; }
+  .glinks { margin-top: 10px; }
+}
 
 /* Chapter select: one row, lined up with the chapters, each card showing what its chapter holds */
 .chsel { padding: 56px var(--pad) 8px; max-width: 1320px; }

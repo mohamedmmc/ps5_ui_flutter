@@ -44,7 +44,31 @@ async function roundedImage(file: string, w: number, h: number, r: number, fit: 
   return sharp(file).resize(w, h, { fit, position: 'top' }).composite([{ input: rounded(w, h, r), blend: 'dest-in' }]).png().toBuffer();
 }
 
-async function card(opts: { bgFile: string; accent: string; title: string; kicker: string; lines: string[]; footer: string; art: { input: Buffer; left: number; top: number }[]; icon?: string }) {
+const FONT = 'font-family="Helvetica Neue, Helvetica, Arial, sans-serif"';
+/** Width in pixels of a line of text once drawn. */
+async function inkWidth(text: string, size: number, weight: number, spacing = 0) {
+  const svg = `<svg width="2400" height="140" xmlns="http://www.w3.org/2000/svg" ${FONT}><text x="20" y="100" fill="#fff" font-size="${size}" letter-spacing="${spacing}" font-weight="${weight}">${esc(text)}</text></svg>`;
+  return (await sharp(Buffer.from(svg)).trim().toBuffer({ resolveWithObject: true })).info.width;
+}
+
+/** The line above the title: on one line if it stays readable left of the picture, else on two. */
+async function kickerLines(text: string, room: number) {
+  const fit = (w: number, size: number) => Math.min(size, Math.floor((size * room * 10) / w) / 10);
+  const one = fit(await inkWidth(text, 20, 500, 3), 20);
+  if (one >= 16.5) return { size: one, lines: [text] };
+  const words = text.split(' ');
+  const cuts = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
+    .filter(([, b]) => !/^[·:]/.test(b)); // no line starts with a separator
+  const lines = cuts.sort((x, y) => Math.max(x[0].length, x[1].length) - Math.max(y[0].length, y[1].length))[0];
+  const widest = Math.max(...(await Promise.all(lines.map((l) => inkWidth(l, 17, 500, 2.55)))));
+  return { size: fit(widest, 17), lines };
+}
+
+/** `room`: the width left for the kicker and the title, before the picture on the right. */
+async function card(opts: { bgFile: string; accent: string; title: string; kicker: string; lines: string[]; footer: string; room: number; art: { input: Buffer; left: number; top: number }[]; icon?: string }) {
+  const kicker = await kickerLines(opts.kicker.toUpperCase(), opts.room);
+  const base = opts.title.length > 18 ? 58 : 70;
+  const titleSize = Math.min(base, Math.floor((base * opts.room) / (await inkWidth(opts.title, base, 300))));
   const bg = await sharp(opts.bgFile).resize(W, H, { fit: 'cover' }).blur(38).modulate({ brightness: 0.45, saturation: 1.3 }).toBuffer();
   const text = Buffer.from(`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -53,9 +77,9 @@ async function card(opts: { bgFile: string; accent: string; title: string; kicke
     </defs>
     <rect width="${W}" height="${H}" fill="url(#g)"/><rect width="${W}" height="${H}" fill="url(#l)"/>
   </svg>`);
-  const words = Buffer.from(`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
-    <text x="64" y="${opts.icon ? 214 : 150}" fill="#c9d4ee" font-size="20" letter-spacing="3" font-weight="500">${esc(opts.kicker.toUpperCase())}</text>
-    <text x="62" y="${opts.icon ? 292 : 228}" fill="#ffffff" font-size="${opts.title.length > 18 ? 58 : 70}" font-weight="300">${esc(opts.title)}</text>
+  const words = Buffer.from(`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" ${FONT}>
+    ${kicker.lines.map((l, i) => `<text x="64" y="${(opts.icon ? 214 : 150) + (kicker.lines.length > 1 ? i * 23 - 22 : 0)}" fill="#c9d4ee" font-size="${kicker.size}" letter-spacing="${kicker.size * 0.15}" font-weight="500">${esc(l)}</text>`).join('')}
+    <text x="62" y="${opts.icon ? 292 : 228}" fill="#ffffff" font-size="${titleSize}" font-weight="300">${esc(opts.title)}</text>
     ${opts.lines.map((l, i) => `<text x="64" y="${(opts.icon ? 352 : 290) + i * 38}" fill="#dfe5f2" font-size="27" font-weight="300">${esc(l)}</text>`).join('')}
     <rect x="64" y="${H - 92}" width="48" height="4" rx="2" fill="${opts.accent}"/>
     <text x="64" y="${H - 54}" fill="#ffffff" font-size="22" font-weight="500">${esc(opts.footer)}</text>
@@ -80,7 +104,7 @@ async function projectCard(p: Project, lang: Lang) {
   }
   return card({
     bgFile: shots[0] ?? fileOf(p.icon, p.slug), accent: p.accent, title: p.name, kicker: `${p.category[lang]} · ${p.year}`,
-    lines: wrap(p.tagline[lang], p.shape === 'portrait' && !mockup ? 40 : 30, 3), footer: `${person.name} · ${u.role}`, art, icon: fileOf(p.icon, p.slug),
+    lines: wrap(p.tagline[lang], p.shape === 'portrait' && !mockup ? 40 : 30, 3), footer: `${person.name} · ${u.role}`, room: Math.min(...art.map((a) => a.left), W) - 64 - 24, art, icon: fileOf(p.icon, p.slug),
   });
 }
 
@@ -117,7 +141,7 @@ async function homeCard(lang: Lang) {
   return card({
     bgFile: fileOf(projects[0].hero[0], projects[0].slug), accent: '#7aa7ff', title: person.name, kicker: u.role,
     lines: wrap(lang === 'fr' ? `The Landlord (146 000+ utilisateurs) et ${projects.length} projets, à parcourir sur trois systèmes` : `The Landlord (146,000+ users) and ${projects.length} projects, to browse on three systems`, 46, 2),
-    footer: lang === 'fr' ? 'Portfolio · une console, Windows de XP à 11 et macOS Big Sur' : 'Portfolio · a console, Windows from XP to 11 and macOS Big Sur', art,
+    footer: lang === 'fr' ? 'Portfolio · une console, Windows de XP à 11 et macOS Big Sur' : 'Portfolio · a console, Windows from XP to 11 and macOS Big Sur', room: 806 - 64 - 24, art,
   });
 }
 
@@ -134,6 +158,7 @@ export const GET: APIRoute = async ({ params }) => {
   const slug = en ? key.slice(3) : key;
   const png = key.startsWith('home-') ?await homeCard(key.slice(5) as Lang) : await projectCard(projects.find((p) => p.slug === slug)!, en ? 'en' : 'fr');
   // Share cards ship as JPEG: about a fifth of the PNG weight, so chat apps keep showing the preview.
-  const jpg = await sharp(png).flatten({ background: '#05070c' }).jpeg({ quality: 82, mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer();
+  // No overshoot deringing: it drew small dashes on the bars of the white letters (T, E, F, R).
+  const jpg = await sharp(png).flatten({ background: '#05070c' }).jpeg({ quality: 82, mozjpeg: true, overshootDeringing: false, chromaSubsampling: '4:4:4' }).toBuffer();
   return new Response(new Uint8Array(jpg), { headers: { 'Content-Type': 'image/jpeg' } });
 };

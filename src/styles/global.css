@@ -231,6 +231,8 @@ svg.i.fill { fill: currentColor; stroke: none; }
   #console .tagline { -webkit-line-clamp: 2; }
   /* The home stage stops 64 px short of the screen, so the top of « À propos du jeu » shows under it. */
   #console.stage { height: calc(100svh - 64px); min-height: 600px; --card-h: 168px; }
+  /* A project page starts the same way, but grows with its text: a fixed height pushed the title up under the menu. */
+  #console.p-stage { height: auto; min-height: max(600px, calc(100svh - 64px)); }
   /* The key art ends above the hub cards (their height is --card-h, motion.css), never behind them. */
   #console .shows { top: 236px; height: min(52vh, calc(100svh - 64px - 236px - 26px - var(--card-h) - 20px)); }
   /* Set by console.ts when the hero and the hub would not fit between the row and the bottom edge (motion.css: .tight). */
