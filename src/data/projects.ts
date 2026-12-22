@@ -151,7 +151,7 @@ const raw: Omit<Project, Extra>[] = [
       { src: '/media/projects/the-landlord/home.mp4', poster: '/media/projects/the-landlord/home.webp', orientation: 'landscape', title: { fr: 'L’accueil web et la sélection de logements', en: 'The web home page and the curated stays' } },
       { src: '/media/projects/the-landlord/property.mp4', poster: '/media/projects/the-landlord/property.webp', orientation: 'landscape', title: { fr: 'Une fiche logement', en: 'A listing page' } },
       { src: '/media/projects/the-landlord/mobile.mp4', poster: '/media/projects/the-landlord/mobile.webp', orientation: 'portrait', title: { fr: 'L’application mobile, de l’accueil aux logements', en: 'The mobile app, from the welcome screen to the stays' } },
-      { src: '/media/trailer/the-landlord/trailer.mp4', poster: '/media/trailer/the-landlord/poster.webp', orientation: 'landscape', title: { fr: 'La bande-annonce', en: 'The trailer' } },
+      { src: '/media/trailer/the-landlord-film/trailer.mp4', poster: '/media/trailer/the-landlord-film/poster.webp', orientation: 'landscape', title: { fr: 'La bande-annonce', en: 'The trailer' } },
     ],
     news: {
       title: { fr: 'Channel Manager et API WhatsApp en production', en: 'Channel Manager and WhatsApp API live' },
@@ -354,7 +354,7 @@ const raw: Omit<Project, Extra>[] = [
     links: [],
     videos: [
       { src: '/media/projects/the-landlord-manager/tour.mp4', poster: '/media/projects/the-landlord-manager/tour.webp', orientation: 'landscape', title: { fr: 'Tableau de bord, réservations, planning et yield', en: 'Dashboard, bookings, planning and yield' } },
-      { src: '/media/trailer/the-landlord-manager/trailer.mp4', poster: '/media/trailer/the-landlord-manager/poster.webp', orientation: 'landscape', title: { fr: 'La bande-annonce', en: 'The trailer' } },
+      { src: '/media/trailer/the-landlord-manager-film/trailer.mp4', poster: '/media/trailer/the-landlord-manager-film/poster.webp', orientation: 'landscape', title: { fr: 'La bande-annonce', en: 'The trailer' } },
     ],
   },
   {

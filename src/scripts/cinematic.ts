@@ -23,8 +23,10 @@ type Local = string | { en: string; fr: string };
 /** A rendered trailer (one video with its mix) and what the page lays over it, on the video's own clock. */
 type Trailer = {
   video: string; videoSd?: string; poster?: string; duration: number;
-  cues: { t0: number; t1: number; en: string; fr: string }[];
-  cards: { t0: number; t1: number; kind: 'lower' | 'num' | 'slam' | 'end'; big: Local; small?: Local }[];
+  /** `at`: when each word is said, for the subtitles that light word by word. */
+  cues: { t0: number; t1: number; en: string; fr: string; at?: { en: number[]; fr: number[] } }[];
+  /** `low`: under the closing logo of the film itself. */
+  cards: { t0: number; t1: number; kind: 'lower' | 'num' | 'slam' | 'end' | 'sign'; big: Local; small?: Local; low?: boolean }[];
   credits?: { en: string; fr: string };
 };
 
@@ -32,7 +34,8 @@ async function loadManifest(c: Cine): Promise<Voice | null> {
   if (!c.slug || !c.lang) return null;
   try {
     // The narration is in English on both sites (French pages keep French subtitles under it).
-    const r = await fetch(`/media/voice/en/${c.slug}.json`);
+    // Asked again each time (a 304 when it has not changed): it names the video files, which change with the trailer.
+    const r = await fetch(`/media/voice/en/${c.slug}.json`, { cache: 'no-cache' });
     if (!r.ok) return null;
     const v = (await r.json()) as Voice;
     // A film with no narration (Botsitter: its text is already in the picture) has a trailer and no voice line.
@@ -294,7 +297,8 @@ function playTrailer(c: Cine, tr: Trailer, ui: UI, onEnd: () => void, fallback: 
   requestAnimationFrame(() => el.classList.add('on'));
   setTimeout(() => skip.focus({ preventScroll: true }), 50);
 
-  let over = false, started = false, raf = 0, cue = -1;
+  let over = false, started = false, raf = 0, cue = -1, word = -1;
+  let at: number[] | undefined;
   const shown = new Map<number, HTMLElement>();
   const finish = (then: () => void) => {
     if (over) return;
@@ -312,7 +316,7 @@ function playTrailer(c: Cine, tr: Trailer, ui: UI, onEnd: () => void, fallback: 
 
   const card = (k: Trailer['cards'][number]) => {
     const n = document.createElement('div');
-    n.className = `cc cc-${k.kind}`;
+    n.className = `cc cc-${k.kind}${k.low ? ' cc-low' : ''}`;
     const big = `<b><span>${esc(L(k.big))}</span></b>`;
     const small = k.small ? `<small>${esc(L(k.small))}</small>` : '';
     n.innerHTML = k.kind === 'lower' ? `<i class="cc-bar"></i>${big}${small}` : `${big}${small}`;
@@ -326,8 +330,22 @@ function playTrailer(c: Cine, tr: Trailer, ui: UI, onEnd: () => void, fallback: 
     const i = slam ? -1 : tr.cues.findIndex((q) => t >= q.t0 && t < q.t1 && q[lang]);
     if (i !== cue) {
       cue = i;
-      if (i >= 0) { sub.innerHTML = `<span>${esc(tr.cues[i][lang])}</span>`; sub.classList.add('on'); }
-      else sub.classList.remove('on');
+      at = i >= 0 ? tr.cues[i].at?.[lang] : undefined;
+      word = -1;
+      if (i >= 0) {
+        const text = tr.cues[i][lang];
+        sub.innerHTML = `<span>${at ? text.split(' ').map((w) => `<i>${esc(w)}</i>`).join(' ') : esc(text)}</span>`;
+        sub.classList.add('on');
+      } else sub.classList.remove('on');
+    }
+    // Word by word with the voice: the words said are bright, the one being said is underlined.
+    if (at) {
+      let k = -1;
+      while (k + 1 < at.length && t >= at[k + 1] - 0.04) k++;
+      if (k !== word) {
+        word = k;
+        sub.querySelectorAll('i').forEach((w, j) => { w.classList.toggle('said', j <= k); w.classList.toggle('now', j === k); });
+      }
     }
     tr.cards.forEach((k, j) => {
       const on = t >= k.t0 && t < k.t1;

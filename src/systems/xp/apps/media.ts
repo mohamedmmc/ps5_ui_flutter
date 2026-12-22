@@ -127,7 +127,7 @@ export function openWmp(wm: WM, ctx: Ctx, slug = '') {
         if (autoplay) video.play().catch(() => {});
         if (it.trailer && it.slug) {
           try {
-            const r = await fetch(`/media/voice/en/${it.slug}.json`);
+            const r = await fetch(`/media/voice/en/${it.slug}.json`, { cache: 'no-cache' });
             if (r.ok && cur === i) cues = ((await r.json()).trailer?.cues ?? []) as Cue[];
           } catch {}
         }

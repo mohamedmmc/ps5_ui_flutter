@@ -569,6 +569,9 @@ html.cine-on { overflow: hidden; }
   font-size: clamp(17px, 1.55vw, 24px); line-height: 1.6; opacity: 0; transition: opacity 0.3s; }
 .cine-sub span { padding: 4px 12px; border-radius: 8px; background: rgba(0, 0, 0, 0.72); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .cine-sub.on { opacity: 1; }
+.cine-sub i { font-style: normal; opacity: 0.5; transition: opacity 0.18s linear; }
+.cine-sub i.said { opacity: 1; }
+.cine-sub i.now { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 0.28em; }
 .cine-skip { position: absolute; right: 28px; bottom: 20px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 7px 16px 7px 7px; border-radius: 999px;
   background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.85); font-size: 13px; }
 .cine-skip:focus-visible { box-shadow: 0 0 0 2px #fff; outline: none; }
@@ -690,6 +693,8 @@ html.calm .sk-shot { transition: opacity 0.2s; transform: none; }
 
 /* Signature under the logo on the brand's green: the role rises, the date follows. */
 .cc-sign { left: 0; right: 0; top: 64vh; text-align: center; color: #fff; text-shadow: none; }
+/* A film that ends on its own logo and address: the signature stands below them, wherever the picture is cropped. */
+.cc-sign.cc-low { top: max(77vh, calc(50vh + 15.5vw)); }
 .cc-sign b { font-size: clamp(18px, 1.8vw, 28px); font-weight: 700; letter-spacing: 0.02em; }
 .cc-sign small { margin-top: 8px; font-size: clamp(12px, 1vw, 15px); letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.72); }
 .cc-sign.in b span { transform: none; transition: transform 0.7s var(--tr-in) 0.2s; }
@@ -698,6 +703,7 @@ html.calm .sk-shot { transition: opacity 0.2s; transform: none; }
 @media (orientation: portrait) {
   .cine-video { object-fit: contain; }
   .cc-sign { top: 62vh; }
+  .cc-sign.cc-low { top: calc(50vh + 32vw); }
   .cc-num { top: 20vh; right: 6vw; }
   .cc-lower { bottom: calc(7vh + 110px); }
   .cc-end { top: 16vh; padding: 0 6vw; }

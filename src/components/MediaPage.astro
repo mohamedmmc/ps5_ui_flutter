@@ -33,10 +33,11 @@ const shelves = projects.map((p) => ({ p, clips: (p.videos ?? []).filter((v) => 
 const clipCount = shelves.reduce((k, x) => k + x.clips.length, 0);
 // The trailers: the length comes from the manifest the trailer was built with (scripts/trailer).
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
-const trailers = projects.filter((p) => existsSync(`public/media/trailer/${p.slug}/trailer.mp4`)).map((p) => {
+const trailerSrc = (p: (typeof projects)[number]) => p.videos?.find((v) => isTrailer(v.src))?.src;
+const trailers = projects.filter((p) => existsSync(`public${trailerSrc(p)}`)).map((p) => {
   let dur = 0;
   try { dur = JSON.parse(readFileSync(`public/media/voice/en/${p.slug}.json`, 'utf8')).trailer?.duration ?? 0; } catch {}
-  const dir = `/media/trailer/${p.slug}`;
+  const dir = trailerSrc(p)!.replace(/\/[^/]+$/, '');
   return {
     slug: p.slug, name: p.name, href: paths.project(lang, p.slug), accent: p.accent, tile: tiles.get(p.slug)!,
     poster: existsSync(`public${dir}/poster-card.webp`) ? `${dir}/poster-card.webp` : `${dir}/poster.webp`,
