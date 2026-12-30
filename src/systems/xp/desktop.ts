@@ -17,10 +17,10 @@ export const DOORS = ['update', 'emu', 'hackintosh'];
 
 /** The projects each logon profile sees first in « Mes projets » (the desktop itself is the same for everyone). */
 export const PICKS: Record<string, string[]> = {
-  recruiter: ['the-landlord', 'nightfarer-ledger', 'oiia-swing'],
+  recruiter: ['the-landlord', 'nightfarer-ledger', 'hang-on-kitty'],
   client: ['dar3d-boutique', 'dr-chami-sofien', 'bausch-lomb-africa-summit', 'workiversary'],
   dev: ['mmcai', 'the-landlord', 'cyber-cv'],
-  player: ['tesa-fighting-league', 'oiia-swing', 'crimson-keep', 'guess-the-flag'],
+  player: ['tesa-fighting-league', 'hang-on-kitty', 'crimson-keep', 'guess-the-flag'],
 };
 
 /** The shelf each logon profile sees first in « Mes projets » and the Start menu (the recruiter: The Landlord). */

@@ -19,7 +19,7 @@ The Flutter version was removed on 2026-12-04. Its full source, including the Ap
 ## Next up
 
 1. When development is done: deploy (`deploy/deploy.sh`), switch the DNS (README, Deploy), check the redirects and certificates live. Both CVs are in `public/contactform/` (same addresses as on the old site); the design CV's emoji icons show as empty boxes in the PDF itself (its fonts have no emoji), so it is worth regenerating.
-2. Narration: generate the games one by one (README, Narration). Done with a real trailer: OIIA Swing, The Landlord and
+2. Narration: generate the games one by one (README, Narration). Done with a real trailer: Hang On, Kitty!, The Landlord and
    its five DLC, Nightfarer Ledger; the next games still have the narrated screenshot montage.
 3. Submit the sitemap in Google Search Console.
 4. Re-record the early mobile clips at 2× (Dar3D, Dr Chami, The Landlord, TFGC are 390 px wide).

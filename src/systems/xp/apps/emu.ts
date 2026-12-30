@@ -20,7 +20,7 @@ let runIso: (() => void) | null = null;
 /** The open emulator window's « charger cette ISO », so a project's « Lancer dans ePS5e » reuses the window. */
 let loadIso: ((p: XProject | undefined) => void) | null = null;
 
-/** One ISO per project: « oiia-swing » → OIIA_SWING.ISO. */
+/** One ISO per project: « hang-on-kitty » → HANG_ON_KITTY.ISO. */
 export const isoName = (p?: XProject) => (p ? `${p.slug.replace(/[^a-z0-9]+/gi, '_').toUpperCase()}.ISO` : 'MMC_CONSOLE.ISO');
 
 /**

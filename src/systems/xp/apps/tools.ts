@@ -8,7 +8,6 @@ import { esc, fmtTime } from '../util';
 import type { WM } from '../wm';
 
 const TRACKS = [
-  { title: 'The Meowing Drop', from: 'OIIA Swing', dur: 194 },
   { title: 'Warm Resolving Chord', from: 'The Landlord', dur: 184 },
   { title: 'The Final Toll', from: 'Nightfarer Ledger', dur: 214 },
 ];
@@ -17,8 +16,8 @@ const TRACKS = [
 export function openNero(wm: WM, ctx: Ctx) {
   const fr = ctx.D.lang === 'fr';
   const T = fr
-    ? { title: 'Nero Burning ROM - [OST MMC 2026]', comp: 'Compilation CD audio', track: 'Piste', name: 'Titre', artist: 'Artiste', length: 'Durée', burn: 'Graver', total: 'Total', burning: 'Gravure en cours…', overall: 'Progression totale', buffer: 'Niveau du tampon', speed: 'Vitesse', elapsed: 'Temps écoulé', done: 'Gravure terminée avec succès à 48x (7 200 Ko/s)', listen: 'Écouter le CD dans Winamp', close: 'OK', log: ['Préparation de la gravure…', 'Écriture du Lead-In…', 'Gravure de la piste 1 (The Meowing Drop)…', 'Gravure de la piste 2 (Warm Resolving Chord)…', 'Gravure de la piste 3 (The Final Toll)…', 'Écriture du Lead-Out…', 'Finalisation du disque…', 'Éjection du disque…'] }
-    : { title: 'Nero Burning ROM - [MMC OST 2026]', comp: 'Audio CD compilation', track: 'Track', name: 'Title', artist: 'Artist', length: 'Length', burn: 'Burn', total: 'Total', burning: 'Burning…', overall: 'Overall progress', buffer: 'Buffer level', speed: 'Speed', elapsed: 'Elapsed', done: 'Burn process completed successfully at 48x (7,200 KB/s)', listen: 'Play the CD in Winamp', close: 'OK', log: ['Preparing to burn…', 'Writing Lead-In…', 'Burning track 1 (The Meowing Drop)…', 'Burning track 2 (Warm Resolving Chord)…', 'Burning track 3 (The Final Toll)…', 'Writing Lead-Out…', 'Finalizing the disc…', 'Ejecting the disc…'] };
+    ? { title: 'Nero Burning ROM - [OST MMC 2026]', comp: 'Compilation CD audio', track: 'Piste', name: 'Titre', artist: 'Artiste', length: 'Durée', burn: 'Graver', total: 'Total', burning: 'Gravure en cours…', overall: 'Progression totale', buffer: 'Niveau du tampon', speed: 'Vitesse', elapsed: 'Temps écoulé', done: 'Gravure terminée avec succès à 48x (7 200 Ko/s)', listen: 'Écouter le CD dans Winamp', close: 'OK', log: ['Préparation de la gravure…', 'Écriture du Lead-In…', 'Gravure de la piste 1 (Warm Resolving Chord)…', 'Gravure de la piste 2 (The Final Toll)…', 'Écriture du Lead-Out…', 'Finalisation du disque…', 'Éjection du disque…'] }
+    : { title: 'Nero Burning ROM - [MMC OST 2026]', comp: 'Audio CD compilation', track: 'Track', name: 'Title', artist: 'Artist', length: 'Length', burn: 'Burn', total: 'Total', burning: 'Burning…', overall: 'Overall progress', buffer: 'Buffer level', speed: 'Speed', elapsed: 'Elapsed', done: 'Burn process completed successfully at 48x (7,200 KB/s)', listen: 'Play the CD in Winamp', close: 'OK', log: ['Preparing to burn…', 'Writing Lead-In…', 'Burning track 1 (Warm Resolving Chord)…', 'Burning track 2 (The Final Toll)…', 'Writing Lead-Out…', 'Finalizing the disc…', 'Ejecting the disc…'] };
   const total = TRACKS.reduce((s, t) => s + t.dur, 0);
   return wm.open({
     id: 'nero',

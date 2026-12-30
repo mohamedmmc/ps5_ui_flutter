@@ -60,7 +60,7 @@ the fallback where a browser cannot read a file):
 
 Each game's cinematic can be narrated in English (the French pages keep French subtitles under it), with ElevenLabs.
 Each game has its own vibe in `scripts/voice/vibes.json`: a narrator, a delivery, and optionally its own script with the
-French subtitle of each line (The Landlord: classy and elegant; OIIA Swing: a deadpan blockbuster-trailer parody;
+French subtitle of each line (The Landlord: classy and elegant; Hang On, Kitty!: an old mafia godfather losing his calm;
 Nightfarer Ledger: grave, in archaic English).
 
 1. Put the key in `.env.voice` (git-ignored): `ELEVENLABS_API_KEY=...`
@@ -71,7 +71,7 @@ The free plan (10,000 characters a month) asks for the « elevenlabs.io » credi
 
 ### Trailers
 
-A game can have a real trailer instead of the screenshot montage (OIIA Swing, The Landlord and its five DLC, and
+A game can have a real trailer instead of the screenshot montage (Hang On, Kitty!, The Landlord and its five DLC, and
 Nightfarer Ledger have one; the DLC share The Landlord's narrator and score): gameplay footage cut to its
 narration and a score, rendered from an edit file, `scripts/trailer/<slug>.json` (shots, voice lines, music edits on
 the bars, level ride, on-screen cards). `python3 scripts/trailer/build.py <slug>` renders at 60 fps
@@ -79,6 +79,8 @@ the bars, level ride, on-screen cards). `python3 scripts/trailer/build.py <slug>
 into the narration manifest; the cinematic then plays it full screen. The footage lives in `previews/footage/`
 (git-ignored, filmed from each app frame by frame on a virtual clock, so every take is a true 60 fps), the score in
 `scripts/voice/scores/`. The clips filmed for a trailer also go on the project's own page (`videos`).
+Hang On, Kitty!'s score is written on its pictures and played with GarageBand's recorded instruments:
+`scripts/trailer/music/hang-on-kitty.py`.
 
 ## Deploy
 

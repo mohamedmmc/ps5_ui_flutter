@@ -7,7 +7,7 @@ import type { Ctx } from '../types';
 import { esc, findProject, menubar } from '../util';
 import type { WM } from '../wm';
 
-/** « Exécuter… »: a program, a project (loosely: « oiia »), a URL. */
+/** « Exécuter… »: a program, a project (loosely: « kitty »), a URL. */
 export function openRun(wm: WM, ctx: Ctx) {
   const { D, S } = ctx;
   const fr = D.lang === 'fr';

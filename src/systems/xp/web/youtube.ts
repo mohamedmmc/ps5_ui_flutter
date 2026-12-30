@@ -30,7 +30,7 @@ const chat = (label: string, cls = '') => `<a href="#" data-open="chat:me"${cls 
 const project = (it: Item, label: string, cls = '') => `<a href="#" data-open="project:${esc(it.p.slug)}"${cls ? ` class="${cls}"` : ''}>${label}</a>`;
 const home = `<a href="#" data-go="${esc(YT_URL)}" class="yt-logo">`;
 const COMMENTS = (fr: boolean) => [
-  { who: 'oiia_cat', ago: fr ? 'il y a 7 heures' : '7 hours ago', text: 'OIIA OIIA !!! ★★★★★' },
+  { who: 'kitty_hangs_on', ago: fr ? 'il y a 7 heures' : '7 hours ago', text: 'O-I-I-A-I !!! ★★★★★' },
   { who: 'landy_ai', ago: fr ? 'il y a 2 jours' : '2 days ago', text: fr ? 'Il me faut ce développeur dans mon équipe.' : 'I need this developer on my team.' },
 ];
 

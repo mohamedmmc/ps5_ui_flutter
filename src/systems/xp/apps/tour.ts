@@ -22,7 +22,7 @@ function content(ctx: Ctx) {
   const fr = D.lang === 'fr';
   const P = D.person;
   const users = ctx.bySlug('the-landlord')?.metric?.value ?? '146 000+';
-  const stars = ['the-landlord', 'nightfarer-ledger', 'oiia-swing'].map((s) => ctx.bySlug(s)).filter(Boolean) as NonNullable<ReturnType<typeof ctx.bySlug>>[];
+  const stars = ['the-landlord', 'nightfarer-ledger', 'hang-on-kitty'].map((s) => ctx.bySlug(s)).filter(Boolean) as NonNullable<ReturnType<typeof ctx.bySlug>>[];
   const fb = ED.messenger.kind === 'facebook';
   const msg = fb ? 'Facebook' : S.msn;
   const media = era({

@@ -197,7 +197,7 @@ export const wallpapers: Media[] = [
 
 /** The music of the trailers (made for them, see scripts/trailer): played on the Media page and in Winamp under XP. */
 export const soundtracks = [
-  { file: '/media/music/oiia-swing.mp3', title: 'The Meowing Drop', from: 'OIIA Swing', slug: 'oiia-swing', dur: 194 },
+  { file: '/media/music/hang-on-kitty.mp3', title: 'Nine Lives, One Thread', from: 'Hang On, Kitty!', slug: 'hang-on-kitty', dur: 79 },
   { file: '/media/music/the-landlord.mp3', title: 'Warm Resolving Chord', from: 'The Landlord', slug: 'the-landlord', dur: 184 },
   { file: '/media/music/nightfarer-ledger.mp3', title: 'The Final Toll', from: 'Nightfarer Ledger', slug: 'nightfarer-ledger', dur: 214 },
 ];

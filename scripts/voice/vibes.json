@@ -247,46 +247,114 @@
       }
     ]
   },
-  "oiia-swing": {
-    "vibe": "Parody: a deadpan blockbuster trailer, dead serious, about a spinning cat and its mortal enemy, the cucumber.",
-    "voice": "Brian",
-    "settings": {
-      "stability": 0.35,
-      "similarity_boost": 0.8,
-      "style": 0.6,
-      "speed": 0.88
-    },
-    "script": {
-      "title": {
-        "en": "In a world where cats always land on their feet… one cat said: no.",
-        "fr": "Dans un monde où les chats retombent toujours sur leurs pattes… un chat a dit : non."
+  "hang-on-kitty": {
+    "vibe": "The villain tells the story: an old mafia godfather, dignified, slowly losing his mind over one cat. Granny Purl (Lily) has the last line; Kitty only says O-I-I-A-I, the meme voice of the game.",
+    "voice": "Callum",
+    "model": "eleven_v3",
+    "lines": [
+      {
+        "id": "l01",
+        "en": "Every cat in this town is afraid of something. I know. I keep… a list.",
+        "fr": "Chaque chat de cette ville a peur de quelque chose. Je le sais. J’ai… une liste."
       },
-      "tagline": {
-        "en": "No fear. No brakes. Just one cat, two ropes, and absolutely no plan.",
-        "fr": "Pas de peur. Pas de freins. Juste un chat, deux cordes, et absolument aucun plan."
+      {
+        "id": "l02-1",
+        "en": "Dogs.",
+        "fr": "Les chiens."
       },
-      "line0": {
-        "en": "Scientists said a cat could not swing from a rope. Nobody asked them. Built with Babylon.js and real Havok physics.",
-        "fr": "Les scientifiques disaient qu’un chat ne pouvait pas se balancer à une corde. Personne ne leur a demandé. Construit avec Babylon.js et une vraie physique Havok."
+      {
+        "id": "l02-2",
+        "en": "Vacuums.",
+        "fr": "Les aspirateurs."
       },
-      "line1": {
-        "en": "Every morning, a brand-new city. The same one for everyone. Nobody knows who builds it. The cat does not care.",
-        "fr": "Chaque matin, une toute nouvelle ville. La même pour tout le monde. Personne ne sait qui la construit. Le chat s’en fiche."
+      {
+        "id": "l02-3",
+        "en": "The red dot.",
+        "fr": "Le point rouge."
       },
-      "line2": {
-        "en": "Two seconds in the air… and the city starts to dance. The buildings bend. The beat drops. The cat… keeps spinning.",
-        "fr": "Deux secondes en l’air… et la ville se met à danser. Les immeubles se tordent. Le son tombe. Le chat… continue de tourner."
+      {
+        "id": "l02-4",
+        "en": "Cucumbers.",
+        "fr": "Les concombres."
       },
-      "numbers": {
-        "en": "Sixty seconds. Up to fifteen times the points. Zero chill.",
-        "fr": "Soixante secondes. Jusqu’à quinze fois plus de points. Zéro répit."
+      {
+        "id": "l02-5",
+        "en": "Baths.",
+        "fr": "Les bains."
       },
-      "end": {
-        "en": "But every cat has one natural enemy. It is green. It is crunchy. And this time… it fights back. Made by one solo developer, since April 2026.",
-        "fr": "Mais chaque chat a un ennemi naturel. Il est vert. Il est croquant. Et cette fois… il contre-attaque. Créé par un seul développeur, depuis avril 2026."
+      {
+        "id": "l02-6",
+        "en": "The vet.",
+        "fr": "Le véto."
+      },
+      {
+        "id": "l03",
+        "en": "One cat. One fear. That is why they pay.",
+        "fr": "Un chat. Une peur. C’est pour ça qu’ils paient."
+      },
+      {
+        "id": "l04",
+        "en": "But next to this one… the paper is blank.",
+        "fr": "Mais en face de celui-là… la page est blanche."
+      },
+      {
+        "id": "l05",
+        "en": "…What does that mean?",
+        "fr": "…Ça veut dire quoi ?"
+      },
+      {
+        "id": "l06",
+        "en": "I sent the dog. He is riding the dog.",
+        "fr": "J’ai envoyé le chien. Il fait du rodéo dessus."
+      },
+      {
+        "id": "l07",
+        "en": "I sent the vacuum. He is water-skiing. There is no water.",
+        "fr": "J’ai envoyé l’aspirateur. Il fait du ski nautique. Il n’y a pas d’eau."
+      },
+      {
+        "id": "l08",
+        "en": "I sent my KING. He is using him… as a trampoline.",
+        "fr": "J’ai envoyé mon ROI. Il s’en sert… de trampoline."
+      },
+      {
+        "id": "l09",
+        "en": "He took a bath. On purpose. I had to lie down.",
+        "fr": "Il a pris un bain. Exprès. J’ai dû m’allonger."
+      },
+      {
+        "id": "l10",
+        "en": "So I sent my best men. In the dark. With water pistols.",
+        "fr": "Alors j’ai envoyé mes meilleurs hommes. Dans le noir. Avec des pistolets à eau."
+      },
+      {
+        "id": "l11",
+        "en": "…He put them to bed.",
+        "fr": "…Il les a mis au lit."
+      },
+      {
+        "id": "l12",
+        "en": "What is WRONG with this cat?!",
+        "fr": "C’est QUOI, son problème, à ce chat ?!"
+      },
+      {
+        "id": "l13",
+        "en": "One. A glass. On a table.",
+        "fr": "Un. Un verre. Sur une table."
+      },
+      {
+        "id": "l14",
+        "en": "He looked me in the eyes. The whole time. …That is respect.",
+        "fr": "Il m’a regardé dans les yeux. Tout du long. …Ça, c’est du respect."
+      },
+      {
+        "id": "g15",
+        "en": "Sweetie? Your tuna is getting cold.",
+        "fr": "Mon chéri ? Ton thon refroidit.",
+        "voice": "Lily"
       }
-    },
-    "trailer": "scripts/trailer/oiia-swing.json (real footage, the score « The Meowing Drop » from Suno, rendered by scripts/trailer/build.py)"
+    ],
+    "trailer": "scripts/trailer/hang-on-kitty.json (real footage, a Suno score at 108 BPM still to come, rendered by scripts/trailer/build.py). The takes were made by hand with eleven_v3 and its acting tags; they live in scripts/trailer/assets/hang-on-kitty/voice."
   },
   "guess-the-flag": {
     "vibe": "A TV quiz-show host.",

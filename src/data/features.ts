@@ -82,12 +82,13 @@ export const FEATURES: Record<string, FeatureSrc[]> = {
     f('reveal', ['La fiche pays', 'Capitale, population, langues, monnaie, une anecdote et l’introduction Wikipédia.'], ['The country card', 'Capital, population, languages, currency, a fun fact and the Wikipedia intro.']),
     f('multiplayer', ['Jusqu’à 8 joueurs', 'Une salle à code de 4 lettres, le même drapeau au même moment, le classement en direct.'], ['Up to 8 players', 'A room with a 4-letter code, the same flag at the same moment, live standings.']),
   ],
-  'oiia-swing': [
-    f('swing', ['La corde', 'Une vraie contrainte de distance en physique Havok, une visée assistée et deux mains (J et L).'], ['The rope', 'A real distance constraint in Havok physics, aim assist and two hands (J and L).']),
-    f('city', ['Une ville par jour', 'La ville est générée par blocs autour du chat : même graine, même ville.'], ['A new city every day', 'The city is built in blocks around the cat: same seed, same city.']),
-    f('combo', ['Le drop', 'Rester en l’air fait monter la musique ; le drop tombe pile au palier 2 et la ville pulse sur chaque temps.'], ['The drop', 'Staying airborne builds the music; the drop lands right on tier 2 and the city pulses on every beat.']),
-    f('invasion', ['Invasion', 'Les concombres attaquent par vagues, avec un Roi Concombre toutes les 6 vagues.'], ['Invasion', 'Cucumbers attack in waves, with a Cucumber King every 6 waves.']),
-    f('wardrobe', ['La garde-robe', '75 objets sur 8 emplacements, débloqués en jouant et visibles par les autres joueurs.'], ['The wardrobe', '75 items over 8 slots, unlocked by playing and seen by other players.']),
+  'hang-on-kitty': [
+    f('swing', ['Le fil', 'Un fil de laine rouge pour se balancer entre les tours : on lâche en montant, on raccroche en retombant.'], ['The thread', 'A red yarn thread to swing between the towers: let go on the way up, catch on the way down.']),
+    f('dog', ['Les boss', 'Une peur de chat par boss. On ne les bat pas vraiment : on joue avec, et ils deviennent des amis.'], ['The bosses', 'One cat fear per boss. You don’t really beat them: you play with them, and they become friends.']),
+    f('oiiai', ['Le mode OIIAI', 'Le chat tourne en chantant le mème, et l’image devient une page de bande dessinée.'], ['OIIAI mode', 'The cat spins and sings the meme, and the picture turns into a comic book page.']),
+    f('stealth', ['Sans un bruit', 'Des caves et des gardes à surprendre dans le noir : bordés, hissés au plafond ou emballés dans un carton.'], ['Not a sound', 'Cellars and guards to surprise in the dark: tucked in, pulled to the ceiling or packed in a box.']),
+    f('race', ['Jusqu’à 8 chats', 'Course, duel de cornichon, pêche et bagarre en équipe, en ligne ou contre des robots.'], ['Up to 8 cats', 'A race, a pickle duel, fishing and a team brawl, online or against bots.']),
+    f('wardrobe', ['La garde-robe', '42 tenues tricotées à débloquer, du smoking au burger.'], ['The wardrobe', '42 knitted suits to unlock, from the tuxedo to the burger.']),
   ],
   'crimson-keep': [
     f('hall', ['Le donjon', 'De la cave au toit : grande salle, cuisine, chambre, bureau, toit crénelé et crypte.'], ['The keep', 'From cellar to roof: great hall, kitchen, bedroom, study, battlements and crypt.']),

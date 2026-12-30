@@ -17,6 +17,12 @@ mohamedmelekchtourou.com {
   @renamedEn path_regexp ^/(?:en/)?projects/celebrio/?$
   redir @renamedEn /projects/workiversary/ permanent
 
+  # Former name of Hang On, Kitty! (OIIA Swing) -> its page, in one hop (before the /en/ rule)
+  @kittyFr path_regexp ^/projets/oiia-swing/?$
+  redir @kittyFr /projets/hang-on-kitty/ permanent
+  @kittyEn path_regexp ^/(?:en/)?projects/oiia-swing/?$
+  redir @kittyEn /projects/hang-on-kitty/ permanent
+
   # English moved from /en/ to the root (it is the default language): /en/x -> /x, same path otherwise.
   @en path_regexp en ^/en(?:/(.*))?$
   redir @en /{re.en.1}{?query} permanent

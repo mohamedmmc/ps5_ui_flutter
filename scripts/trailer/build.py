@@ -10,8 +10,9 @@ peak limiter. Out: public/media/trailer/<slug>/trailer.mp4 (1600x900), trailer-s
 the subtitles and on-screen cards in the narration manifest (public/media/voice/en/<slug>.json, field « trailer »).
 
 Usage (from the project root):
-  python3 scripts/trailer/build.py oiia-swing              the trailer, published into public/
+  python3 scripts/trailer/build.py hang-on-kitty           the trailer, published into public/
   python3 scripts/trailer/build.py the-landlord --preview  a draft in previews/ only (works without music)
+  python3 scripts/trailer/build.py the-landlord --preview --sound  the same pictures as the last draft, only the sound again
 Needs ffmpeg, Pillow, the footage, the narration (scripts/voice/generate.mjs) and the score.
 """
 import json, os, shutil, subprocess, sys
@@ -20,7 +21,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 PREVIEW = '--preview' in sys.argv
-slug = ARGS[0] if ARGS else 'oiia-swing'
+SOUND = PREVIEW and '--sound' in sys.argv
+slug = ARGS[0] if ARGS else 'hang-on-kitty'
 E = json.load(open(os.path.join(ROOT, 'scripts/trailer', f'{slug}.json')))
 # 60 fps out: 60 fps footage plays as filmed; 30 fps recordings keep their own cadence (no invented frames).
 FPS = int(E.get('fps', 60))
@@ -31,6 +33,12 @@ WORK = os.path.join(ROOT, 'previews/trailer-build', slug)
 OUT = os.path.join(ROOT, 'public/media/trailer', slug)
 VOICE = os.path.join(ROOT, 'public/media/voice/en', slug)
 MANIFEST = os.path.join(ROOT, 'public/media/voice/en', f'{slug}.json')
+# « voiceFrom »: a voice kept out of public/ until the film is ready (a folder with its clips and voice.json); publishing
+# the trailer copies it into public/.
+PUBLIC_VOICE, PUBLIC_MANIFEST = VOICE, MANIFEST
+if E.get('voiceFrom'):
+    VOICE = os.path.join(ROOT, E['voiceFrom'])
+    MANIFEST = os.path.join(VOICE, 'voice.json')
 os.makedirs(WORK, exist_ok=True)
 
 
@@ -61,6 +69,7 @@ def source_input(path, still, start, length):
 
 
 # ---------------------------------------------------------------- picture
+SOFT = "curves=all='0/0 0.4/0.35 1/0.62',eq=saturation=1.18"
 GRADES = {
     'night': 'eq=contrast=1.06:saturation=1.1:gamma=0.97,vignette=angle=PI/6',                       # neon city
     'cold': 'eq=contrast=1.12:brightness=-0.04:saturation=0.9,colorbalance=bs=0.08:bm=0.03,vignette=angle=PI/4',
@@ -105,6 +114,8 @@ def framing(s, n, iw, ih):
 def finish(s, dur, lead):
     """Grade and fades; « lead » is the part of the clip before its cut point (the dissolve into it)."""
     vf = [GRADES[s.get('grade', GRADE)]]
+    if s.get('soft'):  # strobing footage: the whites are held back, so no zone flashes more than three times a second
+        vf.append(SOFT)
     if s.get('fadeIn'):
         vf.append(f"fade=t=in:st=0:d={s['fadeIn']}")
     if s.get('fadeOut'):
@@ -238,7 +249,26 @@ def render_shot_now(i, s, n, lead):
     return out
 
 
-shots = E['shots']
+def slams(src, items):
+    """« titles »: transparent PNGs laid over the finished picture (path, t0, t1, width and centre in fractions of the
+    frame). « slam » drops the word in from a larger size in a tenth of a second, « fade » fades it in; both cut out."""
+    out = os.path.join(WORK, 'picture-titles.mp4')
+    inputs, g, prev = ['-i', src], [], '0:v'
+    for k, it in enumerate(items):
+        t0, t1 = float(it['t0']), float(it['t1'])
+        w = round(W * float(it.get('w', 0.4)) / 2) * 2
+        inputs += ['-loop', '1', '-framerate', str(FPS), '-t', f'{t1 - t0:.3f}', '-i', os.path.join(ROOT, it['png'])]
+        z = "(1+0.55*pow(max(0,1-t/0.12),2))" if it.get('in', 'slam') == 'slam' else '1'
+        fx = f"fade=t=in:st=0:d={it.get('d', 0.5)}:alpha=1," if it.get('in') == 'fade' else ''
+        g.append(f"[{k + 1}:v]format=rgba,{fx}scale=w='{w}*{z}':h=-1:eval=frame:flags=bicubic,setpts=PTS-STARTPTS+{t0:.4f}/TB[t{k}]")
+        g.append(f"[{prev}][t{k}]overlay=x='{float(it.get('x', 0.5))}*W-w/2':y='{float(it.get('y', 0.5))}*H-h/2':eval=frame:eof_action=pass:enable='between(t,{t0:.4f},{t1 - 0.5 / FPS:.4f})'[p{k}]")
+        prev = f'p{k}'
+    ff(*inputs, '-filter_complex', ';'.join(g), '-map', f'[{prev}]', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
+       '-pix_fmt', 'yuv420p', '-r', str(FPS), out)
+    return out
+
+
+shots = [] if SOUND else E['shots']
 files, spans = [], []
 for i, s in enumerate(shots):
     t1 = shots[i + 1]['t'] if i + 1 < len(shots) else DUR
@@ -250,7 +280,9 @@ for i, s in enumerate(shots):
     spans.append((start, d_in))
     print(f"shot {i:2d}  {s['t']:6.2f}s  {t1 - s['t']:5.2f}s  {'~' if d_in else '|'}  {s.get('take') or s.get('file') or s.get('image') or ('phones' if 'phones' in s else 'logo' if 'logo' in s else 'black')}  {s.get('_', '')}")
 picture = os.path.join(WORK, 'picture.mp4')
-if not any(d for _, d in spans):
+if SOUND:
+    pass
+elif not any(d for _, d in spans):
     with open(os.path.join(WORK, 'shots.txt'), 'w') as f:
         f.writelines(f"file '{p}'\n" for p in files)
     ff('-f', 'concat', '-safe', '0', '-i', os.path.join(WORK, 'shots.txt'), '-c', 'copy', picture)
@@ -273,6 +305,10 @@ else:
        '-pix_fmt', 'yuv420p', '-r', str(FPS), picture)
 
 
+if E.get('titles') and not SOUND:
+    picture = slams(picture, E['titles'])
+
+
 # ---------------------------------------------------------------- sound
 M = E.get('music')
 manifest = json.load(open(MANIFEST))
@@ -282,6 +318,9 @@ inputs = ['-i', os.path.join(ROOT, M['file'])] if M else []
 first_voice = 1 if M else 0
 for c in used:
     inputs += ['-i', os.path.join(VOICE, clips[c]['audio'])]
+first_sfx = first_voice + len(used)
+for x in E.get('sfx', []):
+    inputs += ['-i', os.path.join(ROOT, x['file'])]
 FMT = 'aformat=sample_rates=48000:channel_layouts=stereo'
 
 
@@ -313,7 +352,7 @@ if M:
     # The music bus: summed, a dip around 2.2 kHz to leave room for the voice, then the level ride. The ride reads the
     # time of each frame, and amix can hand out frames without a timestamp once a segment has ended (seen with a
     # 48 kHz score): the timestamps are rebuilt from the sample count first.
-    g.append(f"{''.join(mus)}amix=inputs={len(mus)}:normalize=0,asetpts=N/SR/TB,equalizer=f=2200:t=o:w=2:g=-5,"
+    g.append(f"{''.join(mus)}amix=inputs={len(mus)}:normalize=0,asetpts=N/SR/TB,equalizer=f=2200:t=o:w=2:g={M.get('dip', -5)},"
              f"volume='pow(10,({ramp_expr(M['level'])})/20)':eval=frame[mus]")
     beds.append('[mus]')
     b = M.get('bed')
@@ -322,6 +361,16 @@ if M:
                  f"afade=t=in:d={b['fadeIn']}:curve=qsin,afade=t=out:st={b['end'] - b['src'] - b['fadeOut']:.3f}:d={b['fadeOut']}:curve=qsin,"
                  f"adelay={round(b['at'] * 1000)}:all=1[bed]")
         beds.append('[bed]')
+if E.get('sfx'):
+    # « sfx »: the sounds of the game, each cut from its file (in, dur), placed (at) and levelled (gain, dB).
+    fxs = []
+    for j, x in enumerate(E['sfx']):
+        d = float(x['dur'])
+        g.append(f"[{first_sfx + j}:a]atrim=start={x.get('in', 0)}:duration={d},asetpts=PTS-STARTPTS,{FMT},afade=t=in:d=0.004,"
+                 f"afade=t=out:st={max(0, d - x.get('fadeOut', 0.05)):.3f}:d={x.get('fadeOut', 0.05)},volume={x.get('gain', 0)}dB,adelay={round(x['at'] * 1000)}:all=1[x{j}]")
+        fxs.append(f'[x{j}]')
+    g.append(f"{''.join(fxs)}amix=inputs={len(fxs)}:normalize=0[sfx]")
+    beds.append('[sfx]')
 vo = []
 for j, v in enumerate(E['voice']):
     idx = used.index(v['clip']) + first_voice
@@ -333,9 +382,10 @@ g.append(f"{''.join(vo)}amix=inputs={len(vo)}:normalize=0,highpass=f=80,"
          f"acompressor=threshold=0.08:ratio=3:attack=8:release=180:makeup=1.5,equalizer=f=3200:t=o:w=1.2:g=2[vox]")
 if beds:
     # A gentle bus compressor (slow attack and release): the music's own jumps (a note after a rest, a lift after a
-    # breath) come out rounder, without pumping.
+    # breath) come out rounder, without pumping. Not for a score written on the picture (« mixed »): its jumps are meant.
+    squeeze = 'anull' if M and M.get('mixed') else 'acompressor=threshold=0.08:ratio=2.5:attack=60:release=700:knee=6:makeup=1'
     g.append(f"{''.join(beds)}amix=inputs={len(beds)}:normalize=0,"
-             f"acompressor=threshold=0.08:ratio=2.5:attack=60:release=700:knee=6:makeup=1,apad,atrim=end={DUR},asplit=2[mbus][mstems]")
+             f"{squeeze},apad,atrim=end={DUR},asplit=2[mbus][mstems]")
     g.append('[vox]asplit=2[vox1][vstem]')
     g.append(f'[mbus][vox1]amix=inputs=2:normalize=0,apad,atrim=end={DUR}[mix]')
     g.append(f'[vstem]apad,atrim=end={DUR}[vstems]')
@@ -362,8 +412,13 @@ print(f"loudness {st['input_i']} LUFS, gain {gain:+.1f} dB -> {TARGET} LUFS (inp
 # ---------------------------------------------------------------- deliverables
 if PREVIEW:
     dst = os.path.join(ROOT, 'previews', f'{slug}-preview.mp4')
-    ff('-i', picture, '-i', mix, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '22',
-       '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', dst)
+    if SOUND:
+        new = dst.replace('.mp4', '-sound.mp4')
+        ff('-i', dst, '-i', mix, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', new)
+        os.replace(new, dst)
+    else:
+        ff('-i', picture, '-i', mix, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '22',
+           '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', dst)
     print(f'preview: {os.path.relpath(dst, ROOT)}  {os.path.getsize(dst) / 1e6:.1f} MB (nothing published)')
     sys.exit(0)
 os.makedirs(OUT, exist_ok=True)
@@ -381,6 +436,14 @@ cues = []
 for v in E['voice']:
     a, z = float(v.get('in', 0)), float(v.get('out', clips[v['clip']]['duration']))
     seg = clips[v['clip']]
+    if v.get('cues'):
+        # Phrases with the time each word is said (seconds from the start of the clip), for the subtitles lit word by word.
+        for q in v['cues']:
+            cue = {'t0': round(v['at'] + q['t0'], 2), 't1': round(v['at'] + q['t1'], 2), 'en': q['en'], 'fr': q['fr']}
+            if q.get('at'):
+                cue['at'] = {k: [round(v['at'] + x, 2) for x in q['at'][k]] for k in ('en', 'fr')}
+            cues.append(cue)
+        continue
     cues.append({'t0': round(v['at'], 2), 't1': round(v['at'] + z - a + 0.15, 2), 'en': v.get('en', seg['text']), 'fr': v.get('fr', seg.get('fr', ''))})
 manifest['trailer'] = {
     'video': f'/media/trailer/{slug}/trailer.mp4', 'videoSd': f'/media/trailer/{slug}/trailer-sd.mp4',
@@ -388,7 +451,11 @@ manifest['trailer'] = {
     'credits': E.get('credits', {'en': 'Voice: ElevenLabs · Music: Suno', 'fr': 'Voix : ElevenLabs · Musique : Suno'}),
 }
 manifest.pop('music', None)
-json.dump(manifest, open(MANIFEST, 'w'), ensure_ascii=False)
+if VOICE != PUBLIC_VOICE:
+    os.makedirs(PUBLIC_VOICE, exist_ok=True)
+    for seg in manifest['segments']:
+        shutil.copy(os.path.join(VOICE, seg['audio']), PUBLIC_VOICE)
+json.dump(manifest, open(PUBLIC_MANIFEST, 'w'), ensure_ascii=False)
 for name in ('trailer.mp4', 'trailer-sd.mp4', 'poster.webp'):
     p = os.path.join(OUT, name)
     print(f'{os.path.relpath(p, ROOT)}  {os.path.getsize(p) / 1e6:.1f} MB')

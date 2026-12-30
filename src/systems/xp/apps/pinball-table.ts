@@ -46,7 +46,7 @@ export function createTable(onEvent: (e: PinEvent, mult?: number) => void = () =
   const bumpers = [
     { x: 145, y: 210, r: 24, slug: 'the-landlord', lit: 0 },
     { x: 255, y: 210, r: 24, slug: 'nightfarer-ledger', lit: 0 },
-    { x: 200, y: 290, r: 24, slug: 'oiia-swing', lit: 0 },
+    { x: 200, y: 290, r: 24, slug: 'hang-on-kitty', lit: 0 },
   ];
   const targets = [
     { x: 84, y: 330, h: 26, down: false, l: 'M' },

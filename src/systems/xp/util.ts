@@ -26,10 +26,10 @@ export const fmtTime = (s: number) => {
   return `${m}:${String(r).padStart(2, '0')}`;
 };
 
-/** Find a project by a loose name: « oiia », « landlord manager », « dar3d »… */
+/** Find a project by a loose name: « kitty », « landlord manager », « dar3d »… (« oiia »: the former name of Hang On, Kitty!) */
 export function findProject<T extends { slug: string; name: string }>(list: T[], q: string): T | undefined {
   const n = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  const k = n(q);
+  const k = n(q).replace(/^oiia.*/, 'kitty');
   if (!k) return undefined;
   return list.find((p) => n(p.slug) === k || n(p.name) === k) ?? list.find((p) => n(p.slug).includes(k) || n(p.name).includes(k));
 }

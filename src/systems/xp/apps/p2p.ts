@@ -38,7 +38,7 @@ export function openP2p(wm: WM, ctx: Ctx) {
     { name: fr ? 'CV_Mohamed_FINAL_v3_(corrigé)_OK_imprimer_CELUI-LA.doc' : 'CV_Mohamed_FINAL_v3_(fixed)_OK_print_THIS_ONE.doc', kind: 'doc', size: 96, sources: 5, stars: 2, run: 'wordpad', pace: 6 },
     { name: 'CV_Mohamed_ATS_sans_photo.pdf', kind: 'doc', size: 74, sources: 3, stars: 3, run: 'cvAts', pace: 6 },
     { name: 'The_Landlord_crack.exe', kind: 'prog', size: 666, sources: 999, stars: 4, run: 'crack', pace: 3, slug: 'the-landlord' },
-    { name: 'OIIA_Swing_OST_-_The_Meowing_Drop_(REAL).mp3', kind: 'audio', size: 3482, sources: 64, stars: 4, run: 'winamp', pace: 11, slug: 'oiia-swing' },
+    { name: 'Hang_On_Kitty_OST_(REAL).mp3', kind: 'audio', size: 3482, sources: 64, stars: 4, run: 'winamp', pace: 11, slug: 'hang-on-kitty' },
     { name: 'Mohamed_portfolio_FULL_1080p_DVDRiP.avi', kind: 'video', size: 715_776, sources: 2, stars: 1, run: '', pace: 14, stall: true },
   ];
   const search = (raw: string, type: number): Hit[] => {

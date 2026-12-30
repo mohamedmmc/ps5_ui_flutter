@@ -1,0 +1,63 @@
+{
+ "lang": "en",
+ "slug": "hang-on-kitty",
+ "model": "eleven_v3",
+ "voice": "Callum",
+ "credit": "elevenlabs.io",
+ "segments": [
+  {
+   "scene": "l01",
+   "text": "Every cat in this town is afraid of something. I know. I keep… a list.",
+   "fr": "Chaque chat de cette ville a peur de quelque chose. Je le sais. J’ai… une liste.",
+   "audio": "l01.mp3",
+   "hash": "f6204e956114",
+   "duration": 6.928,
+   "starts": []
+  },
+  {
+   "scene": "l04",
+   "text": "But next to this one… the paper is blank.",
+   "fr": "Mais en face de celui-là… la page est blanche.",
+   "audio": "l04.mp3",
+   "hash": "d7970af89793",
+   "duration": 4.583,
+   "starts": []
+  },
+  {
+   "scene": "kitty",
+   "text": "O-I-I-A-I.",
+   "fr": "O-I-I-A-I.",
+   "audio": "kitty.mp3",
+   "hash": "b3b6382721df",
+   "duration": 1.2,
+   "starts": []
+  },
+  {
+   "scene": "l05",
+   "text": "…What does that mean?",
+   "fr": "…Ça veut dire quoi ?",
+   "audio": "l05.mp3",
+   "hash": "71b9eb5a6085",
+   "duration": 1.587,
+   "starts": []
+  },
+  {
+   "scene": "l09",
+   "text": "He took a bath. On purpose. I had to lie down.",
+   "fr": "Il a pris un bain. Exprès. J’ai dû m’allonger.",
+   "audio": "l09.mp3",
+   "hash": "876f3e6a7d2e",
+   "duration": 5.804,
+   "starts": []
+  },
+  {
+   "scene": "l12",
+   "text": "What is WRONG with this cat?!",
+   "fr": "C’est QUOI, son problème, à ce chat ?!",
+   "audio": "l12.mp3",
+   "hash": "f30904c4e224",
+   "duration": 2.855,
+   "starts": []
+  }
+ ]
+}

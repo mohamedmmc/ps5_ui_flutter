@@ -22,7 +22,7 @@ type Model = {
 
 function model(c: WebCtx): Model {
   const P = c.D.person;
-  const friends = [['oiia', c.fr ? 'Le chat OIIA' : 'OIIA Cat', 'oiia-swing'], ['landy', 'Landy', 'the-landlord']]
+  const friends = [['oiia', 'Kitty', 'hang-on-kitty'], ['landy', 'Landy', 'the-landlord']]
     .map(([id, n, slug]) => ({ id, n, slug, p: c.ctx.bySlug(slug) }))
     .filter((f) => f.p)
     .map((f) => ({ id: f.id, n: f.n, slug: f.slug, pic: f.p!.iconLarge }));
@@ -64,7 +64,7 @@ const f2005: Design = {
     const courses = [...new Set(m.posts.flatMap((p) => p.tech))].slice(0, 5);
     const dl = (rows: [string, string][]) => `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
     const wall = [
-      `<div class="f5-post"><p>${chat(`<b>${esc(m.friends[0]?.n ?? 'OIIA Cat')}</b>`, m.friends[0]?.id ?? 'oiia')} wrote:<small>at 10:47pm ${dateIn(c.year, 11, 12, false)}</small></p><p>OIIA OIIA !!! when do we play ?</p></div>`,
+      `<div class="f5-post"><p>${chat(`<b>${esc(m.friends[0]?.n ?? 'Kitty')}</b>`, m.friends[0]?.id ?? 'oiia')} wrote:<small>at 10:47pm ${dateIn(c.year, 11, 12, false)}</small></p><p>O-I-I-A-I !!! when do we play ?</p></div>`,
       ...m.posts.slice(0, 4).map((p, i) => `<div class="f5-post"><p>${go(`<b>${esc(m.name)}</b>`)} wrote:<small>at ${9 - i}:2${i}pm ${dateIn(c.year, 10, 28 - i * 5, false)}</small></p><p>new project: ${proj(p, esc(p.name))} - ${esc(p.tagline)}</p></div>`),
     ].join('');
     return `<div class="web fb fb05"><div class="f5-page">
@@ -85,7 +85,7 @@ const f2005: Design = {
                 <h4>Account Info:</h4>${dl([['Name:', esc(m.name)], ['Member Since:', dateIn(c.year, 1, 4, false)], ['Last Update:', dateIn(c.year, 11, 14, false)]])}
                 <h4>Basic Info:</h4>${dl([['Status:', a(esc(m.role))], ['Residence:', a(esc(m.location))], ['Looking For:', a(esc(m.available))]])}
                 <h4>Contact Info:</h4>${dl([['Screenname:', esc(c.D.person.gamerTag)], ['Messages:', chat(`Send ${esc(m.first)} a Message`)]])}
-                <h4>Personal Info:</h4>${dl([['Interests:', courses.map((x) => a(esc(x))).join(', ')], ['Favorite Music:', a('The Meowing Drop')], ['About Me:', esc(m.tagline)]])}
+                <h4>Personal Info:</h4>${dl([['Interests:', courses.map((x) => a(esc(x))).join(', ')], ['Favorite Music:', a('Warm Resolving Chord')], ['About Me:', esc(m.tagline)]])}
                 <h4>Courses:</h4>${dl([['Fall 2005:', m.posts.slice(0, 3).map((p) => proj(p, esc(p.name))).join(', ')]])}
               </section>
               <section class="f5-box"><h2>The Wall</h2><p class="f5-wc">${m.posts.length} friends have written on the wall. ${a('See All')} | <a href="#" data-fbwrite>Write on the Wall</a></p>

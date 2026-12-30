@@ -1,0 +1,1028 @@
+{
+ "_about": "Hang On, Kitty! trailer (the « Nouvelle partie » cinematic): six short lines, more than sixty shots. Times in seconds, on the sixteenth notes of a 108 BPM song in C minor (1 bar = 2.2222 s, 35 bars and a half). Footage: previews/footage/hang-on-kitty-2/<take>.mp4 (git-ignored), the real game stepped frame by frame at 60 fps by its test bench; every shot is the whole picture at its real speed. The music is written on these pictures and played with GarageBand’s instruments: scripts/trailer/music/hang-on-kitty.py. Rendered by scripts/trailer/build.py.",
+ "slug": "hang-on-kitty",
+ "duration": 78.889,
+ "size": [
+  1600,
+  900
+ ],
+ "fps": 60,
+ "grade": "warm",
+ "poster": 53.41,
+ "voiceFrom": "scripts/trailer/assets/hang-on-kitty/voice",
+ "shots": [
+  {
+   "t": 0.0,
+   "take": "hang-on-kitty-2/phone",
+   "in": 1.3,
+   "fadeIn": 1.0,
+   "grade": "night",
+   "_": "the red phone"
+  },
+  {
+   "t": 3.611,
+   "take": "hang-on-kitty-2/m-land",
+   "in": 6.4,
+   "xfade": 0.5,
+   "_": "somebody big, between two pickles and two lamps, looks at us"
+  },
+  {
+   "t": 5.278,
+   "take": "hang-on-kitty-2/m-list",
+   "in": 2.272,
+   "xfade": 0.4,
+   "_": "he raises his fork: « a list »"
+  },
+  {
+   "t": 8.889,
+   "take": "hang-on-kitty-2/n-dogrun",
+   "in": 2.66,
+   "_": "a dog"
+  },
+  {
+   "t": 9.444,
+   "take": "hang-on-kitty-2/vroom-meet",
+   "in": 15.48,
+   "_": "a vacuum"
+  },
+  {
+   "t": 10.0,
+   "take": "hang-on-kitty-2/dot-meet",
+   "in": 1.0,
+   "_": "a red dot"
+  },
+  {
+   "t": 10.556,
+   "take": "hang-on-kitty-2/dill-friends",
+   "in": 5.0,
+   "_": "a cucumber"
+  },
+  {
+   "t": 11.111,
+   "take": "hang-on-kitty-2/quack-battle",
+   "in": 3.1,
+   "_": "a bath"
+  },
+  {
+   "t": 11.667,
+   "take": "hang-on-kitty-2/n-runaway",
+   "in": 2.6,
+   "_": "the vet"
+  },
+  {
+   "t": 12.222,
+   "take": "hang-on-kitty-2/n-ghost",
+   "in": 2.4,
+   "_": "a king who floats"
+  },
+  {
+   "t": 12.778,
+   "take": "hang-on-kitty-2/n-runaway",
+   "in": 8.95,
+   "_": "a ball of needles"
+  },
+  {
+   "t": 13.333,
+   "take": "hang-on-kitty-2/gargoyle",
+   "in": 7.6,
+   "xfade": 0.5,
+   "_": "a cat above the city"
+  },
+  {
+   "t": 16.667,
+   "take": "hang-on-kitty-2/gargoyle",
+   "in": 4.9,
+   "xfade": 0.4,
+   "_": "closer"
+  },
+  {
+   "t": 18.194,
+   "take": "hang-on-kitty-2/gargoyle",
+   "in": 2.6,
+   "xfade": 0.3,
+   "_": "O-I-I-A-I"
+  },
+  {
+   "t": 19.861,
+   "take": "hang-on-kitty-2/m-what",
+   "in": 0.5,
+   "xfade": 0.3,
+   "_": "…what does that mean?"
+  },
+  {
+   "t": 22.222,
+   "take": "hang-on-kitty-2/leap",
+   "in": 7.42,
+   "_": "he jumps"
+  },
+  {
+   "t": 24.444,
+   "take": "hang-on-kitty-2/city-rings",
+   "in": 7.7,
+   "_": "the thread catches"
+  },
+  {
+   "t": 25.556,
+   "take": "hang-on-kitty-2/city-rings",
+   "in": 12.9,
+   "xfade": 0.14,
+   "_": "between the screens"
+  },
+  {
+   "t": 26.667,
+   "take": "hang-on-kitty-2/n-chased-front",
+   "in": 3.02,
+   "xfade": 0.14,
+   "_": "a bone, bigger than him"
+  },
+  {
+   "t": 27.778,
+   "take": "hang-on-kitty-2/race",
+   "in": 6.98,
+   "xfade": 0.14,
+   "_": "through the rings, between the big screens"
+  },
+  {
+   "t": 28.889,
+   "take": "hang-on-kitty-2/n-paws",
+   "in": 3.922,
+   "xfade": 0.14,
+   "_": "the dog comes from the sky, behind a pickle"
+  },
+  {
+   "t": 30.556,
+   "take": "hang-on-kitty-2/dog-meet",
+   "in": 32.2,
+   "_": "BOING!"
+  },
+  {
+   "t": 31.111,
+   "take": "hang-on-kitty-2/dog-rodeo",
+   "in": 10.55,
+   "xfade": 0.14,
+   "_": "a cat on a very big dog"
+  },
+  {
+   "t": 32.222,
+   "take": "hang-on-kitty-2/dog-rodeo",
+   "in": 14.6,
+   "xfade": 0.14,
+   "_": "the dog looks for the cat, who is on his back"
+  },
+  {
+   "t": 33.333,
+   "take": "hang-on-kitty-2/vroom-meet",
+   "in": 4.75,
+   "_": "the vacuum opens its mouth, the cat does not even look"
+  },
+  {
+   "t": 34.444,
+   "take": "hang-on-kitty-2/vroom-cord",
+   "in": 44.8,
+   "xfade": 0.14,
+   "_": "they sit side by side"
+  },
+  {
+   "t": 35.556,
+   "take": "hang-on-kitty-2/vroom-cord",
+   "in": 16.725,
+   "xfade": 0.14,
+   "_": "up the ramp, behind a red cord"
+  },
+  {
+   "t": 37.222,
+   "take": "hang-on-kitty-2/c-club",
+   "in": 2.3,
+   "_": "a cat dressed as a pickle"
+  },
+  {
+   "t": 37.778,
+   "take": "hang-on-kitty-2/dot-meet",
+   "in": 6.9,
+   "xfade": 0.14,
+   "_": "a laser pointer as big as a bus"
+  },
+  {
+   "t": 38.889,
+   "take": "hang-on-kitty-2/n-ghost",
+   "in": 4.4,
+   "xfade": 0.14,
+   "_": "the king turns on himself"
+  },
+  {
+   "t": 40.0,
+   "take": "hang-on-kitty-2/c-club",
+   "in": 36.6,
+   "xfade": 0.14,
+   "_": "the pickle boss has just understood"
+  },
+  {
+   "t": 41.111,
+   "take": "hang-on-kitty-2/racket",
+   "in": 25.2,
+   "xfade": 0.14,
+   "_": "the jump into the evening"
+  },
+  {
+   "t": 42.222,
+   "take": "hang-on-kitty-2/quack-ahoy",
+   "in": 25.97,
+   "xfade": 0.3,
+   "_": "a bath the size of a square"
+  },
+  {
+   "t": 43.333,
+   "take": "hang-on-kitty-2/quack-ahoy",
+   "in": 34.98,
+   "xfade": 0.2,
+   "_": "the duck waves"
+  },
+  {
+   "t": 46.111,
+   "take": "hang-on-kitty-2/m-lie",
+   "in": 0.32,
+   "xfade": 0.3,
+   "_": "he sags, wings down"
+  },
+  {
+   "t": 48.889,
+   "take": "hang-on-kitty-2/n-tornado",
+   "in": 3.24,
+   "_": "a cow, a pig and a frog on his back"
+  },
+  {
+   "t": 49.444,
+   "take": "hang-on-kitty-2/dill-friends",
+   "in": 10.72,
+   "_": "he turns into a ball of yarn"
+  },
+  {
+   "t": 50.0,
+   "take": "hang-on-kitty-2/n-sub",
+   "in": 5.3,
+   "_": "pickles in a bathtub, with a periscope"
+  },
+  {
+   "t": 50.556,
+   "take": "hang-on-kitty-2/m-land",
+   "in": 4.55,
+   "_": "he lands at his table"
+  },
+  {
+   "t": 51.111,
+   "take": "hang-on-kitty-2/m-wrong",
+   "in": 0.5,
+   "_": "he throws his arms open"
+  },
+  {
+   "t": 52.708,
+   "take": "hang-on-kitty-2/c-laugh",
+   "in": 8.4,
+   "xfade": 0.14,
+   "_": "the cat shrugs"
+  },
+  {
+   "t": 53.889,
+   "take": "hang-on-kitty-2/city-square",
+   "in": 33.35,
+   "xfade": 0.24,
+   "_": "surrounded, he looks up at us: the letters"
+  },
+  {
+   "t": 55.556,
+   "take": "hang-on-kitty-2/city-square",
+   "in": 35.85,
+   "grade": "none",
+   "soft": true,
+   "_": "OIIAI"
+  },
+  {
+   "t": 56.667,
+   "take": "hang-on-kitty-2/c-dance",
+   "in": 1.68,
+   "_": "he dances: a frog, a cake, a king, a chicken"
+  },
+  {
+   "t": 57.778,
+   "take": "hang-on-kitty-2/race",
+   "in": 0.55,
+   "_": "eight cats, one ring"
+  },
+  {
+   "t": 58.333,
+   "take": "hang-on-kitty-2/gag-box",
+   "in": 0.45,
+   "_": "FREE BOX!"
+  },
+  {
+   "t": 58.889,
+   "take": "hang-on-kitty-2/c-club",
+   "in": 47.6,
+   "grade": "none",
+   "soft": true,
+   "_": "OIIAI"
+  },
+  {
+   "t": 60.0,
+   "take": "hang-on-kitty-2/n-dogrun",
+   "in": 6.3,
+   "_": "the dog jumps over us"
+  },
+  {
+   "t": 61.111,
+   "take": "hang-on-kitty-2/c-dance",
+   "in": 2.8,
+   "_": "a Santa, a pizza, a dinosaur, a pineapple"
+  },
+  {
+   "t": 62.222,
+   "take": "hang-on-kitty-2/city-square",
+   "in": 39.4,
+   "grade": "none",
+   "soft": true,
+   "_": "OIIAI"
+  },
+  {
+   "t": 62.778,
+   "take": "hang-on-kitty-2/n-paws",
+   "in": 9.15,
+   "_": "SLURP!"
+  },
+  {
+   "t": 63.333,
+   "take": "hang-on-kitty-2/dog-meet",
+   "in": 7.0,
+   "_": "the dog has something to ask"
+  },
+  {
+   "t": 63.889,
+   "take": "hang-on-kitty-2/c-club",
+   "in": 51.25,
+   "grade": "none",
+   "soft": true,
+   "_": "OIIAI"
+  },
+  {
+   "t": 64.444,
+   "take": "hang-on-kitty-2/c-club",
+   "in": 53.9,
+   "grade": "none",
+   "soft": true,
+   "_": "he flies on a rainbow"
+  },
+  {
+   "t": 65.556,
+   "take": "hang-on-kitty-2/racket",
+   "in": 28.36,
+   "xfade": 0.14,
+   "_": "he runs along a wall, above the evening"
+  },
+  {
+   "t": 66.667,
+   "take": "hang-on-kitty-2/oiiai",
+   "in": 6.1,
+   "grade": "none",
+   "soft": true,
+   "_": "up the big screen"
+  },
+  {
+   "t": 67.778,
+   "take": "hang-on-kitty-2/cone-checkup",
+   "in": 19.8,
+   "_": "CONED!"
+  },
+  {
+   "t": 68.333,
+   "take": "hang-on-kitty-2/out-everybody",
+   "in": 40.7,
+   "_": "Kitty and a cow"
+  },
+  {
+   "t": 68.889,
+   "take": "hang-on-kitty-2/c-dance",
+   "in": 4.46,
+   "_": "a pirate, a wizard, a shark, a television"
+  },
+  {
+   "t": 70.0,
+   "take": "hang-on-kitty-2/gag-nap",
+   "in": 0.42,
+   "xfade": 0.14,
+   "_": "a guard, knitted up like a present"
+  },
+  {
+   "t": 70.833,
+   "take": "hang-on-kitty-2/dog-meet",
+   "in": 8.3,
+   "_": "the dog"
+  },
+  {
+   "t": 71.389,
+   "take": "hang-on-kitty-2/quack-battle",
+   "in": 3.45,
+   "_": "the duck"
+  },
+  {
+   "t": 71.667,
+   "take": "hang-on-kitty-2/n-runaway",
+   "in": 3.0,
+   "_": "the vet"
+  },
+  {
+   "t": 71.944,
+   "take": "hang-on-kitty-2/dill-friends",
+   "in": 5.2,
+   "_": "the king of cucumbers"
+  },
+  {
+   "t": 72.222,
+   "take": "hang-on-kitty-2/c-club",
+   "in": 36.7,
+   "_": "the cat dressed as a pickle"
+  },
+  {
+   "t": 72.5,
+   "take": "hang-on-kitty-2/n-paws",
+   "in": 4.5,
+   "_": "the pickle"
+  },
+  {
+   "t": 72.778,
+   "take": "hang-on-kitty-2/m-wrong",
+   "in": 1.3,
+   "_": "him"
+  },
+  {
+   "t": 73.056,
+   "take": "hang-on-kitty-2/c-laugh",
+   "in": 0.75,
+   "_": "and the cat laughs"
+  },
+  {
+   "t": 73.333,
+   "take": "hang-on-kitty-2/gargoyle",
+   "in": 7.6,
+   "grade": "dim",
+   "fadeOut": 0.9,
+   "_": "the title"
+  }
+ ],
+ "titles": [
+  {
+   "png": "scripts/trailer/assets/hang-on-kitty/lo.png",
+   "t0": 53.889,
+   "t1": 55.556,
+   "w": 0.16,
+   "x": 0.2,
+   "y": 0.5
+  },
+  {
+   "png": "scripts/trailer/assets/hang-on-kitty/li.png",
+   "t0": 54.167,
+   "t1": 55.556,
+   "w": 0.122,
+   "x": 0.36,
+   "y": 0.5
+  },
+  {
+   "png": "scripts/trailer/assets/hang-on-kitty/li.png",
+   "t0": 54.444,
+   "t1": 55.556,
+   "w": 0.122,
+   "x": 0.5,
+   "y": 0.5
+  },
+  {
+   "png": "scripts/trailer/assets/hang-on-kitty/la.png",
+   "t0": 54.722,
+   "t1": 55.556,
+   "w": 0.16,
+   "x": 0.65,
+   "y": 0.5
+  },
+  {
+   "png": "scripts/trailer/assets/hang-on-kitty/li.png",
+   "t0": 55.0,
+   "t1": 55.556,
+   "w": 0.122,
+   "x": 0.8,
+   "y": 0.5
+  },
+  {
+   "png": "scripts/trailer/assets/hang-on-kitty/logo.png",
+   "t0": 73.333,
+   "t1": 78.889,
+   "w": 0.56,
+   "x": 0.5,
+   "y": 0.42
+  }
+ ],
+ "music": {
+  "file": "scripts/voice/scores/hang-on-kitty.mp3",
+  "segments": [
+   {
+    "src": 0,
+    "end": 78.889,
+    "at": 0
+   }
+  ],
+  "mixed": true,
+  "dip": -2.5,
+  "level": [
+   [
+    0,
+    -2
+   ],
+   [
+    0.6,
+    -2
+   ],
+   [
+    1.2,
+    -4
+   ],
+   [
+    8.05,
+    -4
+   ],
+   [
+    8.65,
+    -2
+   ],
+   [
+    13.15,
+    -2
+   ],
+   [
+    13.75,
+    -3.5
+   ],
+   [
+    21.48,
+    -3.5
+   ],
+   [
+    22.08,
+    -2
+   ],
+   [
+    42.04,
+    -2
+   ],
+   [
+    42.64,
+    -4.5
+   ],
+   [
+    48.36,
+    -4.5
+   ],
+   [
+    48.96,
+    -2
+   ],
+   [
+    50.52,
+    -2
+   ],
+   [
+    51.12,
+    -6
+   ],
+   [
+    53.89,
+    -6
+   ],
+   [
+    54.49,
+    -2
+   ]
+  ]
+ },
+ "voice": [
+  {
+   "clip": "l01",
+   "at": 1.2,
+   "cues": [
+    {
+     "t0": 0,
+     "t1": 3.72,
+     "en": "Every cat in this town is afraid of something.",
+     "fr": "Chaque chat de cette ville a peur de quelque chose.",
+     "at": {
+      "en": [
+       0.0,
+       0.51,
+       0.91,
+       1.2,
+       1.37,
+       1.54,
+       2.0,
+       2.4,
+       2.63
+      ],
+      "fr": [
+       0.0,
+       0.45,
+       0.77,
+       0.96,
+       1.34,
+       1.73,
+       1.86,
+       2.18,
+       2.37,
+       2.88
+      ]
+     }
+    },
+    {
+     "t0": 3.79,
+     "t1": 4.79,
+     "en": "I know.",
+     "fr": "Je le sais.",
+     "at": {
+      "en": [
+       3.84,
+       4.09
+      ],
+      "fr": [
+       3.84,
+       4.08,
+       4.31
+      ]
+     }
+    },
+    {
+     "t0": 4.86,
+     "t1": 6.93,
+     "en": "I keep… a list.",
+     "fr": "J’ai… une liste.",
+     "at": {
+      "en": [
+       4.91,
+       5.12,
+       6.09,
+       6.27
+      ],
+      "fr": [
+       4.91,
+       5.62,
+       6.1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "clip": "l04",
+   "at": 13.75,
+   "cues": [
+    {
+     "t0": 0,
+     "t1": 2.19,
+     "en": "But next to this one…",
+     "fr": "Mais en face de celui-là…",
+     "at": {
+      "en": [
+       0.0,
+       0.46,
+       0.74,
+       0.97,
+       1.09
+      ],
+      "fr": [
+       0.0,
+       0.34,
+       0.55,
+       0.9,
+       1.1
+      ]
+     }
+    },
+    {
+     "t0": 2.26,
+     "t1": 4.58,
+     "en": "the paper is blank.",
+     "fr": "la page est blanche.",
+     "at": {
+      "en": [
+       2.31,
+       2.57,
+       3.43,
+       3.64
+      ],
+      "fr": [
+       2.31,
+       2.6,
+       3.08,
+       3.47
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "clip": "kitty",
+   "at": 18.194,
+   "cues": [
+    {
+     "t0": 0,
+     "t1": 1.2,
+     "en": "O-I-I-A-I.",
+     "fr": "O-I-I-A-I.",
+     "at": {
+      "en": [
+       0.0
+      ],
+      "fr": [
+       0.0
+      ]
+     }
+    }
+   ],
+   "in": 0,
+   "out": 1.2
+  },
+  {
+   "clip": "l05",
+   "at": 19.971,
+   "cues": [
+    {
+     "t0": 0,
+     "t1": 1.59,
+     "en": "…What does that mean?",
+     "fr": "…Ça veut dire quoi ?",
+     "at": {
+      "en": [
+       0.02,
+       0.45,
+       0.73,
+       0.96
+      ],
+      "fr": [
+       0.02,
+       0.32,
+       0.69,
+       1.06,
+       1.44
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "clip": "l09",
+   "at": 42.639,
+   "cues": [
+    {
+     "t0": 0,
+     "t1": 1.6,
+     "en": "He took a bath.",
+     "fr": "Il a pris un bain.",
+     "at": {
+      "en": [
+       0.02,
+       0.26,
+       0.49,
+       0.71
+      ],
+      "fr": [
+       0.02,
+       0.24,
+       0.39,
+       0.75,
+       0.97
+      ]
+     }
+    },
+    {
+     "t0": 1.67,
+     "t1": 3.23,
+     "en": "On purpose.",
+     "fr": "Exprès.",
+     "at": {
+      "en": [
+       1.72,
+       2.03
+      ],
+      "fr": [
+       1.72
+      ]
+     }
+    },
+    {
+     "t0": 4.43,
+     "t1": 5.8,
+     "en": "I had to lie down.",
+     "fr": "J’ai dû m’allonger.",
+     "at": {
+      "en": [
+       4.48,
+       4.67,
+       4.84,
+       4.95,
+       5.12
+      ],
+      "fr": [
+       4.48,
+       4.81,
+       5.01
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "clip": "l12",
+   "at": 51.121,
+   "cues": [
+    {
+     "t0": 0,
+     "t1": 2.85,
+     "en": "What is WRONG with this cat?!",
+     "fr": "C’est QUOI, son problème, à ce chat ?!",
+     "at": {
+      "en": [
+       0.0,
+       0.46,
+       0.74,
+       1.03,
+       1.6,
+       1.89
+      ],
+      "fr": [
+       0.0,
+       0.4,
+       0.8,
+       1.06,
+       1.73,
+       1.86,
+       2.06,
+       2.39
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "sfx": [
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/ring.wav",
+   "at": 0.05,
+   "dur": 0.9,
+   "gain": -9,
+   "fadeOut": 0.15
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/chime1.wav",
+   "at": 0.1,
+   "dur": 1.1,
+   "gain": -15
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/woof1.wav",
+   "at": 8.939,
+   "dur": 0.5,
+   "gain": -11
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/quackhonk1.wav",
+   "at": 11.161,
+   "dur": 0.5,
+   "gain": -15
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/bigjump.wav",
+   "at": 22.272,
+   "dur": 0.95,
+   "gain": -9
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/dive.wav",
+   "at": 22.722,
+   "dur": 1.7,
+   "gain": -13,
+   "fadeOut": 0.4
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/attach1.wav",
+   "at": 24.464,
+   "dur": 0.42,
+   "gain": -6
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/whoosh2.wav",
+   "at": 25.606,
+   "dur": 0.72,
+   "gain": -11,
+   "fadeOut": 0.2
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/landhard.wav",
+   "at": 30.0,
+   "dur": 1.2,
+   "gain": -4,
+   "fadeOut": 0.3
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/boing1.wav",
+   "at": 30.606,
+   "dur": 0.5,
+   "gain": -13
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/bowwow1.wav",
+   "at": 32.422,
+   "dur": 0.9,
+   "gain": -15,
+   "fadeOut": 0.2
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/boing1.wav",
+   "at": 37.014,
+   "dur": 0.5,
+   "gain": -12
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/dive.wav",
+   "at": 41.411,
+   "dur": 0.95,
+   "gain": -13,
+   "fadeOut": 0.3
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/knit1.wav",
+   "at": 49.474,
+   "dur": 0.55,
+   "gain": -10
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/knit1.wav",
+   "at": 70.05,
+   "dur": 0.55,
+   "gain": -12
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/oiiai.wav",
+   "at": 55.556,
+   "dur": 2.2,
+   "gain": -8,
+   "fadeOut": 0.04
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/oiiai.wav",
+   "at": 57.778,
+   "dur": 2.2,
+   "gain": -8,
+   "fadeOut": 0.04
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/oiiai.wav",
+   "at": 60.0,
+   "dur": 2.2,
+   "gain": -8,
+   "fadeOut": 0.04
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/oiiai.wav",
+   "at": 62.222,
+   "dur": 2.2,
+   "gain": -8,
+   "fadeOut": 0.04
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/oiiai-up.wav",
+   "at": 64.444,
+   "dur": 2.2,
+   "gain": -10,
+   "fadeOut": 0.04
+  },
+  {
+   "file": "previews/footage/hang-on-kitty/sfx/oiiai-up.wav",
+   "at": 68.889,
+   "dur": 2.2,
+   "gain": -10,
+   "fadeOut": 0.04
+  }
+ ],
+ "cards": [
+  {
+   "t0": 74.23,
+   "t1": 78.889,
+   "kind": "sign",
+   "low": true,
+   "big": {
+    "en": "Nine lives. One thread.",
+    "fr": "Neuf vies. Un seul fil."
+   },
+   "small": {
+    "en": "Play free in your browser",
+    "fr": "Gratuit, dans le navigateur"
+   }
+  }
+ ],
+ "credits": {
+  "en": "Voices: elevenlabs.io · Music: made with GarageBand",
+  "fr": "Voix : elevenlabs.io · Musique : faite avec GarageBand"
+ }
+}
