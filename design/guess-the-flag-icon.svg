@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Atlas · Guess the Flag</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f74f5"/>
+      <stop offset="1" stop-color="#0b2880"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7ad9ff"/>
+      <stop offset="1" stop-color="#2b9cea"/>
+    </linearGradient>
+    <linearGradient id="cloth" gradientUnits="userSpaceOnUse" x1="112" y1="0" x2="460" y2="0">
+      <stop offset="0" stop-color="#f2ab0c"/>
+      <stop offset=".2" stop-color="#ffd23c"/>
+      <stop offset=".45" stop-color="#ffcf33"/>
+      <stop offset=".72" stop-color="#f6b210"/>
+      <stop offset="1" stop-color="#ffd84a"/>
+    </linearGradient>
+    <clipPath id="globe"><circle cx="256" cy="706" r="336"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="256" cy="706" r="352" fill="#9fe4ff" opacity=".28"/>
+  <circle cx="256" cy="706" r="336" fill="url(#sea)"/>
+  <g clip-path="url(#globe)" fill="#35c977">
+    <path d="M-10 530 L-10 440 C50 400 120 372 186 372 C222 372 232 392 212 408 C194 422 204 438 184 452 C160 468 166 500 150 530 Z"/>
+    <path d="M318 366 C372 372 440 400 530 460 L530 530 L392 530 C380 504 396 488 374 472 C350 456 318 458 306 432 C298 408 296 364 318 366 Z"/>
+  </g>
+  <rect x="78" y="36" width="34" height="392" rx="17" fill="#ffffff"/>
+  <path d="M112 66 C176 32 236 38 292 60 C348 82 400 84 452 60 L452 280 C400 304 348 302 292 280 C236 258 176 252 112 286 Z" fill="url(#cloth)" stroke="url(#cloth)" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M246 129 A41 41 0 1 1 308 164.500 Q287 177 287 195" fill="none" stroke="#101b45" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="287" cy="246" r="20.500" fill="#101b45"/>
+</svg>
