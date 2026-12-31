@@ -1,0 +1,6 @@
+// coup-doeil.cjs out.jpg t0 t1 step [cols] : contact sheet of the film
+const {chromium}=require('/Users/macbook/Desktop/workiversary/node_modules/playwright');const fs=require('fs');
+(async()=>{const [,,out,a,z,pas,col=5]=process.argv;const b=await chromium.launch({headless:true});const p=await b.newPage({viewport:{width:1000,height:600}});p.on('pageerror',e=>console.log('ERR',e.message,e.stack?.split('\n')[1]));p.on('console',m=>m.type()==='error'&&!/404/.test(m.text())&&console.log(m.text()));
+await p.goto('http://127.0.0.1:4711/film.html');console.log(await p.evaluate(()=>window.pret));
+const u=await p.evaluate(([a,z,pas,col])=>{const f=document.getElementById('film');const T=[];for(let t=a;t<z-1e-6;t+=pas)T.push(t);const w=1900/col,h=w*9/16;const o=document.createElement('canvas');o.width=1900;o.height=Math.ceil(T.length/col)*h;const x=o.getContext('2d');T.forEach((t,i)=>{image(t);const X=(i%col)*w,Y=Math.floor(i/col)*h;x.drawImage(f,X,Y,w-3,h-3);x.fillStyle='#000';x.fillRect(X,Y,58,18);x.fillStyle='#fff';x.font='13px monospace';x.fillText(t.toFixed(2),X+4,Y+13)});return o.toDataURL('image/jpeg',.82)},[+a,+z,+pas,+col]);
+fs.writeFileSync(out,Buffer.from(u.split(',')[1],'base64'));await b.close()})().catch(e=>{console.log(e.message);process.exit(1)});

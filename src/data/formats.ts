@@ -361,6 +361,60 @@ export const FORMATS: Record<string, Block[]> = {
     },
   ],
 
+  // TEMPORA!: the « YOU » label of the game. Six stages, who you are in each of them and what will bother you.
+  tempora: [
+    {
+      at: 'gameplay',
+      kind: 'roles',
+      title: t('Aujourd’hui, tu es…', 'Today, you are…'),
+      intro: t('Au début de chaque stage, une étiquette YOU tombe sur quelqu’un. C’est toi. On ne choisit pas.', 'At the start of every stage, a YOU label drops on somebody. That’s you. You don’t get to choose.'),
+      roles: [
+        {
+          id: 'walrus',
+          name: t('Un morse', 'A walrus'),
+          img: 'stamp',
+          text: t('Le chef approuve tout ce qui passe. Même le chat. Même le mont Fuji.', 'The boss approves everything that goes by. Even the cat. Even Mount Fuji.'),
+          points: pts(['Mambo de bureau', 'Office mambo'], ['Gêneur : la paperasse', 'In your way: the paperwork'], ['Outil : un tampon', 'Tool: a stamp']),
+        },
+        {
+          id: 'granny',
+          name: t('Une mamie', 'A granny'),
+          img: 'granny',
+          text: t('Finale nationale : une mamie, un radis, un distributeur furieux.', 'National final: one granny, one radish, one furious vending machine.'),
+          points: pts(['Rock de stade à l’orgue', 'Stadium organ rock'], ['Gêneurs : les fans qui filment', 'In your way: the fans filming'], ['Outil : un radis', 'Tool: a radish']),
+        },
+        {
+          id: 'toilet',
+          name: t('Une cuvette', 'A toilet'),
+          img: 'toilets',
+          text: t('Trois cuvettes, une boule à facettes, un public en délire. Il faut tenir la note.', 'Three toilets, one disco ball, a roaring crowd. You have to hold the note.'),
+          points: pts(['Disco de porcelaine', 'Porcelain disco'], ['Gêneur : la chasse d’eau', 'In your way: the flush'], ['Outil : ta voix', 'Tool: your voice']),
+        },
+        {
+          id: 'duck',
+          name: t('Un canard en réunion', 'A duck in a meeting'),
+          img: 'meeting',
+          text: t('Une réunion qui aurait dû être un mail. Cravate en haut, caleçon en bas.', 'A meeting that should have been an email. Tie on top, boxers below.'),
+          points: pts(['Musique de chambre à coucher', 'Bedroom chamber music'], ['Gêneur : le chat sur le clavier', 'In your way: the cat on the keyboard'], ['Outil : rire au bon moment', 'Tool: laughing on cue']),
+        },
+        {
+          id: 'sumo',
+          name: t('Un sumo en tutu', 'A sumo in a tutu'),
+          img: 'sumo',
+          text: t('Cent soixante kilos de grâce et un tutu chacun. Tu fermes la rangée.', 'Three hundred and fifty pounds of grace, and a tutu each. You’re last in line.'),
+          points: pts(['Ballet de poids lourds', 'Heavyweight ballet'], ['Gêneurs : les remplaçants', 'In your way: the understudies'], ['Outil : l’élégance', 'Tool: elegance']),
+        },
+        {
+          id: 'ghost',
+          name: t('Un fantôme stagiaire', 'An intern ghost'),
+          img: 'ghost',
+          text: t('Stage d’observation au manoir. On observe surtout que tu ne fais pas peur.', 'Work experience at the manor. So far, nobody’s scared.'),
+          points: pts(['Swing hanté', 'Haunted swing'], ['Gêneurs : les portraits', 'In your way: the portraits'], ['Outil : « bouh »', 'Tool: “boo”']),
+        },
+      ],
+    },
+  ],
+
   // Hang On, Kitty!: the Mothfather's list, one card per fear, the boss it becomes and what that boss really wanted.
   'hang-on-kitty': [
     {

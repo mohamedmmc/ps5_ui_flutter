@@ -743,6 +743,86 @@ const raw: Omit<Project, Extra>[] = [
     ],
   },
   {
+    slug: 'tempora',
+    legacyId: '',
+    name: 'TEMPORA!',
+    accent: '#f2493d',
+    tileBg: '#2a1458',
+    icon: pic('tempora', 'icon.webp'),
+    // Stills of the game drawn by its own code (see scripts/trailer/tempora), plus the real menu, result, phone and two-player screens.
+    shape: 'landscape',
+    hero: [pic('tempora', 'title.webp'), pic('tempora', 'fifty.webp')],
+    gallery: ['menu', 'stamp', 'granny', 'toilets', 'kaiju', 'meeting', 'sumo', 'avocado', 'ghost', 'henhouse', 'llama', 'goats', 'dino', 'cow', 'versus', 'golden', 'fifty', 'phone'].map((f) => pic('tempora', `${f}.webp`)),
+    category: { fr: 'Jeu de rythme absurde dans le navigateur', en: 'Absurd rhythm game in the browser' },
+    status: { fr: 'En ligne, gratuit', en: 'Live, free' },
+    tagline: {
+      fr: 'Un distributeur vivant, cinquante canettes, un seul bouton. Dans chaque canette, un stage idiot : tu es un morse qui tamponne, une mamie qui frappe au radis, une cuvette de toilettes qui chante juste.',
+      en: 'A living vending machine, fifty cans, one single button. In every can, a silly stage: you are a walrus with a stamp, a granny batting with a radish, a toilet that sings in tune.',
+    },
+    seoTitle: { fr: 'TEMPORA!, jeu de rythme à un bouton en JavaScript, Canvas et Web Audio', en: 'TEMPORA!, a one-button rhythm game built with JavaScript, Canvas and Web Audio' },
+    metric: { value: same('50'), label: { fr: 'stages, un seul bouton', en: 'stages, one single button' } },
+    role: { fr: 'Créateur, développeur solo', en: 'Creator, solo developer' },
+    org: { fr: 'Projet personnel', en: 'Personal project' },
+    period: { fr: 'Décembre 2026', en: 'December 2026' },
+    year: 2026,
+    summary: {
+      fr: 'Un jeu de rythme qui se lance dans le navigateur, sans installation, et qui se joue avec un seul bouton. On écoute un appel, on répond pile sur le temps. Le rythme est toujours clair à l’oreille ; c’est l’image qui fait tout pour te gêner : un chat marche sur le clavier de la réunion, un bébé de quarante mètres secoue la caméra, le patron tamponne l’écran. Cinquante stages, douze mix qui les enchaînent, seul ou à deux.',
+      en: 'A rhythm game that runs in the browser with nothing to install, played with a single button. You hear a call, you answer right on the beat. The rhythm is always clear to the ear; it’s the picture that does everything to bother you: a cat walks across the meeting’s keyboard, a forty-metre baby shakes the camera, the boss stamps the screen. Fifty stages, twelve mixes that chain them, alone or with a friend.',
+    },
+    highlights: {
+      fr: [
+        'Aucune bibliothèque : JavaScript, Canvas et Web Audio côté joueur, Node.js seul côté serveur. Chaque décor et chaque personnage est dessiné par le code, sans une seule image.',
+        'Le son commande : l’horloge de la carte son donne l’heure au jeu, l’image est dessinée un peu en avance pour arriver à l’écran au bon moment, et un réglage rattrape le retard d’un casque sans fil.',
+        'Un geste est jugé à 50 millisecondes près pour un « parfait », 95 pour un « bien », 140 pour un « tôt » ou « tard ».',
+        'Dix familles de rythmes, trois figures par stage et une version pimentée ; un test vérifie qu’aucune figure n’existe deux fois.',
+        'Trois gêneurs par stage, tirés de son histoire. Ils passent devant l’action, mais derrière eux tout continue de bouger, et rien ne ralentit jamais.',
+        'À deux, ensemble ou l’un contre l’autre, avec un code à quatre lettres : chacun est jugé chez soi, à l’oreille, et seuls les résultats voyagent. Une connexion lente ne décale donc jamais un geste.',
+        'La musique est composée par des programmes Python et jouée par de vrais instruments enregistrés, du mambo de bureau à la berceuse métal.',
+        'Sur téléphone, la machine entoure la scène avec son visage, et le bouton, c’est son nez.',
+        'Des robots jouent tous les stages avant chaque mise en ligne. Le même code a dessiné la bande-annonce, image par image.',
+      ],
+      en: [
+        'No library: JavaScript, Canvas and Web Audio on the player’s side, plain Node.js on the server. Every set and every character is drawn by code, without a single image file.',
+        'Sound is in charge: the sound card’s clock gives the game its time, pictures are drawn slightly early so they reach the screen on the beat, and a setting makes up for the delay of wireless headphones.',
+        'A tap is judged within 50 milliseconds for a “perfect”, 95 for a “good”, 140 for an “early” or a “late”.',
+        'Ten families of rhythms, three figures per stage and a spicy version; a test checks that no figure exists twice.',
+        'Three distractions per stage, taken from its own story. They pass in front of the action, but behind them everything keeps moving, and nothing ever slows down.',
+        'Two players, together or against each other, with a four-letter code: each one is judged at home, by ear, and only the results travel. A slow connection never shifts a tap.',
+        'The music is composed by Python programs and played by real recorded instruments, from office mambo to metal lullaby.',
+        'On a phone, the machine wraps its face around the stage, and the button is its nose.',
+        'Robots play every stage before each release. The same code drew the trailer, frame by frame.',
+      ],
+    },
+    tech: ['JavaScript', 'Canvas 2D', 'Web Audio', 'WebSocket', 'Node.js', 'Python', 'Caddy'],
+    videos: [
+      { src: '/media/projects/tempora/stamp.mp4', poster: '/media/projects/tempora/stamp.webp', orientation: 'landscape', title: { fr: 'Le tampon du chef, et sa paperasse', en: 'The boss’s stamp, and his paperwork' } },
+      { src: '/media/projects/tempora/meeting.mp4', poster: '/media/projects/tempora/meeting.webp', orientation: 'landscape', title: { fr: 'Une réunion, un chat, un clavier', en: 'A meeting, a cat, a keyboard' } },
+      { src: '/media/projects/tempora/mix.mp4', poster: '/media/projects/tempora/mix.webp', orientation: 'landscape', title: { fr: 'Le grand mix, où tout s’enchaîne', en: 'The big mix, one stage after another' } },
+      { src: '/media/trailer/tempora/trailer.mp4', poster: '/media/trailer/tempora/poster.webp', orientation: 'landscape', title: { fr: 'La bande-annonce', en: 'The trailer' } },
+    ],
+    facts: [
+      { label: { fr: 'Contenu', en: 'Content' }, value: { fr: '50 stages et 12 mix', en: '50 stages and 12 mixes' } },
+      { label: { fr: 'Commandes', en: 'Controls' }, value: { fr: 'Un bouton : espace, clic ou doigt', en: 'One button: space, click or finger' } },
+      { label: { fr: 'Joueurs', en: 'Players' }, value: { fr: '1, ou 2 en ligne', en: '1, or 2 online' } },
+      { label: { fr: 'Difficulté', en: 'Difficulty' }, value: { fr: 'Doux ou pimenté', en: 'Mild or spicy' } },
+      { label: { fr: 'Langues', en: 'Languages' }, value: { fr: 'Français et anglais', en: 'French and English' } },
+      { label: { fr: 'Dépendances', en: 'Dependencies' }, value: { fr: 'Aucune', en: 'None' } },
+    ],
+    platforms: ['Web'],
+    appCategory: 'GameApplication',
+    links: [{ kind: 'website', url: 'https://tempora.mohamedmelekchtourou.com/', label: 'tempora.mohamedmelekchtourou.com' }],
+    credits: {
+      note: {
+        fr: 'Personnages, décors et musiques originaux. Les coups joués en direct viennent de deux banques d’instruments du domaine public ; les morceaux sont joués avec les instruments de GarageBand. La voix de la bande-annonce est faite avec ElevenLabs.',
+        en: 'Original characters, sets and music. The sounds you play live come from two public-domain instrument libraries; the songs are played with GarageBand’s instruments. The trailer’s voice is made with ElevenLabs.',
+      },
+      items: [
+        { title: 'VCSL', author: 'Versilian Studios', license: 'CC0 1.0', url: 'https://github.com/sgossner/VCSL' },
+        { title: 'VSCO 2: Community Edition', author: 'Versilian Studios', license: 'CC0 1.0', url: 'https://github.com/sgossner/VSCO-2-CE' },
+      ],
+    },
+  },
+  {
     slug: 'hang-on-kitty',
     legacyId: '',
     name: 'Hang On, Kitty!',
@@ -1897,7 +1977,7 @@ const raw: Omit<Project, Extra>[] = [
 export const SHELVES: { id: Shelf; slugs: string[] }[] = [
   { id: 'landlord', slugs: ['the-landlord', 'the-landlord-checkin', 'the-landlord-tv', 'the-landlord-team', 'the-landlord-manager', 'the-landlord-owner'] },
   { id: 'clients', slugs: ['bausch-lomb-africa-summit', 'workiversary', 'dr-chami-sofien', 'dar3d-boutique'] },
-  { id: 'player', slugs: ['hang-on-kitty', 'guess-the-flag', 'nightfarer-ledger', 'crimson-keep', 'tesa-fighting-league'] },
+  { id: 'player', slugs: ['tempora', 'hang-on-kitty', 'guess-the-flag', 'nightfarer-ledger', 'crimson-keep', 'tesa-fighting-league'] },
   { id: 'home', slugs: ['botsitter', 'cyber-cv', 'max-muscle-coaching', 'mmcai', 'mousecraft'] },
   { id: 'classics', slugs: ['witch-undo-the-spell', 'eurorent-a-car', 'lost-and-found', 'randev', 'esprit-app', '4in-shield', 'artisan-d-art'] },
 ];
@@ -1914,6 +1994,7 @@ const EXTRA: Record<string, Omit<Project, keyof Omit<Project, Extra> | 'shelf' |
   workiversary: { state: 'private', started: '2026-11', cover: pic('workiversary', 'tv-wordcloud.webp'), genre: g('Jeu live en entreprise', 'Live office game') },
   'dr-chami-sofien': { state: 'live', started: '2026-10', cover: pic('dr-chami-sofien', 'home.webp'), genre: g('Site médical', 'Medical website') },
   'dar3d-boutique': { state: 'ready', started: '2026-07', cover: pic('dar3d-boutique', 'home-dark.webp'), coverPos: '30% center', genre: g('E-commerce 3D', '3D e-commerce') },
+  tempora: { state: 'live', started: '2026-12', cover: pic('tempora', 'tempora.webp'), genre: g('Jeu de rythme', 'Rhythm game') },
   'hang-on-kitty': { state: 'live', started: '2026-04', cover: pic('hang-on-kitty', 'title.webp'), genre: g('Jeu d’action 3D', '3D action game') },
   'guess-the-flag': { state: 'live', started: '2026-04', cover: pic('guess-the-flag', 'menu.webp'), genre: g('Quiz de géographie', 'Geography quiz') },
   'nightfarer-ledger': { state: 'live', started: '2026-09', cover: pic('nightfarer-ledger', 'home.webp'), coverPos: 'center top', genre: g('Site compagnon', 'Companion site') },
@@ -1964,7 +2045,7 @@ const rowOrder = (a: Project, b: Project) => Number(b.slug === FIRST) - Number(a
 export const games = projects.filter((p) => !p.parent && !p.archived).sort(rowOrder);
 export const classics = projects.filter((p) => !p.parent && p.archived);
 /** Games that are played in the browser: « Jouer en ligne » comes before « Nouvelle partie ». */
-export const playable = (p: Project) => ['hang-on-kitty', 'guess-the-flag', 'cyber-cv'].includes(p.slug);
+export const playable = (p: Project) => ['tempora', 'hang-on-kitty', 'guess-the-flag', 'cyber-cv'].includes(p.slug);
 /** What the button to a project's live site says: what it does there (play, open, preview), never the address. */
 export const liveText = (p: Project, u: { playOnline: string; openSite: string; liveVersion: string }) =>
   playable(p) ? u.playOnline : p.appCategory === 'GameApplication' ? u.openSite : u.liveVersion;
@@ -1976,6 +2057,7 @@ const PITCH: Record<string, T> = {
   workiversary: g('Un quiz live pour fêter les anniversaires pro : les collègues jouent au téléphone, le fêté sur grand écran.', 'A live quiz for work anniversaries: colleagues play on their phones, the honoree on the big screen.'),
   'dr-chami-sofien': g('Le site d’un médecin de visites à domicile : la demande arrive sur Telegram, avec la position du patient.', 'A home-visit doctor’s website: requests land on Telegram with the patient’s location.'),
   'dar3d-boutique': g('La boutique d’un atelier d’impression 3D à Tunis, en trois langues, avec paiement à la livraison.', 'The shop of a 3D printing workshop in Tunis, in three languages, with cash on delivery.'),
+  tempora: g('Un distributeur vivant, cinquante stages idiots et un seul bouton. Tu es un morse. Puis une cuvette de toilettes.', 'A living vending machine, fifty silly stages and one single button. You are a walrus. Then a toilet.'),
   'hang-on-kitty': g('Un chat en smoking, un fil de laine, et un parrain qui lui envoie toutes les peurs des chats.', 'A cat in a tuxedo, a thread of yarn, and a godfather sending him every fear a cat can have.'),
   'guess-the-flag': g('Drapeaux, capitales et duels sur la vraie Terre en 3D, seul ou à plusieurs avec un code à 4 lettres.', 'Flags, capitals and duels on the real Earth in 3D, solo or with friends using a 4-letter code.'),
   'nightfarer-ledger': g('Le carnet de bord d’Elden Ring Nightreign : il lit tes captures et retrouve ta carte.', 'The run logbook for Elden Ring Nightreign: it reads your screenshots and finds your map.'),

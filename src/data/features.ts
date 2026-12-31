@@ -82,6 +82,14 @@ export const FEATURES: Record<string, FeatureSrc[]> = {
     f('reveal', ['La fiche pays', 'Capitale, population, langues, monnaie, une anecdote et l’introduction Wikipédia.'], ['The country card', 'Capital, population, languages, currency, a fun fact and the Wikipedia intro.']),
     f('multiplayer', ['Jusqu’à 8 joueurs', 'Une salle à code de 4 lettres, le même drapeau au même moment, le classement en direct.'], ['Up to 8 players', 'A room with a 4-letter code, the same flag at the same moment, live standings.']),
   ],
+  tempora: [
+    f('menu', ['Le distributeur', 'Le menu est une machine vivante : ses yeux suivent ce qu’on regarde, et chaque canette joue son stage en petit.'], ['The vending machine', 'The menu is a living machine: its eyes follow what you look at, and every can plays its stage in miniature.']),
+    f('stamp', ['Écoute, réponds', 'Le hamster crie un rythme, le morse le rend à coups de tampon. Un bouton, pile sur le temps.'], ['Listen, answer', 'The hamster shouts a rhythm, the walrus stamps it back. One button, right on the beat.']),
+    f('kaiju', ['Les gêneurs', 'Trois par stage, et ils passent devant l’action. Le bébé, lui, prend la caméra pour un hochet.'], ['The distractions', 'Three per stage, right in front of the action. The baby takes the camera for a rattle.']),
+    f('fifty', ['Cinquante stages', 'Et douze mix qui les enchaînent sans s’arrêter, dont un avec les cinquante.'], ['Fifty stages', 'And twelve mixes that chain them without stopping, one of them with all fifty.']),
+    f('versus', ['À deux', 'Une salle à code de quatre lettres : ensemble, ou l’un contre l’autre. Huit coups d’affilée envoient un gêneur chez l’autre.'], ['Two players', 'A room with a four-letter code: together, or against each other. Eight hits in a row send a distraction to the other player.']),
+    f('phone', ['Sur téléphone', 'La machine entoure la scène avec son visage, et on tape sur son nez.'], ['On a phone', 'The machine wraps its face around the stage, and you tap its nose.']),
+  ],
   'hang-on-kitty': [
     f('swing', ['Le fil', 'Un fil de laine rouge pour se balancer entre les tours : on lâche en montant, on raccroche en retombant.'], ['The thread', 'A red yarn thread to swing between the towers: let go on the way up, catch on the way down.']),
     f('dog', ['Les boss', 'Une peur de chat par boss. On ne les bat pas vraiment : on joue avec, et ils deviennent des amis.'], ['The bosses', 'One cat fear per boss. You don’t really beat them: you play with them, and they become friends.']),

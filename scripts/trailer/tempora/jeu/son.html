@@ -1,0 +1,68 @@
+<!doctype html><meta charset="utf-8"><title>son</title>
+<script>
+let HEURE = 0;
+window.pret = fetch('index.html').then((r) => r.text()).then(async (h) => {
+  const L = [...h.matchAll(/<script src="(js\/[^"]+)"/g)].map(([, f]) => f).filter((f) => !/main|salle|passage|pupitre|duo|liaison|compteur|machine|visage/.test(f));
+  for (const f of [...L, 'js/partitions/trailer.js', 'plan.js']) await new Promise((ok) => { const s = document.createElement('script'); s.src = f; s.onload = s.onerror = ok; document.head.append(s); });
+  return 'ok';
+});
+/* rend(quoi) : la même partie que le film, entendue hors ligne. 'jeu' : appels, gestes, machine ; 'musique' : le morceau, qui s'efface un rien sous chaque geste, comme dans le jeu */
+window.rend = async (quoi) => {
+  const { audio: A, X } = TP;
+  const SR = 48000, T0 = 60 / PLAN.bpm, B = (m) => m * 4 * T0, Bt = (b) => b * T0, D = Bt(PLAN.fin) + PLAN.reste + 0.2;
+  const k = (A.ctx = new OfflineAudioContext(2, Math.ceil(D * SR), SR));
+  const av = TP.segments; TP.segments = (id, p) => (id === 'trailer' ? segmentsDuPlan(TP) : av(id, p));
+  const P = new TP.Partie({ id: 'trailer' });
+  const jeu = k.createGain(); const creux = k.createGain(); const muet = k.createGain(); muet.gain.value = 0;
+  (quoi === 'jeu' ? jeu : creux).connect(k.destination); muet.connect(k.destination); (quoi === 'jeu' ? creux : jeu).connect(muet);
+  jeu.gain.value = 0.9; A.sortie = jeu;
+  A.creuse = (t, v, d) => { if (t < 0) return; creux.gain.setTargetAtTime(v, t, 0.004); creux.gain.setTargetAtTime(1, t + d, 0.045); };
+  for (const id of ['commun', 'machine', ...new Set(P.segs.map((s) => s.jeu.id))]) await A.banque(id);
+  if (quoi === 'musique') { const r = await fetch('musique/trailer.wav'); const buf = await k.decodeAudioData(await r.arrayBuffer()); const s = k.createBufferSource(); s.buffer = buf; s.connect(creux); s.start(0, 0.25); }
+  const bruit = []; const err = [];
+  const joue = (t, nom, fn) => { if (t < 0) return; bruit.push([+t.toFixed(3), nom]); try { return fn(); } catch (e) { err.push(nom + ' ' + e.message); } };
+  for (const s of P.segs) for (const q of s.cues) {
+    for (const [o, fn] of [...(q.def.sons || []), ...(q.def.apres || [])]) { const b = q.b + o; if (b < s.b0 - 0.01 || b > s.b1 - 0.01) continue; const t = P.T(b); joue(t, s.jeu.id + ' appel', () => { A.creuse(t, 0.55, 0.12); return fn(t, P.env(b, q)); }); }
+    let arrete = null;
+    for (const g of q.coups) {
+      if (g.b < s.b0 - 0.01 || g.genre === 'rien') continue;
+      const t = P.T(g.b), e = P.env(g.b, q);
+      if (q.rate) { if (g.i === 0) joue(t + 0.14, s.jeu.id + ' raté', () => (s.jeu.surRate || X.oups)(t + 0.14, e, g)); continue; }
+      A.creuse(t, 0.6, 0.06);
+      if (g.genre === 'haut') { arrete?.(t); arrete = null; joue(t, s.jeu.id + ' lâche', () => s.jeu.surLache?.(t, 'parfait', e, g)); }
+      else { const v = joue(t, s.jeu.id + ' COUP', () => s.jeu.surCoup(t, 'parfait', e, g)); if (typeof v === 'function') arrete = v; }
+    }
+  }
+  /* la machine et les gags */
+  const M = X.machine, tp = TP.jeux.tampon, vs = PLAN.segs.find((x) => x[4]?.duo === 'contre')[0];
+  for (const b of [16, 108]) joue(Bt(b), 'BAM', () => { const m = P.segs[0].cues[0]; tp.surCoup(Bt(b), 'parfait', P.env(b, { ...m, def: { sons: [] } }), { i: 0, cue: { def: { sons: [] } }, genre: 'tap', b }); M.gakon(Bt(b), 1); M.tampon(Bt(b), 1); });
+  joue(Bt(92), 'youhou', () => M.youhou(Bt(92) + 0.12, 72, 76, 79));
+  for (const [t, v] of [[Bt(92) + 1.32, 0.8], [Bt(92) + 3.08, 1]]) joue(t, 'étoile', () => { M.tampon(t, v); M.ding(t + 0.02, 1.2, 0.5); });
+  const e = Bt(vs + 4.6); joue(e, 'envoi', () => { M.glou(e, 1.3, 0.8); M.frotte(e, 1.2, 0.6); });
+  joue(Bt(108) + 0.45, 'pièce', () => M.piece(Bt(108) + 0.4));
+  const buf = await k.startRendering();
+  const L = buf.getChannelData(0), R = buf.getChannelData(1), o = new Float32Array(L.length * 2);
+  let pic = 0; for (let i = 0; i < L.length; i++) { o[2 * i] = L[i]; o[2 * i + 1] = R[i]; pic = Math.max(pic, Math.abs(L[i]), Math.abs(R[i])); }
+  window.SORTIE = new Uint8Array(o.buffer);
+  return { octets: window.SORTIE.length, pic, bruit: bruit.length, err };
+};
+/* un vrai niveau du jeu, sans une faute, à partir de son début ; la vidéo commence un quart de seconde avant la musique */
+window.rendStage = async (id, sec) => {
+  const { audio: A, X } = TP; const SR = 48000, LA = 0.25;
+  const k = (A.ctx = new OfflineAudioContext(2, Math.ceil(sec * SR), SR));
+  const P = new TP.Partie({ id }); const jeu = k.createGain(), creux = k.createGain(); jeu.gain.value = 0.9; jeu.connect(k.destination); creux.connect(k.destination); A.sortie = jeu;
+  A.creuse = (t, v, d) => { creux.gain.setTargetAtTime(v, t, 0.004); creux.gain.setTargetAtTime(1, t + d, 0.045); };
+  for (const b of ['commun', ...new Set(P.segs.map((s) => s.jeu.id))]) await A.banque(b);
+  const m = await A.charge(id); const s = k.createBufferSource(); const g = k.createGain(); g.gain.value = 0.72; s.buffer = m.buf; s.connect(g).connect(creux); s.start(LA, m.zero);
+  let n = 0, err = [];
+  const joue = (t, fn) => { if (t > sec - 0.05) return; n++; try { return fn(); } catch (e) { err.push(e.message); } };
+  for (const x of P.sons) { const t = LA + x.t; joue(t, () => { A.creuse(t, 0.4, 0.13); return x.fn(t, P.env(x.b, x.cue)); }); }
+  const tenues = new Map();
+  for (const q of P.coups) { if (q.genre === 'rien') continue; const t = LA + q.t, e = P.env(q.b, q.cue), J = q.cue.seg.jeu; A.creuse(t, 0.55, 0.06);
+    if (q.genre === 'haut') { tenues.get(q.cue)?.(t); joue(t, () => J.surLache?.(t, 'parfait', e, q)); } else { const v = joue(t, () => J.surCoup(t, 'parfait', e, q)); if (typeof v === 'function') tenues.set(q.cue, v); }
+    const f = q.cue.def.fete; if (f && q.i === q.cue.coups.length - 1) joue(t, () => f[1](Math.max(t, LA + P.T(q.cue.b + f[0])), e, q)); }
+  const buf = await k.startRendering(); const L = buf.getChannelData(0), R = buf.getChannelData(1), o = new Float32Array(L.length * 2);
+  for (let i = 0; i < L.length; i++) { o[2 * i] = L[i]; o[2 * i + 1] = R[i]; } window.SORTIE = new Uint8Array(o.buffer); return { octets: window.SORTIE.length, bruits: n, err };
+};
+window.morceau = (a, n) => { const x = window.SORTIE.subarray(a, a + n); let s = ''; for (let i = 0; i < x.length; i += 32768) s += String.fromCharCode.apply(null, x.subarray(i, i + 32768)); return btoa(s); };
+</script>

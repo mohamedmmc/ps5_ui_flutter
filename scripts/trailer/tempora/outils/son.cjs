@@ -1,0 +1,4 @@
+const {chromium}=require('/Users/macbook/Desktop/workiversary/node_modules/playwright');const fs=require('fs');const {execFileSync}=require('child_process');
+(async()=>{const q=process.argv[2];const b=await chromium.launch({headless:true});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://127.0.0.1:4711/son.html');await p.evaluate(()=>window.pret);
+const r=await p.evaluate((q)=>rend(q),q);console.log(q,JSON.stringify(r));const f=`${__dirname}/stem-${q}.f32`;const w=fs.openSync(f,'w');for(let a=0;a<r.octets;a+=6e6)fs.writeSync(w,Buffer.from(await p.evaluate(([a,n])=>morceau(a,n),[a,6e6]),'base64'));fs.closeSync(w);
+execFileSync('ffmpeg',['-v','error','-y','-f','f32le','-ar','48000','-ac','2','-i',f,'-c:a','pcm_s24le',f.replace('.f32','.wav')]);fs.unlinkSync(f);await b.close()})().catch(e=>{console.log(e);process.exit(1)});

@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8"><title>TEMPORA! le trailer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
+<style>body{margin:0;background:#222}canvas{display:block;width:100vw}</style>
+<canvas id="film" width="1920" height="1080"></canvas>
+<div hidden><section id="titre"></section></div>
+<script>
+/* l'horloge du film : tout ce que le jeu dessine lit celle-ci */
+let HEURE = 0;
+performance.now = () => HEURE * 1000;
+Math.random = (() => { let g = 7; return () => ((g = (g * 16807) % 2147483647) / 2147483647); })();
+window.pret = fetch('index.html').then((r) => r.text()).then(async (h) => {
+  const L = [...h.matchAll(/<script src="(js\/[^"]+)"/g)].map(([, f]) => f).filter((f) => !/main|salle|passage|pupitre|liaison|compteur/.test(f));
+  await Promise.all([...L, 'js/partitions/trailer.js', 'plan.js', 'film.js'].map((f) => new Promise((ok) => { const s = document.createElement('script'); s.async = false; s.src = f; s.onload = ok; s.onerror = () => { console.error('absent', f); ok(); }; document.head.append(s); })));
+  const signes = (await (await fetch('js/main.js')).text()).match(/SIGNES = '([^']*)'/)[1];
+  await document.fonts.load('40px "Dela Gothic One"', signes + '¥TEMPORA!').catch(() => {});
+  await window.prepare?.();
+  return 'ok';
+});
+</script>

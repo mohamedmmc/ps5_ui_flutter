@@ -1,0 +1,9 @@
+// tourne.cjs <k> <n> : films share k of n, frame by frame, 60 a second
+const {chromium}=require('/Users/macbook/Desktop/workiversary/node_modules/playwright');const fs=require('fs');const {spawn}=require('child_process');
+(async()=>{const k=+process.argv[2],n=+process.argv[3];const b=await chromium.launch({headless:true});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+if(process.argv[4])await p.addInitScript(()=>{window.A_POSTER=1});if(k>0)await p.addInitScript(()=>{window.SANS_MENU=1});
+await p.goto('http://127.0.0.1:4711/film.html');await p.evaluate(()=>window.pret);const D=await p.evaluate(()=>window.DUREE);const N=Math.round(D*60);const a=Math.floor(N*k/n),z=Math.floor(N*(k+1)/n);
+const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate','60','-i','-','-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','veryfast','-crf','10','-g','60',`${__dirname}/part${process.argv[4]||''}-${k}.mp4`],{stdio:['pipe','inherit','inherit']});
+await p.evaluate((a)=>{for(let i=Math.max(0,a-60);i<a;i++)image(i/60)},a);
+for(let i=a;i<z;i+=6){const L=await p.evaluate(async([i,m])=>{const f=document.getElementById('film');const o=[];for(let j=i;j<m;j++){image(j/60);const bl=await new Promise(r=>f.toBlob(r,'image/jpeg',.96));const u=new Uint8Array(await bl.arrayBuffer());let s='';for(let q=0;q<u.length;q+=32768)s+=String.fromCharCode.apply(null,u.subarray(q,q+32768));o.push(btoa(s))}return o},[i,Math.min(z,i+6)]);for(const x of L){if(!ff.stdin.write(Buffer.from(x,'base64')))await new Promise(r=>ff.stdin.once('drain',r))}}
+ff.stdin.end();await new Promise(r=>ff.on('close',r));console.log('part',k,z-a);await b.close()})().catch(e=>{console.log(e);process.exit(1)});

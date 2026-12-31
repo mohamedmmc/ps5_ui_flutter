@@ -8,6 +8,7 @@ import { esc, fmtTime } from '../util';
 import type { WM } from '../wm';
 
 const TRACKS = [
+  { title: 'One Button Overture', from: 'TEMPORA!', dur: 51 },
   { title: 'Warm Resolving Chord', from: 'The Landlord', dur: 184 },
   { title: 'The Final Toll', from: 'Nightfarer Ledger', dur: 214 },
 ];
