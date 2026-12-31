@@ -1,6 +1,6 @@
 # mohamedmelekchtourou.com
 
-Portfolio of Mohamed Melek Chtourou, built as a home console: every project is a "game" on the home screen, with its own page, screenshots and videos. Static site generated with [Astro](https://astro.build), in French (`/`) and English (`/en/`).
+Portfolio of Mohamed Melek Chtourou, built as a home console: every project is a "game" on the home screen, with its own page, screenshots and videos. Static site generated with [Astro](https://astro.build), in English (`/`) and French (`/fr/`).
 
 ## Run it
 
@@ -26,12 +26,12 @@ npm run preview    # serve dist/ locally
 | `src/components/QuickMenu.astro` | Quick menu (grid button, Start on a controller), shared by every screen |
 | `src/components/SysTools.astro` | Right side of every top bar: trophies, search, settings, language, sound, menu, profile, clock |
 | `src/components/SearchPanel.astro`, `SettingsPanel.astro` | Search (magnifier or « / ») and Settings (sound, language, reduced motion, trailers, saved data, version) |
-| `src/components/LibraryPage.astro`, `ProfilePage.astro` | Library (`/bibliotheque/`, `/en/library/`) and Profile (`/profil/`, `/en/profile/`) screens |
+| `src/components/LibraryPage.astro`, `ProfilePage.astro` | Library (`/library/`, `/bibliotheque/`) and Profile (`/profile/`, `/profil/`) screens |
 | `src/styles/system.css` | Styles of the hub, DLC marks, library, profile, search, settings and trailers |
 | `src/components/ProjectPage.astro` | A project as a game: title screen with its menu (new game, continue, chapters, photo mode, trophies, quit), chapter select, numbered chapters, end credits |
 | `src/scripts/cinematic.ts` | « Nouvelle partie »: a letterboxed cinematic built from the project's own data (subtitles from the tagline and highlights, numbers counting up), hold to skip |
 | `src/scripts/progress.ts` | Saved progress: chapters reached per game (continue, % on the library and profile) |
-| `src/components/MediaPage.astro`, `src/data/media.ts` | Media tab (`/medias/`, `/en/media/`): animated macOS wallpapers (clips in `public/media/wallpapers/`) and every project video |
+| `src/components/MediaPage.astro`, `src/data/media.ts` | Media tab (`/media/`, `/medias/`): animated macOS wallpapers (clips in `public/media/wallpapers/`) and every project video |
 | `src/scripts/` | Console behaviour (focus, keyboard, gamepad, intro, sounds, lightbox) |
 | `src/pages/og/[key].jpg.ts` | 1200×630 JPEG share images, one per project and language, plus home and trophies |
 | `public/.htaccess` | Apache: HTTPS and www redirects, redirects from the old Flutter routes, 404 for bare directories, caching, compression, security headers including a Content-Security-Policy (every module block guarded). The build writes the hash of the inline head script into the policy (`csp-hashes` in `astro.config.mjs`) |
@@ -92,14 +92,7 @@ uploads `dist/` to `/var/www/ps5` and installs the Caddy block of `deploy/Caddyf
 It serves `mohamedmelekchtourou.com`; `www.` and `ps5.` redirect to it with the same path, and the pages of the old
 main site (`/pages/projects/*.html`) redirect to the new ones. The CVs keep their old addresses (`/contactform/`).
 
-DNS (OVH zone `mohamedmelekchtourou.com`), once the site is ready:
-
-| Record | Now | Set to |
-|---|---|---|
-| `@` A | 5.135.23.164 (OVH hosting) | 92.222.73.12 |
-| `@` AAAA | 2001:41d0:301::100 | delete (the VPS has no IPv6 site) |
-| `www` A / AAAA | same as `@` (OVH hosting) | A 92.222.73.12, delete the AAAA |
-| `ps5` A / AAAA | same as `@` (OVH hosting) | A 92.222.73.12, delete the AAAA |
+DNS (OVH zone `mohamedmelekchtourou.com`): `@`, `www` and `ps5` have an A record to the VPS and no AAAA (it has no IPv6 site).
 
 Leave the MX (mx1-3.mail.ovh.net: mail keeps working), SPF/DKIM TXT and the other subdomains (cyber-cv, oiiai, guess-flag…) as they are. Caddy gets each
 certificate by itself once the name points to the VPS (if one stays pending, `sudo systemctl reload caddy`).
