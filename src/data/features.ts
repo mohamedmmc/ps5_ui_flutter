@@ -82,6 +82,14 @@ export const FEATURES: Record<string, FeatureSrc[]> = {
     f('reveal', ['La fiche pays', 'Capitale, population, langues, monnaie, une anecdote et l’introduction Wikipédia.'], ['The country card', 'Capital, population, languages, currency, a fun fact and the Wikipedia intro.']),
     f('multiplayer', ['Jusqu’à 8 joueurs', 'Une salle à code de 4 lettres, le même drapeau au même moment, le classement en direct.'], ['Up to 8 players', 'A room with a 4-letter code, the same flag at the same moment, live standings.']),
   ],
+  'grandpa-is-fine': [
+    f('desk', ['Un membre chacun', 'Tête, bras droit, bras gauche, jambes : chaque joueur tient le sien. Seul, on passe de l’un à l’autre en cliquant dessus.'], ['One limb each', 'Head, right arm, left arm, legs: every player holds one. Alone, you switch by clicking on them.']),
+    f('busted', ['Prouver qu’il est vivant', 'Une gaffe vue ouvre un œil. Au cinquième, la banque entière se retourne : il n’y a plus qu’à le faire danser.'], ['Prove he’s alive', 'Every blunder somebody sees opens an eye. At the fifth, the whole bank turns around: all you can do is make him dance.']),
+    f('fridge', ['Le frigo de la semaine', 'Une astuce à emporter avant chaque vendredi, et le devis du cercueil qui attend sur la porte.'], ['This week’s fridge', 'One trick to take along before every Friday, and the quote for the coffin waiting on the door.']),
+    f('groom', ['Bêtises en liberté', 'Quatre lieux, huit bêtises dans chacun. Une étoile de plus quand personne ne regarde.'], ['Grandpa runs wild', 'Four places, eight bad ideas in each. An extra star when nobody is looking.']),
+    f('duel', ['Famille contre famille', 'Deux pépés, un seul guichet. On peut se gifler, et même dénoncer l’autre au vigile.'], ['Family against family', 'Two grandpas, a single window. You can slap each other, and even tell the guard on them.']),
+    f('newspaper', ['À la une', 'Chaque partie finit dans le journal, avec une vraie photo de ce qui s’est passé.'], ['Front page', 'Every game ends in the paper, with a real photo of what happened.']),
+  ],
   tempora: [
     f('menu', ['Le distributeur', 'Le menu est une machine vivante : ses yeux suivent ce qu’on regarde, et chaque canette joue son stage en petit.'], ['The vending machine', 'The menu is a living machine: its eyes follow what you look at, and every can plays its stage in miniature.']),
     f('stamp', ['Écoute, réponds', 'Le hamster crie un rythme, le morse le rend à coups de tampon. Un bouton, pile sur le temps.'], ['Listen, answer', 'The hamster shouts a rhythm, the walrus stamps it back. One button, right on the beat.']),

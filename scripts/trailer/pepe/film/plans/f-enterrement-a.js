@@ -1,0 +1,2 @@
+module.exports = { name: 'enterrement-a', o: { show: 'yard', seed: 51 }, from: 0.6, len: 28, css: require('../style.cjs').bare, each: function (t) { only(t < 25.8 ? 'Mommy' : 'Boxes'); }, win: [[23.45, 25.75, 'kid'], [25.97, 27.69, 'mom']],
+  cam: function (H, P, t) { const k = soft('k', H('kid')), m = soft('m', H('mother')); return t < 25.8 ? { p: [(k[0] + m[0]) / 2 + .75, 1.3, Math.max(k[2], m[2]) + 1.9], t: [(k[0] + m[0]) / 2 + .12, 1.08, (k[2] + m[2]) / 2], fov: 38, cut: 1 } : { p: [m[0] + .75, 1.2, m[2] + 1.75], t: [m[0] + .3, 1.12, m[2]], fov: 38, cut: 2 }; } };

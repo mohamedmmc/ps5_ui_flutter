@@ -1,0 +1,2 @@
+module.exports = { name: 'braquage-c', o: { show: 'heist', seed: 51 }, from: 43.5, len: 6.6, css: require('../style.cjs').bare, each: function () { only('Blink'); }, win: [[5.42, 6.44, 'blink2']],
+  cam: function (H, P, t) { const h = soft('h', P('head')), r = soft('r', H('robber')); return false ? { p: [h[0] + (h[0] - r[0]) * .25 + .1, h[1] + .06, h[2] + .75], t: [r[0], r[1] - .02, r[2]], fov: 38, cut: 1 } : fixed('g', () => ({ p: [h[0] - .5, h[1] + .02, h[2] + .5], t: [h[0] + .06, h[1] + .02, h[2] + .03], fov: 50, cut: 2 })); } };

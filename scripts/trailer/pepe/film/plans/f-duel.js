@@ -1,0 +1,3 @@
+module.exports = { name: 'duel', o: { show: 'duel', seed: 51, say: 'cbcbc' }, from: 0.5, len: 7.5, css: require('../style.cjs').bare + '.ask,.ask *{visibility:hidden!important}.quiet .bubble,.quiet .bubble *{visibility:hidden!important}',
+  each: function (t) { only(t < 6 ? 'zombies' : null); }, win: [[2.9, 4.95, 'zombies'], [6.76, 7.3, 'slap']],
+  cam: function (H, P, t) { const h = soft('h', P('head')), r = soft('r', RR('head')), m = [(h[0] + r[0]) / 2, 1.3, (h[2] + r[2]) / 2]; return t < 6.2 ? { p: [-2.3 + 1.15 * (t - 2.9), 1.35, 2.75], t: [-2.15 + 1.15 * (t - 2.9), 1.3, .1], fov: 42, cut: 1 } : { p: [m[0] - .5, 1.5, m[2] + 1.65], t: m, fov: 44, cut: 2 }; } };

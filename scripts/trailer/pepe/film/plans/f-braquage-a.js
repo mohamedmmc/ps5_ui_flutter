@@ -1,0 +1,2 @@
+module.exports = { name: 'braquage-a', o: { show: 'heist', seed: 51 }, from: 4.5, len: 7, css: require('../style.cjs').bare, each: function () { only('Hands up'); }, win: [[4.65, 6.65, 'hands']],
+  cam: function (H, P, t) { const h = soft('h', P('head')), r = soft('r', H('robber')); return { p: [(h[0] + r[0]) / 2, 1.35, Math.max(h[2], r[2]) + 2.2], t: [(h[0] + r[0]) / 2, 1.44, (h[2] + r[2]) / 2], fov: 43, cut: 1 }; } };

@@ -197,6 +197,7 @@ export const wallpapers: Media[] = [
 
 /** The music of the trailers (made for them, see scripts/trailer): played on the Media page and in Winamp under XP. */
 export const soundtracks = [
+  { file: '/media/music/grandpa-is-fine.mp3', title: 'Second Line for Grandpa', from: 'Grandpa Is Fine', slug: 'grandpa-is-fine', dur: 57 },
   { file: '/media/music/tempora.mp3', title: 'One Button Overture', from: 'TEMPORA!', slug: 'tempora', dur: 51 },
   { file: '/media/music/hang-on-kitty.mp3', title: 'Nine Lives, One Thread', from: 'Hang On, Kitty!', slug: 'hang-on-kitty', dur: 79 },
   { file: '/media/music/the-landlord.mp3', title: 'Warm Resolving Chord', from: 'The Landlord', slug: 'the-landlord', dur: 184 },

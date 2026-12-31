@@ -361,6 +361,53 @@ export const FORMATS: Record<string, Block[]> = {
     },
   ],
 
+  // Grandpa Is Fine: the five Fridays of the main game, one card per outing.
+  'grandpa-is-fine': [
+    {
+      at: 'gameplay',
+      kind: 'roles',
+      title: t('Cinq vendredis', 'Five Fridays'),
+      intro: t('Il faut 5 000 € pour l’enterrer dignement. Chaque vendredi rapporte un peu, et Pépé sent un peu plus fort.', 'A decent burial costs €5,000. Every Friday brings in a little, and Grandpa smells a little stronger.'),
+      roles: [
+        {
+          id: 'bank',
+          name: t('La banque', 'The bank'),
+          img: 'sign',
+          text: t('Toucher sa retraite au guichet 1. Il y a une photo à faire, un papier à signer et une guichetière qui n’oublie jamais un visage.', 'Cash his pension at window one. There is a photo to take, a paper to sign and a clerk who never forgets a face.'),
+          points: pts(['Vendredi 1', 'Friday 1'], ['Encore frais', 'Still fresh'], ['Sourire, signer, sortir', 'Smile, sign, get out']),
+        },
+        {
+          id: 'doctor',
+          name: t('Le médecin', 'The doctor'),
+          img: 'scale',
+          text: t('Le faire déclarer vivant. Le docteur veut trois examens réussis avant de signer quoi que ce soit.', 'Get him certified alive. The doctor wants three tests passed before he signs anything.'),
+          points: pts(['Vendredi 2', 'Friday 2'], ['Il se remplit de gaz', 'He fills up with gas'], ['Peser, lever, cogner', 'Weigh, raise, knock']),
+        },
+        {
+          id: 'wedding',
+          name: t('Le mariage', 'The wedding'),
+          img: 'dance',
+          text: t('Ramasser un maximum d’enveloppes avant minuit. Personne ne sait de qui il est l’oncle.', 'Collect as many envelopes as you can before midnight. Nobody knows whose uncle he is.'),
+          points: pts(['Vendredi 3', 'Friday 3'], ['Des morceaux se détachent', 'Bits are coming off'], ['Danser, trinquer, partir', 'Dance, toast, leave']),
+        },
+        {
+          id: 'robbery',
+          name: t('Le braquage', 'The robbery'),
+          img: 'stare',
+          text: t('Mauvais jour pour la banque. Le braqueur tient un sèche-cheveux, et Pépé ne cligne jamais des yeux.', 'Wrong bank, wrong day. The robber is holding a hair dryer, and Grandpa never blinks.'),
+          points: pts(['Vendredi 4', 'Friday 4'], ['Il a viré au vert', 'He has gone green'], ['Ne plus bouger', 'Don’t move']),
+        },
+        {
+          id: 'funeral',
+          name: t('L’enterrement', 'The funeral'),
+          img: 'coffin',
+          text: t('Pour une fois, il doit avoir l’air mort. Son corps n’est pas d’accord.', 'For once, he has to look dead. His body disagrees.'),
+          points: pts(['Vendredi 5', 'Friday 5'], ['Raide', 'Stiff'], ['Du carton à la pyramide', 'Cardboard box to pyramid']),
+        },
+      ],
+    },
+  ],
+
   // TEMPORA!: the « YOU » label of the game. Six stages, who you are in each of them and what will bother you.
   tempora: [
     {

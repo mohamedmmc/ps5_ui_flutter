@@ -636,6 +636,7 @@ html.cine-on { overflow: hidden; }
   .cine-bars i { height: 7vh; }
   .cine-sub { bottom: calc(7vh + 64px); }
   .cine-skip { right: 14px; bottom: 12px; }
+  .cine-credit { left: 16px; right: 216px; bottom: 20px; font-size: 10px; line-height: 1.4; letter-spacing: 0.04em; }
   .sc-screen { width: 88vw; }
   .sc-shot.left .sc-screen, .sc-shot.right .sc-screen { margin: 0; }
   .sc-shot.portrait .sc-screen { height: min(56vh, 560px); }

@@ -743,6 +743,89 @@ const raw: Omit<Project, Extra>[] = [
     ],
   },
   {
+    slug: 'grandpa-is-fine',
+    legacyId: '',
+    name: 'Grandpa Is Fine',
+    accent: '#e0301f',
+    tileBg: '#12382f',
+    icon: pic('grandpa-is-fine', 'icon.webp'),
+    // Every picture and every clip comes from a real outing, played and filmed frame by frame (see scripts/trailer/pepe).
+    shape: 'landscape',
+    hero: [pic('grandpa-is-fine', 'title.webp'), pic('grandpa-is-fine', 'busted.webp')],
+    gallery: ['menu', 'friends', 'fridge', 'desk', 'smile', 'sign', 'busted', 'scale', 'blame', 'dance', 'groom', 'handsup', 'stare', 'coffin', 'grave', 'duel', 'newspaper', 'phone'].map((f) => pic('grandpa-is-fine', `${f}.webp`)),
+    category: { fr: 'Jeu 3D multijoueur dans le navigateur', en: '3D multiplayer game in the browser' },
+    status: { fr: 'En ligne, gratuit', en: 'Live, free' },
+    tagline: {
+      fr: 'Pépé est mort mardi. Sa retraite tombe vendredi. De un à quatre joueurs prennent chacun un membre et le font passer pour vivant à la banque, chez le médecin et à un mariage.',
+      en: 'Grandpa died on Tuesday. His pension comes in on Friday. One to four players each grab a limb and keep him looking alive at the bank, at the doctor’s and at a wedding.',
+    },
+    seoTitle: { fr: 'Grandpa Is Fine (Pépé va bien), jeu 3D multijoueur en TypeScript, Three.js et Rapier', en: 'Grandpa Is Fine, a 3D multiplayer game built with TypeScript, Three.js and Rapier' },
+    metric: { value: same('4'), label: { fr: 'joueurs, un membre chacun', en: 'players, one limb each' } },
+    role: { fr: 'Créateur, développeur solo', en: 'Creator, solo developer' },
+    org: { fr: 'Projet personnel', en: 'Personal project' },
+    period: { fr: 'Décembre 2026', en: 'December 2026' },
+    year: 2026,
+    summary: {
+      fr: 'Une comédie noire en 3D qui se lance dans le navigateur, sans installation (« Pépé va bien » en français). Pépé est une marionnette : l’un tient la tête, l’autre un bras, l’autre les jambes, et il faut quand même signer, sourire, danser et répondre aux questions. Cinq vendredis pour réunir 5 000 € et lui payer un enterrement, un mode libre où il enchaîne les bêtises, et un duel entre deux familles, deux pépés et une seule banque. Seul ou entre amis, avec un code à quatre lettres.',
+      en: 'A dark comedy in 3D that runs in the browser with nothing to install. Grandpa is a puppet: one player holds the head, another an arm, another the legs, and he still has to sign, smile, dance and answer questions. Five Fridays to raise €5,000 and pay for his funeral, a free mode where he does one bad thing after another, and a duel between two families with two grandpas and a single bank. Alone or with friends, with a four-letter code.',
+    },
+    highlights: {
+      fr: [
+        'Pépé est une vraie marionnette physique : onze pièces articulées, tirées par des ficelles. Il vacille, il se cogne, et il peut perdre un œil, une main ou son dentier en route.',
+        'Cinq yeux en haut de l’écran : chaque gaffe que quelqu’un voit en ouvre un. Au cinquième, tout le monde se retourne et il faut le faire danser pour prouver qu’il est vivant.',
+        'Il s’abîme de semaine en semaine : il se remplit de gaz, perd des morceaux, vire au vert, puis se raidit. Avant chaque sortie, le frigo propose trois astuces sur seize.',
+        'Les règles sont écrites une seule fois et tournent à deux endroits : sur le serveur entre amis, dans la page quand on joue seul. Une partie en solo ne coûte donc rien au serveur.',
+        'Les personnages et les décors sont sculptés par des programmes, sans un seul modèle 3D acheté ou téléchargé. La lumière de chaque lieu, rebonds compris, est calculée à l’avance.',
+        'La qualité d’image est choisie d’après la puissance mesurée de la carte graphique, puis la définition s’ajuste toute seule pour rester fluide.',
+        'La musique est écrite par un programme Python autour de la « Marche funèbre » de Chopin et de l’« Antre du roi de la montagne » de Grieg, et jouée par de vrais instruments enregistrés.',
+        'Des robots le testent à la souris, comme de vraies personnes : un joueur normal, un maladroit, et un qui fait n’importe quoi. Ils prennent aussi les membres libres quand il manque des amis.',
+        'Un banc d’essai avance le jeu image par image. Il a joué et filmé les extraits de cette page.',
+      ],
+      en: [
+        'Grandpa is a real physics puppet: eleven jointed parts, pulled by strings. He wobbles, he bumps into things, and he can lose an eye, a hand or his teeth along the way.',
+        'Five eyes at the top of the screen: every blunder somebody sees opens one. At the fifth, everyone turns around and you have to make him dance to prove he’s alive.',
+        'He gets worse every week: he fills up with gas, loses parts, turns green, then goes stiff. Before each outing, the fridge offers three tricks out of sixteen.',
+        'The rules are written once and run in two places: on the server with friends, inside the page when you play alone. A solo game costs the server nothing.',
+        'Characters and sets are sculpted by programs, without a single 3D model bought or downloaded. The light of every place, bounces included, is computed in advance.',
+        'Picture quality is chosen from the measured power of the graphics card, then the resolution adjusts by itself to stay smooth.',
+        'The music is written by a Python program around Chopin’s “Funeral March” and Grieg’s “In the Hall of the Mountain King”, and played by real recorded instruments.',
+        'Robots test it with a mouse, like real people: a normal player, a clumsy one, and one who does anything at all. They also take the free limbs when friends are missing.',
+        'A test bench steps the game frame by frame. It played and filmed the clips on this page.',
+      ],
+    },
+    tech: ['TypeScript', 'Three.js', 'WebGL 2', 'GLSL', 'Rapier', 'Web Audio', 'WebSocket', 'Node.js', 'Vite', 'Python', 'Caddy'],
+    videos: [
+      { src: '/media/trailer/grandpa-is-fine/trailer.mp4', poster: '/media/trailer/grandpa-is-fine/poster.webp', orientation: 'landscape', title: { fr: 'La bande-annonce', en: 'The trailer' } },
+      { src: '/media/projects/grandpa-is-fine/bank.mp4', poster: '/media/projects/grandpa-is-fine/bank.webp', orientation: 'landscape', title: { fr: 'À la banque : une signature, 812 € et une danse', en: 'At the bank: a signature, €812 and a dance' } },
+      { src: '/media/projects/grandpa-is-fine/wedding.mp4', poster: '/media/projects/grandpa-is-fine/wedding.webp', orientation: 'landscape', title: { fr: 'Au mariage : la danse des billets', en: 'At the wedding: the money dance' } },
+      { src: '/media/projects/grandpa-is-fine/heist.mp4', poster: '/media/projects/grandpa-is-fine/heist.webp', orientation: 'landscape', title: { fr: 'Le braquage : ne pas cligner des yeux', en: 'The robbery: don’t blink' } },
+      { src: '/media/projects/grandpa-is-fine/funeral.mp4', poster: '/media/projects/grandpa-is-fine/funeral.webp', orientation: 'landscape', title: { fr: 'L’enterrement : pour une fois, avoir l’air mort', en: 'The funeral: for once, he has to look dead' } },
+      { src: '/media/projects/grandpa-is-fine/pranks.mp4', poster: '/media/projects/grandpa-is-fine/pranks.webp', orientation: 'landscape', title: { fr: 'Mode libre : il a mangé le marié', en: 'Free mode: he ate the groom' } },
+    ],
+    facts: [
+      { label: { fr: 'Joueurs', en: 'Players' }, value: { fr: '1 à 4, avec ou sans robots', en: '1 to 4, with or without robots' } },
+      { label: { fr: 'Modes', en: 'Modes' }, value: { fr: 'Payer l’enterrement, bêtises en liberté, famille contre famille', en: 'Pay for the funeral, Grandpa runs wild, family against family' } },
+      { label: { fr: 'Bêtises', en: 'Bad ideas' }, value: { fr: '32, dans quatre lieux', en: '32, in four places' } },
+      { label: { fr: 'Cercueils', en: 'Coffins' }, value: { fr: '6, du carton à la pyramide', en: '6, from cardboard box to pyramid' } },
+      { label: { fr: 'Commandes', en: 'Controls' }, value: { fr: 'Souris et clavier, ou doigts', en: 'Mouse and keyboard, or fingers' } },
+      { label: { fr: 'Langues', en: 'Languages' }, value: { fr: 'Anglais et français, voix en anglais', en: 'English and French, voices in English' } },
+    ],
+    platforms: ['Web'],
+    appCategory: 'GameApplication',
+    links: [{ kind: 'website', url: 'https://pepe.mohamedmelekchtourou.com/', label: 'pepe.mohamedmelekchtourou.com' }],
+    credits: {
+      note: {
+        fr: 'Personnages, décors et textes originaux. Musique arrangée d’après Chopin et Grieg (domaine public), jouée avec des notes enregistrées par les banques ci-dessous. Les bruits viennent de Freesound (CC0). Les voix sont faites avec ElevenLabs.',
+        en: 'Original characters, sets and writing. Music arranged from Chopin and Grieg (public domain), played with notes recorded by the libraries below. Sound effects come from Freesound (CC0). Voices are made with ElevenLabs.',
+      },
+      items: [
+        { title: 'VSCO 2: Community Edition', author: 'Versilian Studios', license: 'CC0 1.0', url: 'https://github.com/sgossner/VSCO-2-CE' },
+        { title: 'VCSL', author: 'Versilian Studios', license: 'CC0 1.0', url: 'https://github.com/sgossner/VCSL' },
+        { title: 'Virtuosity Drums', author: 'Versilian Studios, Karoryfer Samples', license: 'CC0 1.0', url: 'https://github.com/sfzinstruments/virtuosity_drums' },
+      ],
+    },
+  },
+  {
     slug: 'tempora',
     legacyId: '',
     name: 'TEMPORA!',
@@ -1977,7 +2060,7 @@ const raw: Omit<Project, Extra>[] = [
 export const SHELVES: { id: Shelf; slugs: string[] }[] = [
   { id: 'landlord', slugs: ['the-landlord', 'the-landlord-checkin', 'the-landlord-tv', 'the-landlord-team', 'the-landlord-manager', 'the-landlord-owner'] },
   { id: 'clients', slugs: ['bausch-lomb-africa-summit', 'workiversary', 'dr-chami-sofien', 'dar3d-boutique'] },
-  { id: 'player', slugs: ['tempora', 'hang-on-kitty', 'guess-the-flag', 'nightfarer-ledger', 'crimson-keep', 'tesa-fighting-league'] },
+  { id: 'player', slugs: ['grandpa-is-fine', 'tempora', 'hang-on-kitty', 'guess-the-flag', 'nightfarer-ledger', 'crimson-keep', 'tesa-fighting-league'] },
   { id: 'home', slugs: ['botsitter', 'cyber-cv', 'max-muscle-coaching', 'mmcai', 'mousecraft'] },
   { id: 'classics', slugs: ['witch-undo-the-spell', 'eurorent-a-car', 'lost-and-found', 'randev', 'esprit-app', '4in-shield', 'artisan-d-art'] },
 ];
@@ -1994,6 +2077,7 @@ const EXTRA: Record<string, Omit<Project, keyof Omit<Project, Extra> | 'shelf' |
   workiversary: { state: 'private', started: '2026-11', cover: pic('workiversary', 'tv-wordcloud.webp'), genre: g('Jeu live en entreprise', 'Live office game') },
   'dr-chami-sofien': { state: 'live', started: '2026-10', cover: pic('dr-chami-sofien', 'home.webp'), genre: g('Site médical', 'Medical website') },
   'dar3d-boutique': { state: 'ready', started: '2026-07', cover: pic('dar3d-boutique', 'home-dark.webp'), coverPos: '30% center', genre: g('E-commerce 3D', '3D e-commerce') },
+  'grandpa-is-fine': { state: 'live', started: '2026-12', cover: pic('grandpa-is-fine', 'title.webp'), genre: g('Comédie noire 3D', '3D dark comedy') },
   tempora: { state: 'live', started: '2026-12', cover: pic('tempora', 'tempora.webp'), genre: g('Jeu de rythme', 'Rhythm game') },
   'hang-on-kitty': { state: 'live', started: '2026-04', cover: pic('hang-on-kitty', 'title.webp'), genre: g('Jeu d’action 3D', '3D action game') },
   'guess-the-flag': { state: 'live', started: '2026-04', cover: pic('guess-the-flag', 'menu.webp'), genre: g('Quiz de géographie', 'Geography quiz') },
@@ -2045,7 +2129,7 @@ const rowOrder = (a: Project, b: Project) => Number(b.slug === FIRST) - Number(a
 export const games = projects.filter((p) => !p.parent && !p.archived).sort(rowOrder);
 export const classics = projects.filter((p) => !p.parent && p.archived);
 /** Games that are played in the browser: « Jouer en ligne » comes before « Nouvelle partie ». */
-export const playable = (p: Project) => ['tempora', 'hang-on-kitty', 'guess-the-flag', 'cyber-cv'].includes(p.slug);
+export const playable = (p: Project) => ['grandpa-is-fine', 'tempora', 'hang-on-kitty', 'guess-the-flag', 'cyber-cv'].includes(p.slug);
 /** What the button to a project's live site says: what it does there (play, open, preview), never the address. */
 export const liveText = (p: Project, u: { playOnline: string; openSite: string; liveVersion: string }) =>
   playable(p) ? u.playOnline : p.appCategory === 'GameApplication' ? u.openSite : u.liveVersion;
@@ -2057,6 +2141,7 @@ const PITCH: Record<string, T> = {
   workiversary: g('Un quiz live pour fêter les anniversaires pro : les collègues jouent au téléphone, le fêté sur grand écran.', 'A live quiz for work anniversaries: colleagues play on their phones, the honoree on the big screen.'),
   'dr-chami-sofien': g('Le site d’un médecin de visites à domicile : la demande arrive sur Telegram, avec la position du patient.', 'A home-visit doctor’s website: requests land on Telegram with the patient’s location.'),
   'dar3d-boutique': g('La boutique d’un atelier d’impression 3D à Tunis, en trois langues, avec paiement à la livraison.', 'The shop of a 3D printing workshop in Tunis, in three languages, with cash on delivery.'),
+  'grandpa-is-fine': g('Pépé est mort mardi, sa retraite tombe vendredi. À quatre, un membre chacun, on le fait passer pour vivant.', 'Grandpa died on Tuesday, his pension comes in on Friday. Four players, one limb each: keep him looking alive.'),
   tempora: g('Un distributeur vivant, cinquante stages idiots et un seul bouton. Tu es un morse. Puis une cuvette de toilettes.', 'A living vending machine, fifty silly stages and one single button. You are a walrus. Then a toilet.'),
   'hang-on-kitty': g('Un chat en smoking, un fil de laine, et un parrain qui lui envoie toutes les peurs des chats.', 'A cat in a tuxedo, a thread of yarn, and a godfather sending him every fear a cat can have.'),
   'guess-the-flag': g('Drapeaux, capitales et duels sur la vraie Terre en 3D, seul ou à plusieurs avec un code à 4 lettres.', 'Flags, capitals and duels on the real Earth in 3D, solo or with friends using a 4-letter code.'),

@@ -1,0 +1,2 @@
+module.exports = { name: 'docteur-a', o: { show: 'clinic', seed: 51, say: 'cbcbc' }, from: 3.5, len: 9.6, css: require('../style.cjs').bare, each: function () { only('Perfect weight'); }, win: [[7.2, 9.2, 'scale']],
+  cam: function (H, P, t) { const h = soft('h', P('head')), d = soft('d', H('doctor')); return { p: [(h[0] + d[0]) / 2 - .1, 1.5, Math.max(h[2], d[2]) + 2.0], t: [(h[0] + d[0]) / 2, 1.46, (h[2] + d[2]) / 2], fov: 42, cut: 1 }; } };

@@ -71,7 +71,7 @@ The free plan (10,000 characters a month) asks for the « elevenlabs.io » credi
 
 ### Trailers
 
-A game can have a real trailer instead of the screenshot montage (TEMPORA!, Hang On, Kitty!, The Landlord and its five DLC, and
+A game can have a real trailer instead of the screenshot montage (Grandpa Is Fine, TEMPORA!, Hang On, Kitty!, The Landlord and its five DLC, and
 Nightfarer Ledger have one; the DLC share The Landlord's narrator and score): gameplay footage cut to its
 narration and a score, rendered from an edit file, `scripts/trailer/<slug>.json` (shots, voice lines, music edits on
 the bars, level ride, on-screen cards). `python3 scripts/trailer/build.py <slug>` renders at 60 fps
@@ -79,6 +79,8 @@ the bars, level ride, on-screen cards). `python3 scripts/trailer/build.py <slug>
 into the narration manifest; the cinematic then plays it full screen. The footage lives in `previews/footage/`
 (git-ignored, filmed from each app frame by frame on a virtual clock, so every take is a true 60 fps), the score in
 `scripts/voice/scores/`. The clips filmed for a trailer also go on the project's own page (`videos`).
+Grandpa Is Fine's trailer is the real game replayed frame by frame with the film's own cameras, on a march written for it, outside
+build.py: `scripts/trailer/pepe/LISEZ-MOI.md`.
 TEMPORA!'s ad is drawn by the game's own code, picture and sound, outside build.py: `scripts/trailer/tempora/LISEZ-MOI.md`.
 Hang On, Kitty!'s score is written on its pictures and played with GarageBand's recorded instruments:
 `scripts/trailer/music/hang-on-kitty.py`.
