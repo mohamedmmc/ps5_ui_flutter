@@ -29,6 +29,8 @@ const osStats = {
       (function () {
         var d = document.documentElement, p = location.pathname;
         d.classList.add('js');
+        // Inside a screen of the studio (src/studio/screens/system.ts), which has its own way out.
+        if (window !== top) d.classList.add('framed');
         try { if (localStorage.getItem('mmc-sound') === 'off') d.classList.add('muted'); } catch (e) {}
         // « Animations réduites » in Settings: same effect as the system setting.
         try { if (localStorage.getItem('mmc-calm') === '1') d.classList.add('calm'); } catch (e) {}
@@ -54,7 +56,7 @@ const osStats = {
         // so the page never flashes underneath. console.ts / project.ts lift it; the timer is a safety net.
         if (os === 'console') try {
           var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || d.classList.contains('calm');
-          var home = /^\/(fr\/)?(fun\/ps5\/)?$/.test(p);
+          var home = /^\/(fr\/)?fun\/ps5\/$/.test(p);
           if (home && (/[?&]intro=1/.test(location.search) || (!calm && !location.hash && !navigator.webdriver && sessionStorage.getItem('mmc-boot') !== '1'))) d.classList.add('booting');
           var slug = (p.match(/^\/(?:projets|projects)\/([^/]+)\/$/) || [])[1];
           if (slug && !calm && Date.now() - Number(sessionStorage.getItem('mmc-launch') || 0) < 6000 && (JSON.parse(sessionStorage.getItem('mmc-splashed') || '[]') || []).indexOf(slug) < 0) d.classList.add('launching');

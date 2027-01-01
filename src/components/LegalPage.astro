@@ -79,14 +79,14 @@ const mail = person.email;
     <h3>{fr ? 'Ce qui est mesuré' : 'What is measured'}</h3>
     <ul>
       {fr ? (<>
-        <li>l’adresse de la page vue (sans ses paramètres), le système affiché (console, Windows, Mac) et la langue du site ;</li>
+        <li>l’adresse de la page vue (sans ses paramètres), le système affiché (studio, console, Windows, Mac) et la langue du site ;</li>
         <li>le profil choisi à l’accueil (Recruteur, Client, Développeur, Joueur) ;</li>
         <li>le site d’où vous venez (son nom seulement, par exemple « linkedin.com ») et, le cas échéant, le paramètre de campagne du lien (utm) ;</li>
         <li>le fuseau horaire et la langue de votre navigateur, la taille de l’écran, le type d’appareil, le navigateur et son système (déduits de l’en-tête « user-agent », qui n’est pas conservé) ;</li>
         <li>le temps réellement passé sur chaque page : seulement quand elle est à l’écran et que vous l’avez touchée depuis moins d’une minute (ou qu’une vidéo avec le son est en cours) ;</li>
         <li>quelques actions : changer de système, ouvrir un programme dans Windows ou sur le Mac, lancer une bande-annonce, cliquer un lien de contact, un CV ou un lien externe (on note sa destination, pas plus).</li>
       </>) : (<>
-        <li>the address of the page viewed (without its parameters), the system shown (console, Windows, Mac) and the site’s language;</li>
+        <li>the address of the page viewed (without its parameters), the system shown (studio, console, Windows, Mac) and the site’s language;</li>
         <li>the profile picked on the welcome screen (Recruiter, Client, Developer, Player);</li>
         <li>the site you came from (its name only, e.g. “linkedin.com”) and, if any, the link’s campaign parameter (utm);</li>
         <li>your browser’s time zone and language, the screen size, the kind of device, the browser and its system (derived from the “user-agent” header, which is not kept);</li>
@@ -157,9 +157,9 @@ const mail = person.email;
   <section class="legal-sec">
     <h2>5. {fr ? 'Stockage local et préférences' : 'Local storage and preferences'}</h2>
     {fr ? (
-      <p>Le site garde aussi vos préférences dans votre navigateur (stockage local) : le son, les animations réduites, le système choisi, le profil choisi, les bandes-annonces, la progression dans les jeux, les derniers projets ouverts. Ces réglages servent seulement au fonctionnement du site et ne quittent pas votre appareil (seuls le système et le profil choisis figurent dans la mesure d’audience ci-dessus). Vous pouvez les effacer depuis les Réglages ou depuis votre navigateur.</p>
+      <p>Le site garde aussi vos préférences dans votre navigateur (stockage local) : le son, les animations réduites, le profil choisi, les bandes-annonces, la progression dans les jeux, les derniers projets ouverts. Le système choisi (PS5, Windows, Mac) n’est gardé que le temps de l’onglet. Ces réglages servent seulement au fonctionnement du site et ne quittent pas votre appareil (seuls le système et le profil choisis figurent dans la mesure d’audience ci-dessus). Vous pouvez les effacer depuis les Réglages ou depuis votre navigateur.</p>
     ) : (
-      <p>The site also keeps your preferences in your browser (local storage): sound, reduced motion, the system chosen, the profile picked, trailers, your progress in the games, the projects opened last. They only make the site work and never leave your device (only the system and profile picked are part of the audience measurement above). You can clear them in Settings or in your browser.</p>
+      <p>The site also keeps your preferences in your browser (local storage): sound, reduced motion, the profile picked, trailers, your progress in the games, the projects opened last. The system chosen (PS5, Windows, Mac) is only kept for as long as the tab is open. They only make the site work and never leave your device (only the system and profile picked are part of the audience measurement above). You can clear them in Settings or in your browser.</p>
     )}
   </section>
 

@@ -8,7 +8,7 @@ import Icon from './Icon.astro';
 import { t, paths, person, cvOf } from '../i18n';
 import type { Lang } from '../data/projects';
 import photo from '../assets/me/melek.jpg';
-import { WINDOWS, shortName, yearOf } from '../systems/registry';
+import { WINDOWS, homeOf, shortName, yearOf } from '../systems/registry';
 import { MARK } from '../systems/marks';
 
 interface Props { lang: Lang; otherHref: string }
@@ -28,6 +28,11 @@ const mac = { name: shortName('mac', lang), year: yearOf('mac') };
        the boot menu; the Mac goes straight there. Each trip runs through the time tunnel (src/systems/tunnel.ts) and
        restarts on this same page. F8, Power and Settings still open the boot manager. -->
   <div class="os-seg" role="group" aria-label={u.osTravel}>
+    <!-- The site's home, above every system. Inside a screen of the studio, its own way out does this. -->
+    <a class="os-pill os-studio" href={paths.home[lang]} aria-label={u.osStudioTitle} title={u.osStudioTitle}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v10.6H3zM12 16v3.6M7.6 19.8h8.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="os-long">{u.osStudio}</span><span class="os-mid">{u.osStudio}</span>
+    </a>
     <button class="os-pill os-win" type="button" data-os-win aria-haspopup="menu" aria-expanded="false" aria-controls="os-win-menu" aria-label={u.osPillWinTitle} title={u.osPillWinTitle}>
       <Fragment set:html={MARK.xp} />
       <span class="os-long">{u.osPillWin} <i>· {winSpan}</i></span><span class="os-mid">{u.osPillWin}</span><span class="os-short">Win</span>
@@ -59,7 +64,7 @@ const mac = { name: shortName('mac', lang), year: yearOf('mac') };
   <div class="pp" data-pp>
     <button class="pp-btn" type="button" data-pp-btn aria-haspopup="menu" aria-expanded="false" aria-controls="pp-menu" aria-label={`${person.name} · ${u.ppLabel}`}>
       <span class="pp-av"><Image src={photo} width={76} height={76} alt="" format="webp" /><i aria-hidden="true" /></span>
-      <span class="pp-txt"><b>{person.name}</b><small>{u.role} · {u.available}</small></span>
+      <span class="pp-txt"><b>{person.name}</b><small>{u.role}<span class="pp-free"> · {u.available}</span></small></span>
     </button>
     <div class="pp-menu" id="pp-menu" role="menu" aria-label={u.ppLabel} data-pp-menu hidden>
       <div class="pp-head" aria-hidden="true"><b>{person.name}</b><small>{u.role}</small><small class="pp-avail">{u.available}</small></div>
@@ -68,7 +73,7 @@ const mac = { name: shortName('mac', lang), year: yearOf('mac') };
       <a role="menuitem" href={`mailto:${person.email}`}><Icon name="mail" /><span>{u.writeEmail}</span></a>
       <a role="menuitem" href={person.linkedin} target="_blank" rel="noopener me"><Icon name="linkedin" /><span>LinkedIn</span></a>
       <hr />
-      <a role="menuitem" href={`${paths.home[lang]}?intro=users`} data-visitor data-visitors={JSON.stringify(visitors)}><Icon name="restart" /><span>{u.ppVisitor}<small data-visitor-now /></span></a>
+      <a role="menuitem" href={`${homeOf('console', lang)}?intro=users`} data-visitor data-visitors={JSON.stringify(visitors)}><Icon name="restart" /><span>{u.ppVisitor}<small data-visitor-now /></span></a>
     </div>
   </div>
   <span class="clock" data-clock aria-hidden="true" />
@@ -78,6 +83,9 @@ const mac = { name: shortName('mac', lang), year: yearOf('mac') };
   /* The timeline pill's Windows menu (after the Mac's segment, so the divider stays): the versions in the order of time,
      then the boot menu. Like the profile menu. */
   .os-seg { position: relative; }
+  .framed .os-studio { display: none; }
+  .framed .os-seg .os-studio + .os-pill { padding-left: 16px; }
+  .framed .os-seg .os-studio + .os-pill::before { display: none; }
   .os-pill .os-chev { width: 11px; margin-left: -2px; opacity: 0.7; transition: transform 0.2s; }
   .os-pill[aria-expanded='true'] .os-chev { transform: rotate(180deg); }
   .os-menu {

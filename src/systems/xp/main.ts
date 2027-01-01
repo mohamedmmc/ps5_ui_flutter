@@ -5,7 +5,7 @@
 // that project. Loaded by hand (not `import './xp.css'`), so Astro does not hoist it into every console page.
 import xpCss from './xp.css?url';
 import { unlock } from '../../scripts/sound';
-import { pageLang, sessionKey, stat, type SystemId } from '../registry';
+import { homeOf, isFun, pageLang, sessionKey, stat, type SystemId } from '../registry';
 import { logoffDialog, msgbox, shutdownDialog } from './dialogs';
 import { createDesktop } from './desktop';
 import { overrideIcons } from './icons';
@@ -88,6 +88,11 @@ export async function mountXp() {
   const dataP: Promise<XData> = fetch(`/os/${lang}.json`).then((r) => {
     if (!r.ok) throw new Error(`XP data ${r.status}`);
     return r.json();
+  }).then((d: XData) => {
+    // The same data serves every system: « home » is the page of the one that runs here.
+    d.paths.home = homeOf(WIN, lang);
+    d.paths.other = homeOf(WIN, lang === 'fr' ? 'en' : 'fr');
+    return d;
   });
 
   let fullBoot = true;
@@ -297,7 +302,7 @@ export async function mountXp() {
     if (path === L.library) return open('folder:projects');
     if (path === L.media) return open('wmp');
     if (path === L.profile) return open('sysprops');
-    if (path !== L.home && path !== '/' && path !== '/fr/') msgbox(wm, S, { title: 'Windows', text: S.notFound(path), icon: 'error' });
+    if (!isFun(path)) msgbox(wm, S, { title: 'Windows', text: S.notFound(path), icon: 'error' });
   }
 
   // ---------- log off, shut down, restart, lock ----------
@@ -395,7 +400,7 @@ export async function mountXp() {
     if (T?.lock) await T.lock(root, D, S);
     const prof = await logon();
     session(prof, true);
-    const landing = startPath !== D.paths.home && startPath !== '/' && startPath !== '/fr/';
+    const landing = !isFun(startPath);
     afterLogon(prof, landing);
     if (landing) route(startPath);
   } else {

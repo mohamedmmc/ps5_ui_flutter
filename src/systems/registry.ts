@@ -40,6 +40,10 @@ export const yearOf = (id: SystemId) => LIST.find((s) => s.id === id)!.year;
 export const shortName = (id: SystemId, lang: Lang) => LIST.find((s) => s.id === id)!.name[lang].replace(/^Microsoft /, '').replace(/ (Édition MMC|MMC Edition)$/, '');
 /** The system's own home, where it runs alone: /fun/windows-xp/, /fr/fun/windows-xp/. */
 export const homeOf = (id: SystemId, lang: Lang) => `${lang === 'fr' ? '/fr' : ''}/fun/${LIST.find((s) => s.id === id)!.slug}/`;
+/** The page of the « fun » mode where a system runs alone, in either language. */
+export const isFun = (path: string) => /^\/(fr\/)?fun\//.test(path);
+/** The site's own home, above every system: the studio. */
+export const studioHome = (lang: Lang) => (lang === 'fr' ? '/fr/' : '/');
 export const systemAt = (slug: string): SystemId | null => LIST.find((s) => s.slug === slug)?.id ?? null;
 
 export const pageLang = (): Lang => (document.documentElement.lang === 'en' ? 'en' : 'fr');
@@ -76,8 +80,7 @@ export function bootInto(id: SystemId, { path, resume = false, launch = false }:
   // Stay on the same page: XP reopens the window of this address, the console opens this page.
   // ?os= is dropped, or it would force the system we are leaving; so is the console's one-shot ?intro=.
   // A page of the « fun » mode belongs to one system: the next one has its own.
-  const alone = !path && /^\/(fr\/)?fun\//.test(location.pathname);
-  const u = new URL(alone ? homeOf(id, pageLang()) : path ?? location.href, location.href);
+  const u = new URL(isFun(path ?? location.pathname) ? homeOf(id, pageLang()) : path ?? location.href, location.href);
   u.searchParams.delete('os');
   u.searchParams.delete('intro');
   location.href = u.pathname + u.search;

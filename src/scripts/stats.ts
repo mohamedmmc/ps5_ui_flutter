@@ -53,7 +53,8 @@ function start() {
   const alive = () => put('mmc-sess', `${sid}.${Date.now()}`);
   alive();
 
-  const sys = currentSystem();
+  // The studio is above the systems. One of them running inside a screen is a page of its own, and measures itself.
+  const sys = document.documentElement.dataset.page === 'studio' ? 'studio' : currentSystem();
   const lang = document.documentElement.lang === 'en' ? 'en' : 'fr';
   const profile = () => get('mmc-visitor') || undefined;
   let path = location.pathname;
@@ -77,7 +78,7 @@ function start() {
   setInterval(() => {
     const t = performance.now(), dt = Math.min(t - tick, 2000);
     tick = t;
-    if (document.visibilityState === 'visible' && (t - act < IDLE || playing())) acc += dt;
+    if (document.visibilityState === 'visible' && document.activeElement?.tagName !== 'IFRAME' && (t - act < IDLE || playing())) acc += dt;
   }, 1000);
   // the time since the last report, and once per page that the visitor has touched it (what makes a visit count)
   const engaged = () => {

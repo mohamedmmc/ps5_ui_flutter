@@ -3,13 +3,13 @@
 // in the order of time, starts the chosen system.
 import './bootmgr.css';
 import { sfx, tone, unlock } from '../scripts/sound';
-import { SYSTEMS, bootInto, pageLang, type SystemId } from './registry';
+import { SYSTEMS, bootInto, pageLang, stat, studioHome, type SystemId } from './registry';
 
 const TXT = {
   fr: {
     bios: 'MMC Modular BIOS v26.12',
     copy: 'Copyright (C) 2026, Mohamed Melek Chtourou',
-    cpu: 'Processeur principal : Ingénieur Flutter & Node.js',
+    cpu: 'Processeur principal : Développeur full-stack & game dev',
     mem: 'Test mémoire : ',
     projects: 'Détection des projets',
     dlc: (n: number) => `dont ${n} DLC`,
@@ -20,6 +20,7 @@ const TXT = {
     unformatted: 'non formaté',
     current: '(en cours)',
     soonTag: '(bientôt)',
+    studio: 'MMC Studio, l’accueil du portfolio en 3D',
     setup: 'Appuyez sur SUPPR pour entrer dans le SETUP, F8 pour le menu de démarrage',
     choose: 'Choisissez le système d’exploitation à démarrer :',
     help1: 'Utilisez les touches de direction HAUT et BAS pour mettre en surbrillance votre choix.',
@@ -34,7 +35,7 @@ const TXT = {
   en: {
     bios: 'MMC Modular BIOS v26.12',
     copy: 'Copyright (C) 2026, Mohamed Melek Chtourou',
-    cpu: 'Main processor: Flutter & Node.js Engineer',
+    cpu: 'Main processor: Full-stack & game developer',
     mem: 'Memory test: ',
     projects: 'Detecting projects',
     dlc: (n: number) => `incl. ${n} DLC`,
@@ -45,6 +46,7 @@ const TXT = {
     unformatted: 'not formatted',
     current: '(current)',
     soonTag: '(coming soon)',
+    studio: 'MMC Studio, the home of the portfolio in 3D',
     setup: 'Press DEL to enter SETUP, F8 for the boot menu',
     choose: 'Please select the operating system to start:',
     help1: 'Use the up and down arrow keys to move the highlight to your choice.',
@@ -200,7 +202,8 @@ export async function runBootManager(from: SystemId, { skipShutdown = false, onC
   bios.remove();
   const menu = document.createElement('div');
   menu.className = 'bm-menu';
-  const choices = SYSTEMS;
+  // The last line leaves the systems: the home of the site.
+  const choices: { id: SystemId | 'studio'; year: number; name: string; soon?: boolean }[] = [...SYSTEMS.map((s) => ({ ...s, name: s.name[lang] })), { id: 'studio', year: 2027, name: t.studio }];
   let sel = Math.max(0, choices.findIndex((s) => (prefer ? s.id === prefer : s.id !== from) && !s.soon));
   menu.innerHTML = `
     <p class="bm-title"></p>
@@ -227,7 +230,7 @@ export async function runBootManager(from: SystemId, { skipShutdown = false, onC
     b.setAttribute('role', 'option');
     // the year first, like a timeline; the running system says so
     b.innerHTML = `<span class="bm-y">${s.year}</span> `;
-    b.append(s.name[lang] + (s.id === from ? ` ${t.current}` : s.soon ? ` ${t.soonTag}` : ''));
+    b.append(s.name + (s.id === from ? ` ${t.current}` : s.soon ? ` ${t.soonTag}` : ''));
     if (s.id === from) b.classList.add('cur');
     if (s.soon) b.classList.add('soon');
     b.addEventListener('click', () => { sel = i; paint(); go(); });
@@ -283,7 +286,12 @@ export async function runBootManager(from: SystemId, { skipShutdown = false, onC
     window.removeEventListener('keydown', keys, true);
     tone(880, 0.08, { vol: 0.05, type: 'square' });
     menu.classList.add('out');
-    setTimeout(() => bootInto(s.id as SystemId), calm() ? 50 : 420);
+    const { id } = s;
+    setTimeout(() => {
+      if (id !== 'studio') { bootInto(id); return; }
+      stat('switch', id);
+      location.href = studioHome(lang);
+    }, calm() ? 50 : 420);
   }
   function keys(e: KeyboardEvent) {
     if (done || e.metaKey || e.ctrlKey || e.altKey) return;

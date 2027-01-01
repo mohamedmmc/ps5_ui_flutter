@@ -1,5 +1,7 @@
 // /ops/: draws the numbers of deploy/stats/server.mjs (GET /ops/api/summary), for a period and the one before it.
 // Every label goes through textContent or esc(): what visitors' browsers sent never becomes markup.
+import { SYSTEMS, homeOf } from '../systems/registry';
+
 type Row = { k: string; n: number; visitors?: number };
 type Summary = {
   from: number; to: number; tz: string; hourly: boolean; now: number;
@@ -36,9 +38,10 @@ const dur = (ms: number) => {
 
 // ---------------------------------------------------------------- labels
 const names: Record<string, string> = JSON.parse($('#ops-names')?.textContent || '{}');
-const SYS: Record<string, string> = { console: 'Console', xp: 'Windows XP', vista: 'Windows Vista', seven: 'Windows 7', eleven: 'Windows 11', mac: 'macOS Big Sur' };
+const SYS: Record<string, string> = { studio: 'Studio 3D', console: 'Console', xp: 'Windows XP', vista: 'Windows Vista', seven: 'Windows 7', eleven: 'Windows 11', mac: 'macOS Big Sur' };
 const PROFILE: Record<string, string> = { recruiter: 'Recruteur', client: 'Client', dev: 'Développeur', player: 'Joueur', admin: 'Mohamed (mot de passe trouvé)', '': 'Aucun choisi' };
 const PAGES: Record<string, string> = { '/': 'Accueil', '/fr/': 'Accueil', '/library/': 'Bibliothèque', '/bibliotheque/': 'Bibliothèque', '/profile/': 'Profil', '/profil/': 'Profil', '/media/': 'Médias', '/medias/': 'Médias', '/cgu/': 'Conditions d’utilisation', '/terms/': 'Conditions d’utilisation' };
+for (const s of SYSTEMS) for (const lang of ['fr', 'en'] as const) PAGES[homeOf(s.id, lang)] = `Mode fun · ${SYS[s.id]}`;
 const FR_PATHS = /^\/(fr|bibliotheque|profil|medias|cgu|projets)\//;
 const slugOf = (p: string) => p.match(/^\/(?:projets|projects)\/([^/]+)\/$/)?.[1];
 const page = (p: string): [string, string] => {
@@ -49,6 +52,7 @@ const page = (p: string): [string, string] => {
   return [p, ''];
 };
 const APPS: Record<string, string> = {
+  sheet: 'Fiche d’un projet', wallpapers: 'Fonds animés', library: 'Bibliothèque', contact: 'Contact',
   project: 'Fenêtre d’un projet', folder: 'Dossier', computer: 'Poste de travail', drive: 'Disque', viewer: 'Visionneuse d’images', readme: 'Lisez-moi (Bloc-notes)', note: 'Note (Bloc-notes)', notepad: 'Bloc-notes',
   paint: 'Paint', minesweeper: 'Démineur', solitaire: 'Solitaire', pinball: 'Pinball', calc: 'Calculatrice', cmd: 'Invite de commandes', ie: 'Internet Explorer', outlook: 'Outlook Express', msn: 'MSN Messenger',
   chat: 'Messagerie', wmp: 'Lecteur Windows Media', winamp: 'Winamp', wordpad: 'WordPad', control: 'Panneau de configuration', display: 'Affichage', personalize: 'Personnaliser', wallpaper: 'Fond d’écran', saver: 'Écran de veille',

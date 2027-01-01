@@ -16,6 +16,7 @@ import { projects, type Lang } from '../data/projects';
 import { wallpapers, mediaUi, downloadUrl, soundtracks } from '../data/media';
 import { stageMedia } from '../lib/media';
 import { t, paths, person } from '../i18n';
+import { homeOf } from '../systems/registry';
 import photo from '../assets/me/melek.jpg';
 import '../styles/media.css';
 
@@ -25,7 +26,8 @@ const u = t(lang);
 const ui = mediaUi[lang];
 const dl = ui.dl;
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
-const home = paths.home[lang];
+// This page belongs to the console: leaving it goes back there. « Accueil », at the bottom, is the site's own home.
+const home = homeOf('console', lang);
 const isTrailer = (src: string) => src.startsWith('/media/trailer/');
 const tiles = new Map(await Promise.all(projects.map(async (p) => [p.slug, (await stageMedia(p)).tileSmall] as const)));
 // The screen recordings, shelved by game (the trailers have their own shelf).
@@ -232,7 +234,7 @@ const stageData = {
 
 <footer class="foot">
   <span>© {new Date().getFullYear()} {person.name} · {u.footer}</span>
-  <span><a href={paths.media[other]} hreflang={other} lang={other}>{u.otherLang}</a> · <a href={home}>{u.back}</a></span>
+  <span><a href={paths.media[other]} hreflang={other} lang={other}>{u.otherLang}</a> · <a href={paths.home[lang]}>{u.back}</a></span>
 </footer>
 
 <dialog class="lb vbox md-player" data-player aria-label={u.watch}>

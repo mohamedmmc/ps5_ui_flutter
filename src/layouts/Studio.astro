@@ -9,6 +9,7 @@ import Head, { type Props as HeadProps } from '../components/Head.astro';
 import Glyphs from '../studio/Glyphs.astro';
 import { studioData } from '../lib/studio';
 import { TEXTS } from '../studio/texts';
+import { SYSTEMS, homeOf } from '../systems/registry';
 
 const head = Astro.props as HeadProps;
 const { lang } = head;
@@ -17,10 +18,12 @@ const t = TEXTS[lang], d = await studioData(lang), { files, me, systems } = d;
 const pictures = [...files.rooms, files.portrait, d.items[0].art[0], files.walls.work, files.walls.kitty];
 // Nothing in the data can close the script that carries it.
 const data = JSON.stringify(d).replaceAll('<', '\\u003c');
+// The old addresses of the systems: /?os=xp, /?intro=1.
+const homes = Object.fromEntries(SYSTEMS.map((s) => [s.id, homeOf(s.id, lang)]));
 const face = `@font-face{font-family:Outfit;src:url(${files.font}) format("woff2");font-weight:100 900;font-display:swap}`;
 ---
 <!doctype html>
-<html lang={lang} data-lang={lang}>
+<html lang={lang} data-lang={lang} data-page="studio" data-homes={JSON.stringify(homes)}>
   <head>
     <Head {...head} />
     <link rel="preload" as="font" type="font/woff2" href={files.font} crossorigin />
@@ -28,11 +31,16 @@ const face = `@font-face{font-family:Outfit;src:url(${files.font}) format("woff2
     {pictures.map((src) => <link rel="preload" as="image" href={src} />)}
     <style is:inline set:html={face}></style>
     <script is:inline>
-      document.documentElement.classList.add('js');
-      // A system inside a screen has come back to this page: that is the way out of the screen, not a studio in the studio.
-      if (window !== top) try { parent.dispatchEvent(new Event('mmc-studio')); } catch (e) {}
-      // A system is only chosen for the time it is open.
-      else try { sessionStorage.removeItem('mmc-os'); } catch (e) {}
+      (function () {
+        var d = document.documentElement, old = /[?&](?:os=(\w+)|intro=)/.exec(location.search), home;
+        d.classList.add('js');
+        // A system inside a screen has come back to this page: that is the way out of the screen, not a studio in the studio.
+        if (window !== top) try { parent.dispatchEvent(new Event('mmc-studio')); window.stop(); return; } catch (e) {}
+        // The systems were at this address until 2027: an old link still opens the one it names.
+        if (old && (home = JSON.parse(d.dataset.homes)[old[1] || 'console'])) location.replace(home + (old[1] ? '' : location.search));
+        // A system is only chosen for the time it is open.
+        try { sessionStorage.removeItem('mmc-os'); localStorage.removeItem('mmc-os'); } catch (e) {}
+      })();
     </script>
   </head>
   <body>
@@ -152,8 +160,8 @@ const face = `@font-face{font-family:Outfit;src:url(${files.font}) format("woff2
 
     <script type="application/json" id="studio-data" is:inline set:html={data}></script>
     <script>
-      import '../studio/main';
       import '../scripts/stats';
+      import '../studio/main';
     </script>
   </body>
 </html>

@@ -12,6 +12,7 @@ import SettingsPanel from './SettingsPanel.astro';
 import { projects, games, dlcOf, type Lang } from '../data/projects';
 import { wallpapers } from '../data/media';
 import { t, paths, person, cvOf } from '../i18n';
+import { homeOf } from '../systems/registry';
 import { stageMedia } from '../lib/media';
 import photo from '../assets/me/melek.jpg';
 
@@ -19,7 +20,8 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const u = t(lang);
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
-const home = paths.home[lang];
+// This page belongs to the console: leaving it goes back there. « Accueil », at the bottom, is the site's own home.
+const home = homeOf('console', lang);
 const media = new Map(await Promise.all(games.map(async (p) => [p.slug, await stageMedia(p)] as const)));
 // The cover: one of Mohamed's animated wallpapers (Médias), the light phone cut; its still frame without motion.
 const cover = wallpapers.find((w) => w.id === 'graphite') ?? wallpapers[0];

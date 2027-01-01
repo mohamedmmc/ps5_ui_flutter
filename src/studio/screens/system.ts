@@ -7,7 +7,7 @@ import { tone } from '../core/sound';
 import { LAPTOP, MONITOR } from './canvases';
 import { inside, staying, visiting, type Door } from './portal';
 import { invalidate } from '../scene/stage';
-import type { SystemId } from '../../systems/registry';
+import { stat, type SystemId } from '../../systems/registry';
 
 const box = $('#source'), dark = $('#tunnel'), face = $('#inputSignal'), tv = $('#tv'), osd = $('#osd'), back = $('#desk'), way = $('#wayBack');
 type Run = { id: SystemId; frame: HTMLIFrameElement | null; answer: 'live' | 'none' | null; switched: boolean; launched: boolean; timeout: number };
@@ -52,6 +52,7 @@ function follow(r: Run, doc: Document | null) {
   if (at.v === 'system') swap({ ...at, id: now });
 }
 function launch(r: Run) {
+  stat('switch', r.id);
   const frame = el('iframe', { title: card(r.id).name, allow: 'fullscreen; autoplay; gamepad' });
   r.frame = frame;
   r.launched = true;

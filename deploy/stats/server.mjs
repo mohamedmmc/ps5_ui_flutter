@@ -55,7 +55,7 @@ function parseUa(ua, touch) {
 }
 
 // ---------------------------------------------------------------- validation (nothing free-form gets stored)
-const SYS = new Set(['console', 'xp', 'vista', 'seven', 'eleven', 'mac']);
+const SYS = new Set(['studio', 'console', 'xp', 'vista', 'seven', 'eleven', 'mac']);
 const PROFILES = new Set(['recruiter', 'client', 'dev', 'player', 'admin']);
 const NAMES = new Set(['switch', 'open', 'profile', 'out', 'play']);
 const ID = /^[a-z0-9]{8,24}$/;

@@ -9,12 +9,14 @@ import SettingsPanel from './SettingsPanel.astro';
 import Jaquette, { type Size } from './Jaquette.astro';
 import { SHELVES, shelfOf, type Lang, type Project } from '../data/projects';
 import { t, paths, person } from '../i18n';
+import { homeOf } from '../systems/registry';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const u = t(lang);
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
-const home = paths.home[lang];
+// This page belongs to the console: leaving it goes back there. « Accueil », at the bottom, is the site's own home.
+const home = homeOf('console', lang);
 // Anchors stay the same in both languages (#classiques was already shared).
 const anchor = { landlord: 'the-landlord', clients: 'clients', player: 'joueur', home: 'maison', classics: 'classiques' } as const;
 const shelves = SHELVES.map((s) => ({ id: s.id, list: shelfOf(s.id), label: u.shelves[s.id] }));
@@ -52,7 +54,7 @@ const sizeOf = (p: Project, k: number): Size => {
 
 <footer class="foot">
   <span>© {new Date().getFullYear()} {person.name} · {u.footer}</span>
-  <span><a href={paths.library[other]} hreflang={other} lang={other}>{u.otherLang}</a> · <a href={home}>{u.back}</a></span>
+  <span><a href={paths.library[other]} hreflang={other} lang={other}>{u.otherLang}</a> · <a href={paths.home[lang]}>{u.back}</a></span>
 </footer>
 <BottomTabs lang={lang} active="library" />
 <QuickMenu lang={lang} otherHref={paths.library[other]} />

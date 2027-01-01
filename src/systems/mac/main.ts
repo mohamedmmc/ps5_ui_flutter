@@ -7,7 +7,7 @@
 import macCss from './mac.css?url';
 import { isMuted, noise, setVolume, tone, unlock } from '../../scripts/sound';
 import { macSnd, preloadChime } from './sounds';
-import { bootInto, pageLang, stat, yearOf, SYSTEMS, type SystemId } from '../registry';
+import { bootInto, homeOf, pageLang, stat, yearOf, SYSTEMS, type SystemId } from '../registry';
 import { openCompose, openContacts, openFinder, openMail, openPreview, openProject, quickLook } from './apps';
 import { openPhotos, openTv } from './media';
 import { accentOf, openAbout, openParallels, openPrefs, openRemotePlay } from './prefs';
@@ -74,6 +74,11 @@ export async function mountMac() {
   const dataP: Promise<XData> = fetch(`/os/${lang}.json`).then((r) => {
     if (!r.ok) throw new Error(`Mac data ${r.status}`);
     return r.json();
+  }).then((d: XData) => {
+    // The same data serves every system: « home » is the page of the one that runs here.
+    d.paths.home = homeOf('mac', lang);
+    d.paths.other = homeOf('mac', lang === 'fr' ? 'en' : 'fr');
+    return d;
   });
   // a full start the first time in this tab (or when asked), the login alone after a change of language
   let full = true, relogin = false;

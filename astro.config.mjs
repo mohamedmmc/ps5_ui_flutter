@@ -73,10 +73,12 @@ export default defineConfig({
   site: 'https://mohamedmelekchtourou.com',
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
-  // The Trophies screen is gone: its old addresses land on the console.
+  // The Trophies screen is gone: its old addresses land on the home. The « fun » mode is a menu of the studio, not a page.
   redirects: {
     '/trophees': '/fr/',
     '/trophies': '/',
+    '/fun': '/',
+    '/fr/fun': '/fr/',
   },
   i18n: {
     defaultLocale: 'en',
@@ -86,7 +88,7 @@ export default defineConfig({
   integrations: [
     cspHashes(),
     sitemap({
-      filter: (page) => !page.includes('/404') && !page.includes('/ops/'),
+      filter: (page) => !page.includes('/404') && !page.includes('/ops/') && !page.includes('/fun/'),
       changefreq: 'monthly',
       serialize(item) {
         const u = new URL(item.url);

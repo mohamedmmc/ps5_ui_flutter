@@ -13,6 +13,7 @@ import SettingsPanel from './SettingsPanel.astro';
 import Jaquette, { type Size } from './Jaquette.astro';
 import { projects, games, classics, dlcOf, parentOf, playable, liveText as liveTextOf, type Lang, type Project } from '../data/projects';
 import { t, paths, person, cvOf } from '../i18n';
+import { homeOf } from '../systems/registry';
 import { stageMedia, responsive, fixed, showShape } from '../lib/media';
 import { byLayer } from '../lib/stack';
 import { blocksOf } from '../lib/formats';
@@ -51,7 +52,8 @@ const next = order[(at + 1) % order.length];
 const others = await Promise.all(
   projects.filter((x) => x.slug !== p.slug).map(async (x) => ({ x, icon: (await stageMedia(x)).tileSmall })),
 );
-const home = paths.home[lang];
+// This page belongs to the console: leaving it goes back there. « Accueil », at the bottom, is the site's own home.
+const home = homeOf('console', lang);
 // The real thing, when it is online: a game is played there, an app is opened there. The button says what it does,
 // never the address.
 const live = p.links.find((l) => l.kind === 'website');
@@ -384,7 +386,7 @@ const cine = {
 </main>
 <footer class="foot">
   <span>© {new Date().getFullYear()} {person.name} · {u.footer}</span>
-  <span><a href={paths.project(other, p.slug)} hreflang={other} lang={other}>{u.otherLang}</a> · <a href={home}>{u.back}</a></span>
+  <span><a href={paths.project(other, p.slug)} hreflang={other} lang={other}>{u.otherLang}</a> · <a href={paths.home[lang]}>{u.back}</a></span>
 </footer>
 
 <button class="chhud" type="button" data-chhud aria-label={u.pauseOpen} tabindex="-1"><span data-chhud-n /><b data-chhud-t>{p.name}</b><Icon name="pause" /></button>

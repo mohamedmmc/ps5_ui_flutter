@@ -134,11 +134,14 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .pp-menu a:hover svg, .pp-menu a:focus-visible svg, .pp-menu a:hover small, .pp-menu a:focus-visible small { color: #0a0c12; }
 .pp-menu hr { border: 0; height: 1px; background: rgba(255, 255, 255, 0.1); margin: 6px 8px; }
 
-/* Room in the bar, widest first: the switch keeps its full label from 1600 px; the profile pill shows the name and
-   role from 1440 px, the photo alone below; the language and sound stay down to 1200 px, then (like the clock)
+/* Room in the bar, widest first: the switch keeps its full label from 1800 px; the profile pill shows the name and
+   role from 1600 px (1520 inside the studio, where the bar has no « Studio »), the photo alone below; the language and sound stay down to 1200 px, then (like the clock)
    they leave for Settings and the quick menu. */
-@media (max-width: 1599px) { .os-pill .os-long { display: none; } .os-pill .os-mid { display: inline; } }
-@media (max-width: 1439px) { .pp-txt { display: none; } .pp-btn { padding: 0; width: 50px; justify-content: center; background: none; box-shadow: none; } }
+@media (max-width: 1799px) { .os-pill .os-long { display: none; } .os-pill .os-mid { display: inline; } }
+@media (max-width: 1899px) { .pp-free { display: none; } }
+@media (max-width: 1599px) { html:not(.framed) .pp-txt { display: none; } html:not(.framed) .pp-btn { padding: 0; width: 50px; justify-content: center; background: none; box-shadow: none; } }
+@media (max-width: 1519px) { .framed .pp-txt { display: none; } .framed .pp-btn { padding: 0; width: 50px; justify-content: center; background: none; box-shadow: none; } }
+@media (max-width: 1365px) { .os-studio .os-mid { display: none; } .os-pill.os-studio { padding-right: 12px; } }
 @media (max-width: 1199px) { .tools .snd, .tools a.tool[hreflang] { display: none; } .os-pill { padding: 0 12px 0 10px; gap: 6px; } .os-seg .os-pill + .os-pill { padding-left: 10px; } .os-pill .os-mid { display: none; } .os-pill .os-short { display: inline; } .tools .clock { display: none; } .tab { font-size: 19px; padding: 6px 11px; } }
 @media (max-width: 960px) {
   .os-pill { height: 36px; }
@@ -150,6 +153,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
   .pp-menu { right: auto; left: 0; transform-origin: top left; width: min(290px, calc(100vw - 2 * var(--pad))); }
 }
 @media (max-width: 480px) { .tools { gap: 4px; } }
+@media (max-width: 400px) { .os-pill .os-short { display: none; } }
 
 /* Phones: the four tabs in a bar fixed at the bottom, within thumb reach, above the home indicator. */
 .btabs { display: none; }

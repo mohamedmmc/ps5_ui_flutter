@@ -1,13 +1,11 @@
 ---
+// The home of the site: the studio, a desk in 3D. The systems (PS5, Windows, macOS) are the « fun » mode, under /fr/fun/.
 import { getImage } from 'astro:assets';
-import Base from '../../layouts/Base.astro';
-import Console from '../../components/Console.astro';
+import Studio from '../../layouts/Studio.astro';
 import { t } from '../../i18n';
 import { homeLd, ogPath } from '../../lib/seo';
 import photo from '../../assets/me/melek.jpg';
 const u = t('fr');
 const img = await getImage({ src: photo, width: 600, format: 'jpeg' });
 ---
-<Base lang="fr" title={u.homeTitle} description={u.homeDesc} path="/fr/" altPath="/" ogImage={ogPath('home-fr')} ogType="profile" jsonLd={homeLd('fr', img.src)} bodyClass="home">
-  <Console lang="fr" />
-</Base>
+<Studio lang="fr" title={u.homeTitle} description={u.homeDesc} path="/fr/" altPath="/" ogImage={ogPath('home-fr')} ogType="profile" jsonLd={homeLd('fr', img.src)} />
