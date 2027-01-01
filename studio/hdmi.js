@@ -1,0 +1,189 @@
+// The portfolio build ships beside /studio/ on the preview server. Both pages keep their own controls.
+const localBase='http://127.0.0.1:63454',publicBase='https://mohamedmelekchtourou.com';
+const hosted=location.pathname.startsWith('/studio/')&&location.protocol.startsWith('http');
+const base=hosted?location.origin:localBase;
+let available=hosted;
+if(!hosted){
+ const ping=new Image();
+ ping.onload=()=>available=true;
+ ping.src=base+'/favicon-32.png'
+}
+const contentURL=pathname=>(available?base:publicBase)+pathname;
+const source=$('#source'),signalScreen=$('#inputSignal'),tv=$('#tv'),desk=$('#desk'),mask=$('#tunnel');
+let signal=null;
+const easeInOut=t=>t*t*(3-2*t);
+const blend=(a,b,t)=>a+(b-a)*t;
+const phase=(t,lo,hi)=>easeInOut(clamp((t-lo)/(hi-lo)));
+// Exact four-corner projection of a browser surface onto the 3D display.
+function displayMatrix(points,W,H){
+ const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=points;
+ const dx=x0-x1+x2-x3,dy=y0-y1+y2-y3;
+ const a=x1-x2,b=x3-x2,c=y1-y2,d=y3-y2,det=a*d-b*c;
+ if(Math.abs(det)<.1)return 'none';
+ const g=(dx*d-b*dy)/det,h=(a*dy-dx*c)/det;
+ return 'matrix3d('+[(x1*(1+g)-x0)/W,(y1*(1+g)-y0)/W,0,g/W,
+   (x3*(1+h)-x0)/H,(y3*(1+h)-y0)/H,0,h/H,0,0,1,0,x0,y0,0,1].join(',')+')'
+}
+function driveHDMI(normal,ar,flat,now){
+ const s=signal;
+ let t=s.moving?clamp((now-s.at)/s.duration):1;
+ if(s.back)t=s.from*(1-t);
+ s.t=t;
+ const k=phase(t,.155,.994),morph=phase(t,.635,.999);
+ let camera=normal;
+ if(!flat&&k>0){
+  const [eye,at,lens]=D.cams[0],x=view.x+view.px,z=view.z+view.pz;
+  const from=[x,eye[1]+view.zoom*3.44+.032*x*x,eye[2]+z];
+  const look=[x*.137,at[1],at[2]+z*.075];
+  const mix=(a,b)=>a.map((v,j)=>blend(v,b[j],k));
+  camera=matrix(mix(from,[-1.383,-4.849,2.89]),mix(look,[-1.91,.936,2.871]),blend(lens*(1+view.zoom*.07),46,k),ar)
+ }
+ const bounds=frm.getBoundingClientRect(),W=source.clientWidth,H=source.clientHeight;
+ const dest=[[0,0],[W,0],[W,H],[0,H]];
+ const points=D.planes[0].slice().reverse().map((pt,i)=>{
+  const [x,y]=project(camera,pt);
+  return [blend(bounds.left+x*bounds.width,dest[i][0],morph),blend(bounds.top+y*bounds.height,dest[i][1],morph)]
+ });
+ mask.style.opacity=String(phase(t,.29,.92));
+ // Keep the receiver in its final responsive layout. Counter the letterboxing
+ // during the approach so the boot logo and HDMI badge stay circular.
+ const w=(points[1][0]+points[2][0]-points[0][0]-points[3][0])*.5;
+ const h=(points[2][1]+points[3][1]-points[0][1]-points[1][1])*.5;
+ const ratio=Math.max(.15,w*H/(h*W));
+ const y=Math.max(1,ratio),x=Math.max(1,1/ratio);
+ tv.style.transform=morph===1?'none':'scale('+x+','+y+')';
+ $('#osd').style.transform='scaleY('+ratio+')';
+ signalScreen.style.transform=morph===1?'none':displayMatrix(points,W,H);
+ if(!s.back){
+  if(!s.switched&&(t>.14||s.quick)){s.switched=true;changeInput(2);tone(544)}
+  if(!s.launched&&(t>.213||s.quick)){s.launched=true;startReceiver(s)}
+  source.classList.toggle('clean',t>.499||s.quick);
+  if(t>=1&&s.moving){
+   s.moving=false;source.classList.add('active');s.receiver?.focus({preventScroll:true})
+  }
+ }else if(t<=0){
+  tv.replaceChildren();source.hidden=true;source.className='';signal=null;area.inert=false;
+  $('.ps').focus({preventScroll:true});invalidate()
+ }
+ return camera
+}
+function changeInput(channel){
+ $('#osd b').textContent=channel;$('#osd small').textContent=channel===2?'PS5':'MacBook Pro';
+ source.classList.toggle('switched',channel===2)
+}
+function startReceiver(s){
+ const dest='/fr/?os=console&intro=1';
+ const offline=()=>{
+  if(signal!==s||s.back)return;
+  tv.innerHTML='<div class="bridge">'+icon('orbit')+'MMC<a href="'+publicBase+dest+'">Ouvrir la console '+icon('arr')+'</a></div>';
+  if(!available)s.navigate=setTimeout(()=>{if(signal===s&&!s.back)location.assign(publicBase+dest)},s.quick?400:2460)
+ };
+ if(!available){offline();return}
+ const receiver=el('iframe');s.receiver=receiver;receiver.title='Console MMC · PS5';
+ receiver.allow='fullscreen; autoplay; gamepad';receiver.allowFullscreen=true;
+ receiver.onload=()=>{
+  if(signal!==s||s.back)return;
+  clearTimeout(s.timeout);
+  receiver.classList.add('live');
+  if(!s.moving)receiver.focus({preventScroll:true});
+  const doc=receiver.contentDocument;
+  if(!doc)return;
+  doc.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&e.shiftKey){e.stopImmediatePropagation();e.preventDefault();leaveConsole()}
+  },true)
+ };
+ receiver.onerror=offline;
+ s.timeout=setTimeout(offline,11000);
+ receiver.src=base+dest;tv.replaceChildren(receiver)
+}
+function playConsole(){
+ if(signal||!paintDriver)return;
+ stopPreview();
+ closeMenu();tip.hidden=true;active=-1;intro=0;pointers.clear();Object.assign(go,view);
+ signal={moving:true,at:performance.now(),duration:reduced.matches?1:3220,quick:reduced.matches,t:0};
+ source.hidden=false;source.className='';changeInput(1);
+ tv.style.opacity='0';tv.style.transition='opacity .19s';tv.replaceChildren();
+ area.inert=true;area.classList.add('engaged');
+ desk.focus({preventScroll:true});tone(292);invalidate();
+ const ref=signal;requestAnimationFrame(()=>{if(signal===ref&&!ref.back)tv.style.opacity=1})
+}
+function leaveConsole(){
+ if(!signal||signal.back)return;
+ const s=signal;
+ clearTimeout(s.timeout);clearTimeout(s.navigate);s.back=true;s.from=s.t;s.at=performance.now();
+ s.duration=reduced.matches?1:Math.max(250,1390*s.t);s.moving=true;
+ source.classList.remove('active','clean');changeInput(1);
+ tv.style.transition='opacity .38s';tv.style.opacity='0';
+ s.receiver?.contentDocument?.querySelectorAll('video,audio').forEach(v=>v.pause());
+ area.classList.remove('engaged');desk.focus({preventScroll:true});tone(368);invalidate()
+}
+$('.ps').onclick=playConsole;desk.onclick=leaveConsole;
+window.addEventListener('keydown',e=>{if(signal&&e.key==='Escape')leaveConsole()});
+// A single, short, muted clip can take over HDMI 1 while the pointer rests on an app.
+let previewTimer=0,reel=null;
+function stopPreview(restore=true){
+ clearTimeout(previewTimer);
+ if(!reel)return;
+ const r=reel;reel=null;
+ cancelAnimationFrame(r.raf);
+ r.video.pause();r.video.removeAttribute('src');r.video.load();
+ if(restore&&r.art&&r.token===photoToken){
+  screens[0].getContext('2d').drawImage(r.art,0,0);
+  paintDriver?.screen(0);invalidate()
+ }
+}
+function cuePreview(i){
+ stopPreview();
+ const p=D.items[i];
+ if(!hosted||!p.video.length||reduced.matches||navigator.connection?.saveData)return;
+ previewTimer=setTimeout(async()=>{
+  if(signal||panel.open||document.hidden||!paintDriver||pointers.size)return;
+  const media=p.video[({0:2,1:2,2:2,3:1,4:1,5:1,13:1,17:1,22:3,23:2,24:1,27:2})[i]??0];
+  if(!media)return;
+  const video=el('video'),token=photoToken;
+  const r=reel={video,token,raf:0};
+  video.muted=true;video.playsInline=true;video.preload='auto';video.src=contentURL(media.url);
+  video.onerror=()=>{if(reel===r)stopPreview()};
+  try{
+   await video.play();
+   if(r!==reel||token!==photoToken){if(reel===r)stopPreview();return}
+   const art=r.art=el('canvas');art.width=1440;art.height=810;
+   art.getContext('2d').drawImage(screens[0],0,0);
+   const c=screens[0].getContext('2d');
+   let previous=-1;
+   const render=()=>{
+    if(r!==reel)return;
+    if(panel.open||signal||token!==photoToken||document.hidden||video.ended||video.currentTime>=10){stopPreview();return}
+    const t=video.currentTime;
+    if(t-previous>=1/23&&video.readyState>=2){
+     previous=t;
+     const w=video.videoWidth,h=video.videoHeight;
+     const tall=w<h;
+     const scale=tall?744/h:Math.min(1440/w,810/h);
+     const W=w*scale,H=h*scale;
+     c.save();
+     c.drawImage(art,0,0);c.globalAlpha=clamp(Math.min(t*2.6,(10-t)*2.6));
+     if(tall){
+      c.fillStyle='#131321';c.fillRect(750,0,696,810);glow(c,1084,425,498,p.accent+'6f');
+      round(c,1090-W/2-9,24,W+18,H+18,46,'#111219','#cecedf',4);
+      c.beginPath();c.roundRect(1090-W/2,33,W,H,37);c.clip();
+      c.drawImage(video,1090-W/2,33,W,H)
+     }else{
+      c.fillStyle='#060718';c.fillRect(0,0,1440,810);
+      c.drawImage(video,(1440-W)/2,(810-H)/2,W,H);
+      c.fillStyle=gradient(c,0,585,0,810,'#04051200','#040512f1');c.fillRect(0,585,1440,225);
+      label(c,p.n,60,742,59,'#fff',555,-1.4);arrow(c,1320,692,45,'#fff');
+      round(c,0,801,1440*t/10,9,3,p.accent)
+     }
+     c.restore();paintDriver.screen(0);invalidate()
+    }
+    r.raf=requestAnimationFrame(render)
+   };
+   render()
+  }catch{if(reel===r)stopPreview()}
+ },730)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview()});
+
+
+launchStudio()

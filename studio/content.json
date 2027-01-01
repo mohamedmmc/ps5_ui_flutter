@@ -1,0 +1,178 @@
+{
+ "items": [
+  {
+   "n": "The Landlord",
+   "year": 2024,
+   "desc": "Un voyageur réserve une villa, paie et échange avec son hôte. La plateforme compte plus de 146 000 utilisateurs actifs.",
+   "tech": "Flutter · Node.js · MySQL"
+  },
+  {
+   "n": "The Landlord Check-in",
+   "year": 2026,
+   "desc": "Avant de partir, le voyageur signe le contrat sur son téléphone. Les instructions d’accès se débloquent à la signature.",
+   "tech": "Symfony · PHP · MySQL"
+  },
+  {
+   "n": "The Landlord TV",
+   "year": 2026,
+   "desc": "À son arrivée, la télévision l’accueille par son nom. Un problème dans la villa ? Deux clics envoient un ticket au gérant.",
+   "tech": "Kotlin · Compose for TV"
+  },
+  {
+   "n": "The Landlord Manager",
+   "year": 2026,
+   "desc": "Le gérant retrouve les demandes de la villa au milieu du planning des arrivées, des réservations et des ménages.",
+   "tech": "Laravel · React · PHP"
+  },
+  {
+   "n": "The Landlord Team",
+   "year": 2026,
+   "desc": "Au départ du voyageur, l’équipe suit sa tournée pièce par pièce, photos et mémos vocaux à l’appui.",
+   "tech": "Flutter · Dart · Riverpod"
+  },
+  {
+   "n": "The Landlord Owner",
+   "year": 2026,
+   "desc": "Le propriétaire retrouve ses réservations, ses dépenses et son revenu net dans un portail bilingue.",
+   "tech": "Laravel · Blade · Livewire"
+  },
+  {
+   "n": "Witch: Undo the Spell",
+   "year": 2019,
+   "desc": "En 2019, un premier village à libérer en C. Trois niveaux à parcourir en solo ou à deux sur le même écran.",
+   "tech": "C · SDL 1.2"
+  },
+  {
+   "n": "EuroRent A Car",
+   "year": 2020,
+   "desc": "Un site de location de voitures avec trois espaces pour réserver, facturer et gérer les véhicules.",
+   "tech": "PHP · MySQL"
+  },
+  {
+   "n": "Lost & Found",
+   "year": 2022,
+   "desc": "Une application pour signaler les objets perdus et retrouvés, publiée sur trois boutiques mobiles.",
+   "tech": "Swift · Kotlin · Node.js"
+  },
+  {
+   "n": "Randev",
+   "year": 2022,
+   "desc": "En deux mois, une application pour trouver un commerçant sur la carte et réserver un créneau.",
+   "tech": "Flutter · Spring Boot · GraphQL"
+  },
+  {
+   "n": "Esprit App",
+   "year": 2022,
+   "desc": "Pendant son premier stage, Melek a adapté les maquettes de l’application du campus aux différentes tailles d’iPhone.",
+   "tech": "Swift · Auto Layout"
+  },
+  {
+   "n": "4IN Shield",
+   "year": 2023,
+   "desc": "Un prototype iOS réalisé en quatre jours pour réunir les appareils et les réseaux sociaux de la famille.",
+   "tech": "Swift · UIKit"
+  },
+  {
+   "n": "Artisan d'Art",
+   "year": 2023,
+   "desc": "Une place de marché pour les artisans, livrée à l’Orange Digital Center avec plus de 60 points d’accès à l’API.",
+   "tech": "SwiftUI · React · Node.js"
+  },
+  {
+   "n": "Botsitter",
+   "year": 2026,
+   "desc": "Bip travaille dans un coin du Mac. Il tape quand Claude Code travaille et lève la main quand il a besoin de toi.",
+   "tech": "Swift · SceneKit · Metal"
+  },
+  {
+   "n": "MMCAI",
+   "year": 2026,
+   "desc": "Un assistant personnel pilotable à la voix depuis le bureau ou par Telegram, connecté à 55 outils.",
+   "tech": "TypeScript · Node.js · Hono"
+  },
+  {
+   "n": "MouseCraft",
+   "year": 2026,
+   "desc": "Sur Mac, la souris et le pavé tactile ont enfin chacun leur sens de défilement. Les boutons donnent accès à 21 actions.",
+   "tech": "Swift · SwiftUI · AppKit"
+  },
+  {
+   "n": "Cyber CV",
+   "year": 2026,
+   "desc": "L’ancien portfolio démarre sur un faux BIOS. La touche « / » révèle un terminal avec plus de 60 commandes et un jeu de piste.",
+   "tech": "JavaScript · HTML · CSS"
+  },
+  {
+   "n": "Max Muscle Coaching",
+   "year": 2025,
+   "desc": "Une application de coaching qui adapte le planning et garde le détail de chaque série.",
+   "tech": "Flutter · GetX · Node.js"
+  },
+  {
+   "n": "Dar3D Boutique",
+   "year": 2026,
+   "desc": "À L’Aouina, un atelier reçoit des commandes d’impression 3D à partir d’un croquis ou d’un fichier STL. Le catalogue existe en trois langues.",
+   "tech": "Node.js · Prisma · Three.js"
+  },
+  {
+   "n": "Africa Summit 2026",
+   "year": 2026,
+   "desc": "Pour un congrès d’ophtalmologie à Paris La Défense, les participants retrouvent leur badge et posent leurs questions en ligne.",
+   "tech": "Next.js · TypeScript · React"
+  },
+  {
+   "n": "Workiversary",
+   "year": 2026,
+   "desc": "Trente collègues répondent en direct sur leur téléphone pour célébrer un anniversaire professionnel.",
+   "tech": "TypeScript · React · Vite"
+  },
+  {
+   "n": "Dr Chami Sofien",
+   "year": 2026,
+   "desc": "À Ariana, une demande de visite à domicile passe directement du site trilingue au Telegram du médecin.",
+   "tech": "Next.js · React · TypeScript"
+  },
+  {
+   "n": "TEMPORA!",
+   "year": 2026,
+   "desc": "Chaque canette cache un défi de rythme. Il y en a cinquante et tu n’as qu’un bouton pour garder la cadence.",
+   "tech": "JavaScript · Canvas · Web Audio"
+  },
+  {
+   "n": "Grandpa Is Fine",
+   "year": 2026,
+   "desc": "Quatre joueurs, un grand-père et un rendez-vous à la banque. Chacun contrôle une partie du corps de Pépé.",
+   "tech": "Three.js · Rapier · WebSocket"
+  },
+  {
+   "n": "Hang On, Kitty!",
+   "year": 2026,
+   "desc": "Un chat en smoking se balance au bout d’un fil de laine au-dessus de la ville. Dix chapitres pour affronter ses peurs.",
+   "tech": "TypeScript · Three.js · WebGL"
+  },
+  {
+   "n": "Crimson Keep",
+   "year": 2026,
+   "desc": "De la crypte au donjon, explore un château et rencontre ses sept habitants. Même les sons et les décors sont générés par le code.",
+   "tech": "Three.js · GLSL · Web Audio"
+  },
+  {
+   "n": "Atlas · Guess the Flag",
+   "year": 2026,
+   "desc": "Un globe en 3D ouvre quatre modes de jeu sur téléphone. Jusqu’à huit joueurs peuvent partager une salle.",
+   "tech": "JavaScript · HTML · CSS"
+  },
+  {
+   "n": "Nightfarer Ledger",
+   "year": 2026,
+   "desc": "Le navigateur lit les captures de fin de partie et reconstitue le journal des expéditions dans Nightreign.",
+   "tech": "TypeScript · React · Vite"
+  },
+  {
+   "n": "TFGC",
+   "year": 2023,
+   "desc": "Tournois, inscriptions et classement de la communauté tunisienne des jeux de combat. Melek y a aussi décroché le bronze sur SF6 en 2024.",
+   "tech": "Next.js · React · TypeScript"
+  }
+ ]
+}
