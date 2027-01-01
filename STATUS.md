@@ -25,7 +25,7 @@ The Flutter version was removed on 2026-12-04. Its full source, including the Ap
 0. Try the studio on a real phone (only checked in an emulated one).
 1. The design CV (`public/contactform/`): its emoji icons show as empty boxes in the PDF itself (its fonts have no emoji), so it is worth regenerating.
 2. A trailer for the active projects that have none yet (README, Narration).
-3. Submit the sitemap in Google Search Console.
+3. Google: the sitemap is submitted in Search Console (24 Dec 2026). Ask for a new visit of `/` and `/fr/` there (it still shows the titles of 22 December), link to the portfolio from the games' sites and Nightfarer Ledger, and decide what the old `cyber-cv.` becomes.
 4. Re-record the early mobile clips at 2× (Dar3D, Dr Chami and TFGC still have one that is 390 px wide).
 5. Clean up the demo data created for the captures (list in the session notes).
 

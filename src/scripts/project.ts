@@ -10,7 +10,7 @@ import { litTab, topbarKeys } from './topbar';
 import { svg } from '../lib/icons';
 import { initBlocks } from './blocks';
 
-type Media = { kind: string; title: string; thumb: string; scene: string; full?: string; video?: string; portrait: boolean };
+type Media = { kind: string; title: string; alt: string; thumb: string; scene: string; full?: string; video?: string; portrait: boolean };
 
 // Old anchors (before the five chapters) still lead somewhere.
 const ALIAS: Record<string, string> = { galerie: 'medias', videos: 'medias', chiffres: 'resultats', coulisses: 'resultats' };
@@ -197,7 +197,7 @@ export function initProject() {
     if (!shots.length || !img) return;
     at = (i + shots.length) % shots.length;
     img.src = shots[at].full || '';
-    img.alt = shots[at].title;
+    img.alt = shots[at].alt;
     const c = $('[data-lb-count]'); if (c) c.textContent = `${at + 1} / ${shots.length}`;
   };
   media?.onZoom((it) => { unlock(); sfx.open(); show(Math.max(0, shots.indexOf(it))); dlg?.showModal(); });
@@ -329,7 +329,7 @@ function mediaChapter(items: Media[], ui: Record<string, string>) {
     stopVideo();
     cur = k;
     const it = items[k];
-    img.src = it.scene; img.alt = it.title;
+    img.src = it.scene; img.alt = it.alt;
     blur.src = it.thumb;
     scene.classList.toggle('portrait', it.portrait);
     play.hidden = it.kind !== 'cine';

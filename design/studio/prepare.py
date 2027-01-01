@@ -37,8 +37,9 @@ def images():
         webp(f'wall-{k}', here / f'frame-{k}.jpg', 1040, 780, 90)
     # The left monitor: the logo of The Landlord, Hang On, Kitty! with and without its title, Nightreign
     webp('landlord-logo', here / 'glass-landlord.jpg', 1440, 810, 93)
-    webp('kitty', here / 'glass0.jpg', 1440, 810, 91)
-    webp('kitty-title', here / 'glass0-title.png', 1440, 810, 90)
+    for lang in ('fr', 'en'):
+        webp(f'kitty-{lang}', here / f'glass0-{lang}.jpg', 1440, 810, 91)
+        webp(f'kitty-title-{lang}', here / f'glass0-title-{lang}.png', 1440, 810, 90)
     webp('nightreign', here / 'nightreign.png', 1280, 720, 91)
     # Behind the cards, and the logo of Hang On, Kitty!
     webp('nightreign-back', here / 'nightreign.png', 1280, 720, 91, crop=(0, 172, 1280, 720))

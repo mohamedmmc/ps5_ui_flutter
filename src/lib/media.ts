@@ -19,7 +19,8 @@ export async function fixed(img: ImageMetadata, width: number, quality = 78) {
 export const showShape = (p: Project) =>
   p.shape === 'portrait' && p.hero[0] && p.hero[0].width > p.hero[0].height ? 'mockup' : p.shape;
 
-export type Shot = { src: string; srcset: string; width: number; height: number };
+/** `from`: the picture itself, to find its description (src/lib/captions.ts). */
+export type Shot = { src: string; srcset: string; width: number; height: number; from: ImageMetadata };
 
 /** Everything the console needs for one project: tile, blurred backdrop, key-art screens, card. */
 export async function stageMedia(p: Project) {
@@ -29,7 +30,7 @@ export async function stageMedia(p: Project) {
   const showWidths = shape === 'portrait' ? [360, 560] : [800, 1400, 1900];
   const shows: Shot[] = [];
   for (const [i, img] of showSource.entries()) {
-    shows.push(await responsive(img, shape === 'landscape' && i === 1 ? [480, 860] : showWidths));
+    shows.push({ ...(await responsive(img, shape === 'landscape' && i === 1 ? [480, 860] : showWidths)), from: img });
   }
   return {
     tile: await fixed(p.icon, 300),

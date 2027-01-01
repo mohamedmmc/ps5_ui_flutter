@@ -17,6 +17,7 @@ import { homeOf } from '../systems/registry';
 import { stageMedia, responsive, fixed, showShape } from '../lib/media';
 import { byLayer } from '../lib/stack';
 import { blocksOf } from '../lib/formats';
+import { altOf, captionOf } from '../lib/captions';
 import { blocksHtml, type BlockUi } from '../scripts/blocks';
 import photo from '../assets/me/melek.jpg';
 
@@ -33,6 +34,8 @@ const shots = await Promise.all(
     const wide = img.width > img.height;
     return {
       wide,
+      title: captionOf(img, lang)!,
+      alt: altOf(p.name, img, lang),
       kind: wide ? (p.shape === 'tv' ? 'tv' : 'web') : 'app',
       thumb: await fixed(img, wide ? 320 : 160, 72),
       scene: (await responsive(img, wide ? [1280] : [720], 80)).src,
@@ -63,8 +66,8 @@ const liveText = liveTextOf(p, u);
 // ---------- the media: the trailer first, then the other videos, then every screenshot ----------
 const vids = [...(p.videos ?? [])].sort((a, b) => Number(b.src.includes('/media/trailer/')) - Number(a.src.includes('/media/trailer/')));
 const media = [
-  ...vids.map((v) => ({ kind: 'cine', title: v.title[lang], thumb: v.poster, scene: v.poster, video: v.src, portrait: v.orientation === 'portrait' })),
-  ...shots.map((s, i) => ({ kind: s.kind, title: u.shotAlt(p.name, i + 1), thumb: s.thumb, scene: s.scene, full: s.full, portrait: !s.wide })),
+  ...vids.map((v) => ({ kind: 'cine', title: v.title[lang], alt: `${p.name} · ${v.title[lang]}`, thumb: v.poster, scene: v.poster, video: v.src, portrait: v.orientation === 'portrait' })),
+  ...shots.map((s) => ({ kind: s.kind, title: s.title, alt: s.alt, thumb: s.thumb, scene: s.scene, full: s.full, portrait: !s.wide })),
 ];
 const kindsHere = ['cine', 'web', 'tv', 'app'].filter((k) => media.some((x) => x.kind === k));
 const tabName: Record<string, string> = { all: u.mtAll, cine: u.mtCine, web: u.mtWeb, tv: u.mtTv, app: u.mtApp };
@@ -78,6 +81,7 @@ const feats = await Promise.all(
     title: f.title[lang],
     text: f.text[lang],
     tall: f.img ? f.img.height > f.img.width : false,
+    alt: (f.img && altOf(p.name, f.img, lang)) || f.title[lang],
     img: f.img ? await responsive(f.img, f.img.width > f.img.height ? [720, 1280] : [360, 640], 78) : null,
     blur: f.img ? await fixed(f.img, 64, 50) : null,
   })),
@@ -172,7 +176,7 @@ const cine = {
   ) : (
   <div class="shows" aria-hidden="true">
     <div class:list={['show', `show--${shape}`, 'on']}>
-      {m.shows.map((s, k) => <img class={['a', 'b', 'c'][k]} src={s.src} srcset={s.srcset} sizes={shape === 'portrait' ? '(max-width: 960px) 30vw, 16vw' : '(max-width: 960px) 90vw, 46vw'} width={s.width} height={s.height} alt="" fetchpriority={k === 0 ? 'high' : 'auto'} decoding="async" />)}
+      {m.shows.map((s, k) => <img class={['a', 'b', 'c'][k]} src={s.src} srcset={s.srcset} sizes={shape === 'portrait' ? '(max-width: 960px) 30vw, 16vw' : '(max-width: 960px) 90vw, 46vw'} width={s.width} height={s.height} alt={altOf(p.name, s.from, lang)} fetchpriority={k === 0 ? 'high' : 'auto'} decoding="async" />)}
     </div>
   </div>
   )}
@@ -257,7 +261,7 @@ const cine = {
         )}
         <div class:list={['mt-scene', { portrait: first.portrait }]} data-mt-scene>
           <img class="mt-blur" src={first.thumb} alt="" aria-hidden="true" data-mt-blur />
-          <img class="mt-img" src={first.scene} alt={first.title} data-mt-img decoding="async" />
+          <img class="mt-img" src={first.scene} alt={first.alt} data-mt-img decoding="async" />
           <button class="mt-play" type="button" data-mt-play hidden={first.kind !== 'cine'} aria-label={`${u.vPlay} · ${first.title}`}><Icon name="play" /></button>
           <button class="mt-zoom" type="button" data-mt-zoom hidden={first.kind === 'cine'} aria-label={u.openShot(1)}><Icon name="full" /></button>
           <p class="mt-cap" data-mt-cap>{first.title}</p>
@@ -265,7 +269,7 @@ const cine = {
         <div class="mt-strip" data-mt-strip role="group" aria-label={u.mtStrip}>
           {media.map((x, k) => (
             <button class:list={['mt-th', { portrait: x.portrait }]} type="button" data-k={k} data-kind={x.kind} aria-pressed={k === 0 ? 'true' : 'false'} aria-label={x.title}>
-              <img src={x.thumb} alt="" loading="lazy" decoding="async" />
+              <img src={x.thumb} alt={x.alt} loading="lazy" decoding="async" />
               {x.kind === 'cine' && <span class="mt-badge"><Icon name="play" /></span>}
             </button>
           ))}
@@ -297,7 +301,7 @@ const cine = {
           {feats.map((f, k) => f.img && (
             <figure class:list={['sk-shot', { on: k === 0, tall: f.tall }]} data-k={k}>
               {f.tall && <img class="sk-blur" src={f.blur} alt="" aria-hidden="true" />}
-              <img class="sk-img" src={f.img.src} srcset={f.img.srcset} sizes={f.tall ? '(max-width: 960px) 60vw, 320px' : '(max-width: 960px) 92vw, 720px'} width={f.img.width} height={f.img.height} alt={f.title} loading="lazy" decoding="async" />
+              <img class="sk-img" src={f.img.src} srcset={f.img.srcset} sizes={f.tall ? '(max-width: 960px) 60vw, 320px' : '(max-width: 960px) 92vw, 720px'} width={f.img.width} height={f.img.height} alt={f.alt} loading="lazy" decoding="async" />
             </figure>
           ))}
         </div>

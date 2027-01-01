@@ -1,5 +1,5 @@
 import { SITE, person, paths, t } from '../i18n';
-import { projects, type Lang, type Project } from '../data/projects';
+import { projectBySlug, projects, type Lang, type Project } from '../data/projects';
 
 const abs = (p: string) => new URL(p, SITE).href;
 export const ogPath = (key: string) => `/og/${key}.jpg`;
@@ -21,6 +21,9 @@ export function projectMeta(lang: Lang, p: Project) {
   return { title, description };
 }
 
+/** The projects his card names: the products people use, then the games. */
+const KNOWN_FOR = ['the-landlord', 'nightfarer-ledger', 'botsitter', 'hang-on-kitty', 'tempora', 'grandpa-is-fine', 'guess-the-flag'];
+
 export function personLd(lang: Lang, photo: string) {
   const u = t(lang);
   return {
@@ -29,12 +32,13 @@ export function personLd(lang: Lang, photo: string) {
     name: person.name,
     alternateName: person.short,
     jobTitle: u.role,
+    description: u.makes(KNOWN_FOR.map((slug) => projectBySlug(slug)!.name).join(', ')),
     url: abs(paths.home[lang]),
     image: abs(photo),
     email: `mailto:${person.email}`,
-    sameAs: [person.linkedin, person.github],
+    sameAs: [person.linkedin, person.github, person.x],
     knowsLanguage: ['fr', 'en', 'ar'],
-    knowsAbout: ['Flutter', 'Dart', 'Node.js', 'Express', 'Kotlin', 'Jetpack Compose', 'Swift', 'React', 'Laravel', 'MySQL', 'MongoDB', 'Docker'],
+    knowsAbout: [...u.knows, 'Flutter', 'Dart', 'Node.js', 'TypeScript', 'Express', 'Kotlin', 'Jetpack Compose', 'Swift', 'React', 'Laravel', 'MySQL', 'MongoDB', 'Docker', 'Three.js', 'WebGL', 'Web Audio'],
     address: { '@type': 'PostalAddress', addressCountry: 'TN' },
   };
 }

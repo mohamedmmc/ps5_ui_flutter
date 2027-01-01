@@ -17,7 +17,7 @@ export type BlockUi = {
 
 const esc = (s: string) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const pic = (im: RImg, sizes: string, cls = '') =>
-  `<img class="${cls}" src="${im.src}" srcset="${im.srcset}" sizes="${sizes}" width="${im.w}" height="${im.h}" alt="" loading="lazy" decoding="async">`;
+  `<img class="${cls}" src="${im.src}" srcset="${im.srcset}" sizes="${sizes}" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" loading="lazy" decoding="async">`;
 const shot = (im: RImg, wide: string) =>
   `${im.tall ? `<img class="bk-blur" src="${im.thumb}" alt="" aria-hidden="true">` : ''}${pic(im, im.tall ? '(max-width: 960px) 60vw, 360px' : wide, 'bk-img')}`;
 

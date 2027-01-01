@@ -23,12 +23,16 @@ function save(c,i){fs.writeFileSync('glass'+i+'.jpg',c.canvas.toBuffer('image/jp
  c=screen();
  fade(c,0,440,888,447,'#1b101ce8','#2b141db5','#29172100');
  fade(c,0,460,0,834,'#27122400','#25132683');
- text(c,'JEU D’ACTION 3D',83,140,37,'#ffce76',2,'Outfit',5);
- c.save();c.translate(69,423);c.rotate(-.079);
- text(c,'OIIAI',10,13,296,'#9a122b',15,'Bangers',6);
- text(c,'OIIAI',0,0,296,'#fff5d6',4,'Bangers',6);c.restore();
- text(c,'Hang On, Kitty!',84,522,65,'#fff3e0',2);act(c,601);
- fs.writeFileSync('glass0-title.png',c.canvas.toBuffer('image/png'));under.drawImage(c.canvas,0,0);save(under,0);
+ // The logo of the game, hung from the top of the screen by its thread, then the genre and the button, in each language.
+ const logo=await loadImage('hangon.png'),w0=600;
+ c.drawImage(logo,66,0,w0,w0*logo.height/logo.width);
+ const dark=c.canvas;
+ for(const [lang,genre,open,wide] of [['fr','JEU D’ACTION 3D','Découvrir',354],['en','3D ACTION GAME','Discover',334]]){
+  c=screen();c.drawImage(dark,0,0);
+  text(c,genre,83,540,37,'#ffce76',2,'Outfit',5);act(c,590,open,wide);
+  fs.writeFileSync(`glass0-title-${lang}.png`,c.canvas.toBuffer('image/png'));
+  const whole=screen();whole.drawImage(under.canvas,0,0);whole.drawImage(c.canvas,0,0);save(whole,`0-${lang}`);
+ }
  c=screen();
  const portrait=await loadImage(root+'src/assets/me/melek.jpg');
  const w=807;

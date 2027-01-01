@@ -11,6 +11,7 @@ these scripts write in `src/assets/studio/`. The code of the studio is in `src/s
 | `glass.cjs`, `logo.cjs`, `frames.cjs` | Draw the screens and the pictures on the wall (`frame-*.jpg`) |
 | `sky.cjs` | Shows the view from the window at ten hours of the day, and writes `night.jpg`, the one Blender hangs there |
 | `glass-landlord.jpg`, `glass1.jpg`, `glass-veille.jpg` | What the screens show in Blender, for the light they give |
+| `glass0-fr.jpg`, `glass0-en.jpg`, `glass0-title-*.png` | Hang On, Kitty! on the left screen, with its title, and the title alone to lay over the film, in each language |
 | `globe.cjs` | Draws the Earth and the yellow flag of Guess the Flag (`earth.jpg`, `question.jpg`) |
 | `prepare.py` | Turns all this, and three videos of the site, into the small files of `src/assets/studio/` |
 

@@ -4,6 +4,7 @@
 // its apps at their real format (TV 16:9, phone, web), and the classics (year first, black and white until focused).
 import { t, paths } from '../i18n';
 import { dlcOf, type Lang, type Project } from '../data/projects';
+import { altOf } from '../lib/captions';
 import { fixed } from '../lib/media';
 
 export type Size = 'std' | 'lead' | 'tv' | 'phone' | 'web' | 'classic';
@@ -24,7 +25,7 @@ const line = size === 'classic' ? p.era : p.genre[lang];
 <a class:list={['jq', `jq--${size}`]} href={paths.project(lang, p.slug)} style={`--tile:${p.tileBg}`} aria-label={`${p.name} · ${p.genre[lang]} · ${u.states[p.state]}`} data-astro-prefetch>
   <span class:list={['jq-art', { tall, logo }]}>
     {tall && <img class="jq-blur" src={src} alt="" loading="lazy" decoding="async" />}
-    <img class="jq-img" src={src} width={p.cover.width} height={p.cover.height} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" style={p.coverPos && !tall && !logo ? `object-position:${p.coverPos}` : undefined} />
+    <img class="jq-img" src={src} width={p.cover.width} height={p.cover.height} alt={altOf(p.name, p.cover, lang) || p.name} loading={eager ? 'eager' : 'lazy'} decoding="async" style={p.coverPos && !tall && !logo ? `object-position:${p.coverPos}` : undefined} />
     {!logo && <img class="jq-ico" src={icon} width="36" height="36" alt="" loading="lazy" decoding="async" />}
     {dlc > 0 && <span class="jq-dlc">{u.shelfDlc(dlc)}</span>}
   </span>

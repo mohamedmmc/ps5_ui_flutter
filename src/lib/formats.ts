@@ -3,23 +3,24 @@
 // (ProjectPage.astro) and sent to Windows XP through /os/<lang>.json, so both draw the same blocks.
 import { existsSync } from 'node:fs';
 import { FORMATS, type Block } from '../data/formats';
-import { pic, type Lang, type T } from '../data/projects';
+import { pic, projectBySlug, type Lang, type T } from '../data/projects';
+import { altOf } from './captions';
 import { responsive, fixed } from './media';
 import { qrSvg } from './qr';
 
-export type RImg = { src: string; srcset: string; w: number; h: number; tall: boolean; thumb: string };
+export type RImg = { src: string; srcset: string; w: number; h: number; tall: boolean; thumb: string; alt: string };
 type R<X> = X extends T ? string : X extends string | number | boolean ? X : X extends (infer U)[] ? R<U>[] : X extends object ? { [K in keyof X]: K extends 'img' ? RImg : R<X[K]> } : X;
 export type RBlock = R<Block> & { svg?: string; poster?: string };
 
 // Picture folders that are not named after their slug.
 const FOLDER: Record<string, string> = { 'tesa-fighting-league': 'tesa' };
 
-async function image(slug: string, name: string): Promise<RImg> {
+async function image(slug: string, name: string, lang: Lang): Promise<RImg> {
   const [folder, file] = name.includes('/') ? name.split('/') : [FOLDER[slug] ?? slug, name];
   const im = pic(folder, `${file}.webp`);
   const tall = im.height > im.width;
   const r = await responsive(im, tall ? [360, 720] : [640, 1280], 78);
-  return { src: r.src, srcset: r.srcset, w: im.width, h: im.height, tall, thumb: await fixed(im, tall ? 160 : 320, 70) };
+  return { src: r.src, srcset: r.srcset, w: im.width, h: im.height, tall, thumb: await fixed(im, tall ? 160 : 320, 70), alt: altOf(projectBySlug(slug)!.name, im, lang) };
 }
 
 async function walk(v: unknown, slug: string, lang: Lang, key = ''): Promise<unknown> {
@@ -37,7 +38,7 @@ async function walk(v: unknown, slug: string, lang: Lang, key = ''): Promise<unk
     }
     return out;
   }
-  if (key === 'img' && typeof v === 'string') return image(slug, v);
+  if (key === 'img' && typeof v === 'string') return image(slug, v, lang);
   return v;
 }
 

@@ -5,8 +5,9 @@ import http from 'node:http';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { changes } from './scripts/changed.mjs';
 
-const BUILT = new Date().toISOString();
+const changedAt = changes();
 
 /**
  * In `astro dev` only: the audience beacon (/api/p) and the /ops/ numbers (/ops/api/*) go to deploy/stats/server.mjs
@@ -94,7 +95,7 @@ export default defineConfig({
         const u = new URL(item.url);
         const p = u.pathname;
         item.priority = p === '/' || p === '/fr/' ? 1.0 : 0.8;
-        item.lastmod = BUILT;
+        item.lastmod = changedAt(p);
         // FR and EN slugs differ (/projets/x/ <-> /projects/x/; English is at the root, the French home is /fr/), so the
         // hreflang pairs are mapped by hand.
         const toFr = [[/^\/projects\//, '/projets/'], [/^\/library\/$/, '/bibliotheque/'], [/^\/profile\/$/, '/profil/'], [/^\/media\/$/, '/medias/'], [/^\/terms\/$/, '/cgu/'], [/^\/$/, '/fr/']];

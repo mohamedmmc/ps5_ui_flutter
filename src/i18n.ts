@@ -10,6 +10,7 @@ export const person = {
   whatsapp: 'https://wa.me/21641689685',
   linkedin: 'https://www.linkedin.com/in/mohamedmelekchtourou/',
   github: 'https://github.com/mohamedmmc',
+  x: 'https://x.com/Mohamedmmc93',
   // The CVs keep the addresses of the old site (/contactform/...), already shared in applications. English versions
   // sit next to them (_en); pages and systems pick theirs with cvOf(lang).
   cv: '/contactform/cv_design.pdf',
@@ -36,6 +37,9 @@ export const ui = {
   fr: {
     locale: 'fr_FR',
     role: 'Développeur full-stack & game dev',
+    /** For Google's card of the person (src/lib/seo.ts): what he makes, and what he knows besides the tools. */
+    makes: (names: string) => `Développeur full-stack et créateur de jeux vidéo : ${names}.`,
+    knows: ['Développement web', 'Développement mobile', 'Développement de jeux vidéo', 'Jeux dans le navigateur'],
     homeTitle: 'Mohamed Melek Chtourou · Développeur full-stack & game dev',
     homeDesc:
       `Portfolio de Mohamed Melek Chtourou, développeur full-stack & game dev en France et en Europe : ${projects.length} projets en vidéo, dont The Landlord (146 000+ utilisateurs).`,
@@ -104,7 +108,6 @@ export const ui = {
     breadcrumbProjects: 'Projets',
     breadcrumbLabel: 'Fil d’Ariane',
     news: 'Actualité',
-    shotAlt: (name: string, i: number) => `Capture d’écran ${i} de ${name}`,
     iconAlt: (name: string) => `Icône de ${name}`,
     linkLabel: { website: 'Site en ligne', appStore: 'App Store', playStore: 'Google Play', huawei: 'Huawei AppGallery', github: 'Code sur GitHub' },
     noLinks: 'Projet sans lien public : captures et détails ci-dessous.',
@@ -306,6 +309,8 @@ export const ui = {
   en: {
     locale: 'en_US',
     role: 'Full-stack & game developer',
+    makes: (names: string) => `Full-stack developer and video game maker: ${names}.`,
+    knows: ['Web development', 'Mobile development', 'Video game development', 'Browser games'],
     homeTitle: 'Mohamed Melek Chtourou · Full-stack & game developer',
     homeDesc:
       `Portfolio of Mohamed Melek Chtourou, full-stack & game developer in France and Europe: ${projects.length} projects with videos, including The Landlord (146,000+ active users).`,
@@ -374,7 +379,6 @@ export const ui = {
     breadcrumbProjects: 'Projects',
     breadcrumbLabel: 'Breadcrumb',
     news: 'Latest',
-    shotAlt: (name: string, i: number) => `${name} screenshot ${i}`,
     iconAlt: (name: string) => `${name} icon`,
     linkLabel: { website: 'Live site', appStore: 'App Store', playStore: 'Google Play', huawei: 'Huawei AppGallery', github: 'Code on GitHub' },
     noLinks: 'No public link for this project: screenshots and details below.',

@@ -27,18 +27,22 @@ import wallFilm from '../assets/studio/wallpapers.mp4?url';
 import landlordLogo from '../assets/studio/landlord-logo.webp?url';
 import landlordHero from '../assets/studio/landlord-hero.webp?url';
 import landlordFilm from '../assets/studio/landlord.mp4?url';
-import kitty from '../assets/studio/kitty.webp?url';
-import kittyTitle from '../assets/studio/kitty-title.webp?url';
+import kittyFr from '../assets/studio/kitty-fr.webp?url';
+import kittyEn from '../assets/studio/kitty-en.webp?url';
+import kittyTitleFr from '../assets/studio/kitty-title-fr.webp?url';
+import kittyTitleEn from '../assets/studio/kitty-title-en.webp?url';
 import kittyLogo from '../assets/studio/kitty-logo.webp?url';
 import kittyFilm from '../assets/studio/kitty.mp4?url';
 import nightreign from '../assets/studio/nightreign.webp?url';
 import nightreignBack from '../assets/studio/nightreign-back.webp?url';
 
-/** The pictures and the films made for the studio (design/studio/), by the name a project uses. */
-const MADE = {
-  'landlord-logo': landlordLogo, 'landlord-hero': landlordHero, kitty, 'kitty-title': kittyTitle, 'kitty-logo': kittyLogo,
+/** The pictures and the films made for the studio (design/studio/), by the name a project uses. A picture with words
+ *  on it comes in both languages. */
+const made = (lang: Lang) => ({
+  'landlord-logo': landlordLogo, 'landlord-hero': landlordHero, 'kitty-logo': kittyLogo,
+  kitty: lang === 'fr' ? kittyFr : kittyEn, 'kitty-title': lang === 'fr' ? kittyTitleFr : kittyTitleEn,
   nightreign, 'nightreign-back': nightreignBack,
-};
+});
 const FILMS = { landlord: landlordFilm, kitty: kittyFilm };
 
 const fail = (slug: string, what: string): never => { throw new Error(`src/data/studio.ts, ${slug} : ${what}`); };
@@ -72,7 +76,7 @@ function clipsOf(p: Project, lang: Lang): Clip[] {
 
 async function item(p: Project, lang: Lang): Promise<Item> {
   const e: StudioEntry = STUDIO[p.slug] ?? {};
-  const u = t(lang);
+  const u = t(lang), MADE = made(lang);
   const game = p.appCategory === 'GameApplication' && !e.website;
   const mobile = p.platforms.some((x) => ['Android', 'iOS', 'Android TV', 'macOS'].includes(x));
   const look = e.look ?? (p.shape === 'portrait' ? 'mobiles' : game ? 'film' : 'desktop');
