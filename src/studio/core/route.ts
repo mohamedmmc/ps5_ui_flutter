@@ -45,8 +45,17 @@ function parse(hash: string): Route | null {
   const v = (Object.keys(t.rooms) as (keyof typeof t.rooms)[]).find((k) => both.some((x) => x.rooms[k] === word));
   return v === 'wallpapers' ? { v, i: Math.max(0, D.worlds.findIndex((w) => w.id === more)) } : v ? { v } : null;
 }
+const address = (r: Route) => location.pathname + location.search + hashOf(r);
 function save(way: 'pushState' | 'replaceState') {
-  try { history[way]({ trail }, '', location.pathname + location.search + hashOf(here())); } catch {}
+  try { history[way]({ trail }, '', address(here())); } catch {}
+}
+/** The browser's history may miss a view: it drops some when it is full, and an address typed while the page loads takes
+ *  the place of the last one. Going back by a number would then leave the studio: this looks first at what is there. */
+function back(steps: number) {
+  const nav = (window as { navigation?: { entries(): { url: string | null }[]; currentEntry: { index: number } | null } }).navigation;
+  const goal = nav?.currentEntry && (nav.entries()[nav.currentEntry.index - steps]?.url ?? '');
+  if (goal === undefined || goal === null || goal === new URL(address(here()), location.href).href) history.go(-steps);
+  else save('replaceState');
 }
 export function enter(r: Route) { trail = [...trail, r]; save('pushState'); render(); }
 export function swap(r: Route) { trail = [...trail.slice(0, -1), r]; save('replaceState'); render(); }
@@ -57,7 +66,7 @@ export function up(v?: Route['v']) {
   if (k < 0) { swap(v === 'library' ? { v } : first); return; }
   trail = trail.slice(0, k + 1);
   render();
-  history.go(k - end);
+  back(end - k);
 }
 export const openProject = (i: number, from: SheetRoute['from'] = 'desk') => enter({ v: 'sheet', i, from, tab: 'home' });
 
