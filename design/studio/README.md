@@ -30,3 +30,8 @@ project and the logo of Workiversary, all on this Mac.
 - `nightreign.png`, `frame-night.jpg`: official artwork of Elden Ring Nightreign, FromSoftware / Bandai Namco.
 - `earth.jpg`: the borders of [Natural Earth](https://www.naturalearthdata.com/), public domain, through the `world-atlas`
   package.
+
+## The share picture of the home
+
+`src/assets/studio/share-fr.jpg` and `share-en.jpg` (1200×630) are pictures of the real page, taken in the browser with the
+header and the dock hidden. Take them again when the desk changes: LinkedIn and WhatsApp show them.

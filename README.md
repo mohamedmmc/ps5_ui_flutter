@@ -1,6 +1,15 @@
 # mohamedmelekchtourou.com
 
-Portfolio of Mohamed Melek Chtourou, built as a home console: every project is a "game" on the home screen, with its own page, screenshots and videos. Static site generated with [Astro](https://astro.build), in English (`/`) and French (`/fr/`).
+Portfolio of Mohamed Melek Chtourou. The home is a studio in 3D: a desk where each screen and each object opens a project. Its « fun » mode is the same portfolio inside a PS5, Windows or a Mac. Static site generated with [Astro](https://astro.build), in English and French.
+
+| Address | Page |
+| --- | --- |
+| `/`, `/fr/` | The studio |
+| `/fun/<system>/`, `/fr/fun/<system>/` | The home of a system: `ps5`, `windows-xp`, `windows-vista`, `windows-7`, `windows-11`, `macos` (not in the sitemap) |
+| `/projects/<slug>/`, `/projets/<slug>/` | A project, in the system the visitor is using (the PS5 by default) |
+| `/library/`, `/media/`, `/profile/` and their French names | The other screens of the console |
+
+Old links such as `/?os=xp` or `/?intro=users` still open the system they name. Inside a screen of the studio, a system is its real page in a frame: one leaves it by the screen one came in by.
 
 ## Run it
 
@@ -22,7 +31,12 @@ npm run preview    # serve dist/ locally
 | `src/assets/projects/<slug>/` | Screenshots and icons (WebP), resized at build time. Every file here is bundled, so keep only images a project uses |
 | `unused-assets/projects/<slug>/` | Screenshots no project uses, kept out of the build |
 | `public/media/projects/<slug>/` | Videos (MP4 H.264) and their WebP posters |
-| `src/components/Console.astro` | Home screen: tile row (games only, DLC live inside their game), key art, hero, intro, and the game hub under the row |
+| `src/studio/` | The studio: 3D scene, screens, pages, controls, texts. Its own README says which file does what and how to add an object, a screen or a system |
+| `src/layouts/Studio.astro`, `src/data/studio.ts`, `src/lib/studio.ts` | The studio's page, what it says more about each project (order, colours, pictures), and the data handed to its script |
+| `design/studio/` | Blender sources of the desk and the scripts that prepare its pictures into `src/assets/studio/` |
+| `src/systems/registry.ts` | The systems: names, years, addresses, switching from one to another |
+| `src/components/FunPage.astro` | The home of each system (`/fun/…`) |
+| `src/components/Console.astro` | The PS5's home screen: tile row (games only, DLC live inside their game), key art, hero, intro, and the game hub under the row |
 | `src/components/QuickMenu.astro` | Quick menu (grid button, Start on a controller), shared by every screen |
 | `src/components/SysTools.astro` | Right side of every top bar: trophies, search, settings, language, sound, menu, profile, clock |
 | `src/components/SearchPanel.astro`, `SettingsPanel.astro` | Search (magnifier or « / ») and Settings (sound, language, reduced motion, trailers, saved data, version) |
@@ -33,7 +47,7 @@ npm run preview    # serve dist/ locally
 | `src/scripts/progress.ts` | Saved progress: chapters reached per game (continue, % on the library and profile) |
 | `src/components/MediaPage.astro`, `src/data/media.ts` | Media tab (`/media/`, `/medias/`): animated macOS wallpapers (clips in `public/media/wallpapers/`) and every project video |
 | `src/scripts/` | Console behaviour (focus, keyboard, gamepad, intro, sounds, lightbox) |
-| `src/pages/og/[key].jpg.ts` | 1200×630 JPEG share images, one per project and language, plus home and trophies |
+| `src/pages/og/[key].jpg.ts` | 1200×630 JPEG share images, one per project and language, plus the home (a picture of the desk, `src/assets/studio/share-*.jpg`: take it again when the desk changes) |
 | `public/.htaccess` | Apache: HTTPS and www redirects, redirects from the old Flutter routes, 404 for bare directories, caching, compression, security headers including a Content-Security-Policy (every module block guarded). The build writes the hash of the inline head script into the policy (`csp-hashes` in `astro.config.mjs`) |
 | `design/console-prototype.html` | The original interactive console prototype |
 

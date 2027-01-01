@@ -1,7 +1,7 @@
 # Project Status
 
-**Last updated:** 2026-12-31
-**Current phase:** online at https://mohamedmelekchtourou.com, updated with each new project.
+**Last updated:** 2027-01-01
+**Current phase:** online at https://mohamedmelekchtourou.com. On the branch `studio-3d`, not online yet: the 3D studio becomes the home, the systems become its « fun » mode.
 
 ## Context
 
@@ -13,6 +13,7 @@ The Flutter version was removed on 2026-12-04. Its full source, including the Ap
 
 - 29 projects with screenshots and FR/EN texts: 17 active, the five add-ons of The Landlord, 7 in « Archives ».
 - Videos for the active projects (`public/media/projects/`), real data masked or blurred. None yet for Africa Summit, Crimson Keep, Cyber CV, MMCAI and MouseCraft.
+- The studio (branch `studio-3d`, FR/EN): desk in 3D, 29 project sheets, animated wallpapers, and the PS5, Windows and macOS inside its screens, each with its own address under `/fun/`. Tested from 340 to 2560 px, without WebGL, with reduced motion, without JavaScript and with a system that does not answer; not yet on a real phone.
 - Home console (FR/EN), 58 project pages (29 per language), 404, sitemap, robots.txt, JSON-LD, hreflang, share images.
 - Online on the VPS (`deploy/deploy.sh`), DNS switched, certificates valid; `www.` and `ps5.` redirect to the main name.
 - A real trailer for eleven projects: Grandpa Is Fine, TEMPORA!, Botsitter, Hang On, Kitty!, Nightfarer Ledger, The Landlord and its five add-ons.
@@ -20,6 +21,7 @@ The Flutter version was removed on 2026-12-04. Its full source, including the Ap
 
 ## Next up
 
+0. Put the studio online: decide first about the official Nightreign artwork (`src/assets/studio/`, the repository is public), merge `studio-3d`, then `deploy/deploy.sh` (it also updates the audience counter, which must know the studio).
 1. The design CV (`public/contactform/`): its emoji icons show as empty boxes in the PDF itself (its fonts have no emoji), so it is worth regenerating.
 2. A trailer for the active projects that have none yet (README, Narration).
 3. Submit the sitemap in Google Search Console.
