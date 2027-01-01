@@ -252,7 +252,7 @@ const detail=(i,from='desk')=>enter({v:'sheet',i,from,tab:'home'});
 function show(cls,html){
  stopPreview();
  panel.removeAttribute('aria-label');
- body.innerHTML=html;panel.className=cls;
+ endSheet();body.innerHTML=html;panel.className=cls;
  body.scrollTop=0;tip.hidden=true;
  if(!panel.open){panel.showModal();tone(527)}
  else if(cls!=='project')$('#exit').focus({preventScroll:true})

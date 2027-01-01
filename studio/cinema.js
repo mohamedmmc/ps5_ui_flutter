@@ -5,9 +5,11 @@ const pad=v=>String(v).padStart(2,'0');
 const voice=(()=>{try{return {volume:1,muted:false,...JSON.parse(localStorage.getItem('studio:lecteur'))}}catch{return {volume:1,muted:false}}})();
 // The six products of The Landlord, by the people who use them.
 const family=[['Voyageurs',[0,1,2]],['Gérants',[3]],['Équipe terrain',[4]],['Propriétaires',[5]]];
+// A sheet ends the same way whatever follows it: the desk, another sheet, or another window in its place.
+function endSheet(){edition?.stop();edition=null;sheetKeys=()=>{}}
 function sheet(r){
  if(edition?.i===r.i&&panel.open&&panel.classList.contains('project')){edition.apply(r);return}
- edition?.stop();
+ endSheet();
  const i=r.i,from=r.from;
  closeMenu();choose(i,false);
  const p=D.items[i],list=from==='library'&&results().includes(i)?results():filtered();
@@ -262,4 +264,4 @@ function sheet(r){
  },stop(){lens?.close();window.removeEventListener('resize',size);stage.replaceChildren()}};
  focusBtn($('#return'));edition.apply(r)
 }
-panel.addEventListener('close',()=>{if(panel.open)return;edition?.stop();edition=null;sheetKeys=()=>{}});
+panel.addEventListener('close',()=>{if(!panel.open)endSheet()});

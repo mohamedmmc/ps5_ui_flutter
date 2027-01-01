@@ -55,15 +55,17 @@ dialog.project[open]{animation:openShow .39s cubic-bezier(.2,.8,.4,1)}
 .act svg{height:1.15em;width:1.15em}
 .mainAct{background:var(--tint);color:#10101a;border-color:transparent}
 .act:hover{background:#fff;color:#111;transform:translateY(-2px)}
-#showroom{width:100%;height:100%;position:relative;display:grid;place-items:center;perspective:1400px;min-width:0;min-height:0;container-type:size}
-#models{width:100%;height:100%;position:absolute;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .65s cubic-bezier(.19,.68,.25,1)}
-.device{position:absolute;display:block;top:50%;left:50%;transform:translate(-50%,-50%) var(--pose,rotateY(-11deg));aspect-ratio:var(--ratio);box-sizing:content-box;overflow:hidden;background:#111117;border:clamp(5px,.59vw,11px) solid #11111b;border-radius:2.5cqw;box-shadow:0 0 0 1px #f8e4cea8,0 0 0 3px #4c5058,0 6px 0 2px #17161d,0 35px 54px #02051680;transition:transform .44s cubic-bezier(.23,.72,.29,1);width:min(92cqw,calc(84cqh * var(--ratio)));cursor:zoom-in}
+#showroom{width:100%;height:100%;position:relative;display:grid;place-items:center;min-width:0;min-height:0;container-type:size}
+/* Each device turns in its own space: in a shared one, the tablet that comes forward under the pointer cut through the phone. */
+#models{width:100%;height:100%;position:absolute;perspective:1400px;--turn:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.device{position:absolute;display:block;top:50%;left:50%;transform:translate(-50%,-50%) var(--turn) var(--pose,rotateY(-11deg));aspect-ratio:var(--ratio);box-sizing:content-box;overflow:hidden;background:#111117;border:clamp(5px,.59vw,11px) solid #11111b;border-radius:2.5cqw;box-shadow:0 0 0 1px #f8e4cea8,0 0 0 3px #4c5058,0 6px 0 2px #17161d,0 35px 54px #02051680;transition:transform .44s cubic-bezier(.23,.72,.29,1);width:min(92cqw,calc(84cqh * var(--ratio)));cursor:zoom-in}
 .device img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .device.handset{height:min(88cqh,69cqw);width:auto;border-radius:4.5cqw}
-.device:hover,.device:focus-visible{transform:translate(-50%,-50%) translateZ(50px) scale(1.035) var(--pose,rotateY(-4deg))}
+.device:hover,.device:focus-visible{transform:translate(-50%,-50%) var(--turn) translateZ(50px) scale(1.035) var(--pose,rotateY(-4deg))}
 .mobiles .first{--pose:translateZ(4.2cqw);z-index:2}
 .mobiles .second{left:21%;--pose:translateZ(-7cqw) rotateY(22deg) rotateZ(-6deg) scale(.91)}
 .mobiles .third{left:79%;--pose:translateZ(-8cqw) rotateY(-21deg) rotateZ(6deg) scale(.91)}
+:is(.combo,.tools) .second{z-index:1}
 .combo .first{left:54%;top:45%;width:min(84cqw,calc(78cqh * var(--ratio)));--pose:rotateY(-10deg) rotateX(4deg)}
 .combo .second{--pose:translateZ(5cqw) rotateY(9deg) rotateZ(-4deg);height:min(61cqh,49cqw);top:62%;left:16%;border-radius:3.1cqw}
 #showroom.tools .first{--pose:rotateY(-15deg);width:min(55cqw,calc(84cqh * var(--ratio)));left:64%}
