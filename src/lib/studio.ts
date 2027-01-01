@@ -18,6 +18,7 @@ import desk from '../assets/studio/desk.bin?url';
 import font from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
 import room0 from '../assets/studio/room0.webp?url';
 import room1 from '../assets/studio/room1.webp?url';
+import inlet from '../assets/studio/inlet.webp?url';
 import room2 from '../assets/studio/room2.webp?url';
 import room3 from '../assets/studio/room3.webp?url';
 import wallKitty from '../assets/studio/wall-kitty.webp?url';
@@ -166,7 +167,7 @@ async function build(lang: Lang): Promise<StudioData> {
       good: how.good, goodItems: [...how.goodItems, ...(how.installerFr ? [how.installerFr] : [])], notMac: how.notMac, copy: how.copy, copied: how.copied, close: how.close,
     },
     systems: [...SYSTEMS].reverse().filter((s) => !s.soon).map((s) => ({ id: s.id, slug: s.slug, name: s.id === 'console' ? 'PS5' : shortName(s.id, lang), year: s.year, home: homeOf(s.id, lang), mark: MARK[s.id] })),
-    files: { font, desk, rooms: [room0, room1, room2, room3], portrait: await fixed(photo, 900, 86), wallpapers: wallFilm, walls: { left: wallNight, right: wallKitty } },
+    files: { font, desk, rooms: [room0, room1, room2, room3], inlet, portrait: await fixed(photo, 900, 86), wallpapers: wallFilm, walls: { left: wallNight, right: wallKitty } },
     cams: cams as unknown as Pose[],
     planes: planes as unknown as Quad[],
   };

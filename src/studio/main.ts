@@ -46,14 +46,14 @@ async function begin() {
   const then = firstRoute();
   resize();
   render();
-  const [renders] = await Promise.all([
-    Promise.all(D.files.rooms.map(loadPic)), document.fonts.load('500 40px Outfit').catch(() => {}).then(drawAbout), artOf(state.chosen).sharp, hangPictures(), laptop.ready(),
+  const [renders, inlet] = await Promise.all([
+    Promise.all(D.files.rooms.map(loadPic)), loadPic(D.files.inlet), document.fonts.load('500 40px Outfit').catch(() => {}).then(drawAbout), artOf(state.chosen).sharp, hangPictures(), laptop.ready(),
   ]);
   await preview(state.chosen);
   const plain = () => { state.driver = flat(scene, renewSurface(t.canvasFlat), renders[0], canvases); area.dataset.mode = 'image'; invalidate(); };
   try {
     const canvas = surface();
-    state.driver = await solid(scene, canvas, renders, canvases);
+    state.driver = await solid(scene, canvas, renders, inlet, canvases);
     canvas.addEventListener('webglcontextlost', plain, { once: true });
     area.dataset.mode = '3d';
     open(!panel.open);

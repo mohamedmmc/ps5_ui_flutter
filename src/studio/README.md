@@ -10,7 +10,7 @@ projects and pictures come from the same files as the rest of the site.
 | --- | --- |
 | `main.ts` | Starts everything, in order, and holds the keys of the desk |
 | `core/` | What every module uses: the page (`dom`), the state, the addresses (`route`), movement (`motion`), maths, drawing, sounds |
-| `scene/` | The 3D: `renderer` (WebGL 2, or a flat picture without it), `stage` (camera and frame loop), `passage` (from an object to its page), `objects` and `hotspots` (what can be clicked) |
+| `scene/` | The 3D: `renderer` (WebGL 2, or a flat picture without it), `sky` and `daylight` (the view from the window), `stage` (camera and frame loop), `passage` (from an object to its page), `objects` and `hotspots` (what can be clicked) |
 | `screens/` | What each screen shows, and how to walk into it: see below |
 | `pages/` | The windows over the desk: a project, the library, about, contact, help, a capture in full screen |
 | `ui/` | The header, the dock, the filters, the menus, the spot of the phone |
@@ -39,6 +39,15 @@ Nothing appears or goes at once. Three files share the work, and everything else
 
 What leaves is only a picture of the page (class `gone`): the real page is already the next one, so quick clicks, the keys
 and the browser's Back button never wait for a movement. With reduced motion, none of this plays.
+
+## The view from the window
+
+The window looks on the gulf of Tunis, with the Boukornine on the right. It is not a picture on the wall: `scene/sky.ts`
+draws it live and far away, so the window slides over it when the camera moves. `scene/daylight.ts` works out how high the
+sun really is above Tunis, like the clocks of the studio, and blends the colours of five moments: night, dusk or dawn,
+sunrise or sunset, low sun, day. The same hour tints the light that comes in the room.
+
+To look at another hour: `/?heure=18.5`. To judge all the colours at once: `node design/studio/sky.cjs`.
 
 ## To add…
 

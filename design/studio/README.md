@@ -6,8 +6,10 @@ these scripts write in `src/assets/studio/`. The code of the studio is in `src/s
 | Files | What they are |
 | --- | --- |
 | `m3.py`, `pieces.py`, `room.py`, `Studio-Melek-M3.blend` | The scene and the scripts that build it |
-| `beauty0-3.png` | The four renders: the desk, then three other points of view that fill what the first one hides |
-| `glass.cjs`, `logo.cjs`, `frames.cjs`, `sky.py` | Draw the screens, the pictures on the wall (`frame-*.jpg`) and the sky |
+| `beauty0-3.png` | The four renders, at night with the lamps: the desk, then three other points of view that fill what the first one hides |
+| `window0-3.png` | The same four, with nothing but the light of the window, in white: the page adds it in the colour of the hour |
+| `glass.cjs`, `logo.cjs`, `frames.cjs` | Draw the screens and the pictures on the wall (`frame-*.jpg`) |
+| `sky.cjs` | Shows the view from the window at ten hours of the day, and writes `night.jpg`, the one Blender hangs there |
 | `glass-landlord.jpg`, `glass1.jpg`, `glass-veille.jpg` | What the screens show in Blender, for the light they give |
 | `globe.cjs` | Draws the Earth and the yellow flag of Guess the Flag (`earth.jpg`, `question.jpg`) |
 | `prepare.py` | Turns all this, and three videos of the site, into the small files of `src/assets/studio/` |
@@ -16,6 +18,7 @@ After a change in the scene, from `design/studio/`:
 
     blender -b --factory-startup -P m3.py -- globe   # a quick look at the globe alone, in draft.png
     blender -b --factory-startup -P m3.py -- full    # the four renders
+    blender -b --factory-startup -P m3.py -- window  # the light of the window, from the same four points of view
     blender -b --factory-startup -P m3.py -- mesh    # desk.bin, cams.json and the .blend
     python3 planes.py                                # planes.json, the corners of the screens
     python3 prepare.py images                        # the pictures; without « images », the three films too
@@ -23,8 +26,8 @@ After a change in the scene, from `design/studio/`:
 `glass.cjs`, `logo.cjs`, `frames.cjs` and `globe.cjs` use `@napi-rs/canvas` from The-Landlord-Manager and the font of the
 oiiai project, both on this Mac.
 
-The pictures on the wall are drawn live over the renders: changing one needs no new render. The renders and the `.blend`
-kept here still show Workiversary in the left frame, where Nightreign hangs now; the next `full` and `mesh` put that right.
+The pictures on the wall and the view from the window are drawn live over the renders: changing them needs no new render.
+`night.jpg` only serves the page without WebGL, where it is always night.
 
 ## Credits
 

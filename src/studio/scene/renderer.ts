@@ -1,7 +1,11 @@
 // Draws the desk. Four renders made in Blender are projected on its mesh, each from the camera that took it: turning
-// around the desk shows the real light of the scene. The screens and the pictures on the wall are live textures.
+// around the desk shows the real light of the scene. They are taken at night, with the lamps; what the window alone gives
+// was rendered apart, and is added in the colour of the hour. The screens, the pictures on the wall and the view are live.
 import type { Pose, Quad } from '../types';
+import { area } from '../core/dom';
 import { clamp, matrix, project, type Point } from '../core/math';
+import { daylight, moment } from './daylight';
+import { SKY, eyeOf } from './sky';
 
 export type Glow = [number, number, number, number];
 export interface Driver {
@@ -36,13 +40,16 @@ in vec3 color;
 flat in int kind;
 out vec4 outColor;
 uniform mat4 pose[4];
-uniform sampler2D tex0,tex1,tex2,tex3,z0,z1,z2,z3,display0,display1,display2,display3,display4;
+uniform sampler2D tex0,tex1,tex2,tex3,z0,z1,z2,z3,display0,display1,display2,display3,display4,inlet;
+uniform vec3 entering;
 uniform float uTime;
 uniform float motion;
 uniform vec4 hovers;
 float glow(float id){return (abs(hovers.x-id)<.1?hovers.y:0.)+(abs(hovers.z-id)<.1?hovers.w:0.);}
 uniform float calm;
-vec4 look(sampler2D pic,sampler2D zmap,mat4 ref){
+${SKY}
+vec3 lit(vec3 c,vec3 l){c=pow(c,vec3(2.2))*night.w;return pow(1.-(1.-c)*exp(-l*entering*1.6),vec3(1./2.2));}
+vec4 look(sampler2D pic,sampler2D zmap,mat4 ref,vec2 corner){
  vec4 q=ref*vec4(world,1.);
  vec3 p=q.xyz/q.w*.5+.5;
  float diff=abs(texture(zmap,p.xy).x-p.z)*q.w*q.w*.975;
@@ -51,7 +58,7 @@ vec4 look(sampler2D pic,sampler2D zmap,mat4 ref){
   float nearZ=min(min(textureOffset(zmap,p.xy,ivec2(1,0)).r,textureOffset(zmap,p.xy,ivec2(-1,0)).r),min(textureOffset(zmap,p.xy,ivec2(0,-1)).r,textureOffset(zmap,p.xy,ivec2(0,1)).r));
   vis*=1.-motion*.97*smoothstep(.018,.18,(p.z-nearZ)*q.w*q.w);
  }
- return vec4(textureLod(pic,p.xy,0.).rgb,vis);
+ return vec4(lit(textureLod(pic,p.xy,0.).rgb,pow(textureLod(inlet,corner+p.xy*.5,0.).rgb,vec3(2.2))),vis);
 }
 void main(){
  vec3 c;
@@ -71,21 +78,16 @@ void main(){
   vec2 edge=smoothstep(vec2(0.),vec2(.018,.03),uv)*smoothstep(vec2(0.),vec2(.018,.05),1.-uv);
   c=(c*.9+.025)*mix(vec3(.74,.69,.76),vec3(1.17,1.06,.92),smoothstep(-.1,1.,uv.y-.5*abs(uv.x-.5)))*(.55+.45*edge.x*edge.y);
   c+=.05*glow(float(kind+4));
- }else{
-  vec4 a=look(tex0,z0,pose[0]);
+ }else if(kind==4)c=outside(world,uTime*calm);
+ else{
+  vec4 a=look(tex0,z0,pose[0],vec2(0.,.5));
   c=a.rgb;
   if(a.a<.999){
-   vec4 b=look(tex1,z1,pose[1]),d=look(tex2,z2,pose[2]),e=look(tex3,z3,pose[3]);
+   vec4 b=look(tex1,z1,pose[1],vec2(.5)),d=look(tex2,z2,pose[2],vec2(0.)),e=look(tex3,z3,pose[3],vec2(.5,0.));
    float w=b.a+d.a+e.a;
-   vec3 f=vec3(.042,.024,.057)+color*vec3(.43,.353,.422);
+   vec3 f=lit(vec3(.042,.024,.057)+color*vec3(.43,.353,.422),color*.06);
    vec3 other=mix(f,(b.rgb*b.a+d.rgb*d.a+e.rgb*e.a)/max(.0001,w),min(1.,w));
    c=mix(other,c,a.a);
-  }
-  if(kind==4){
-   vec2 star=world.xz*vec2(43.,36.);vec2 ip=floor(star);
-   float n=fract(sin(dot(ip,vec2(51.6,127.31)))*16742.63);
-   c+=calm*smoothstep(3.94,4.96,world.z)*smoothstep(.979,1.,n)*max(0.,1.-length(fract(star)-.5)*4.)*(.4+.4*sin(n*1197.+uTime*1.66));
-   c+=calm*vec3(1.,.5,.2)*exp(-2.65*distance(world.xz,vec2(-.93,3.762)))*(.04+.04*sin(uTime*.62));
   }
   if(kind==5){
    float blink=smoothstep(.013,.071,abs(fract(uTime/5.6)-.62)*5.6);
@@ -93,6 +95,7 @@ void main(){
   }
   if(kind==7)c+=calm*.18*max(0.,sin(uTime*2.5+world.x*6.))*vec3(1.,.44,.11);
  }
+ if(kind!=4)c+=glare(world)*(kind>0&&kind<4?.3:1.);
  outColor=vec4(c,1.);
 }`;
 
@@ -111,7 +114,7 @@ function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
 }
 
 /** The mesh: two counts, then 10 bytes a vertex (place in 1/2500, colour or place in the screen, kind), then the triangles. */
-export async function solid(scene: Scene, canvas: HTMLCanvasElement, renders: HTMLImageElement[], screens: HTMLCanvasElement[]): Promise<Driver> {
+export async function solid(scene: Scene, canvas: HTMLCanvasElement, renders: HTMLImageElement[], inlet: HTMLImageElement, screens: HTMLCanvasElement[]): Promise<Driver> {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   if (!gl || !window.DecompressionStream) throw new Error('Mode léger');
   const packed = await fetch(scene.desk);
@@ -173,16 +176,33 @@ export async function solid(scene: Scene, canvas: HTMLCanvasElement, renders: HT
   gl.useProgram(shader);
   gl.uniformMatrix4fv(at('pose[0]'), false, new Float32Array(poses.flatMap((m) => [...m])));
   screens.forEach((s, i) => { texture(8 + i); fill(8 + i, s); });
-  ['tex0', 'tex1', 'tex2', 'tex3', 'z0', 'z1', 'z2', 'z3', 'display0', 'display1', 'display2', 'display3', 'display4'].forEach((name, i) => gl.uniform1i(at(name), i));
+  texture(13); fill(13, inlet);
+  ['tex0', 'tex1', 'tex2', 'tex3', 'z0', 'z1', 'z2', 'z3', 'display0', 'display1', 'display2', 'display3', 'display4', 'inlet'].forEach((name, i) => gl.uniform1i(at(name), i));
   gl.clearColor(0.041, 0.034, 0.063, 1);
-  const motion = at('motion'), vp = at('vp'), time = at('uTime'), hover = at('hovers'), life = at('calm');
+  const motion = at('motion'), vp = at('vp'), time = at('uTime'), hover = at('hovers'), life = at('calm'), stand = at('eye');
+  const hues = at('hue[0]'), sun = at('sun'), dark = at('night'), entering = at('entering');
+  let seen = -1;
+  /** The light of the hour, looked at again every ten seconds. */
+  function hour(seconds: number) {
+    const now = Math.floor(seconds / 10);
+    if (now === seen) return;
+    seen = now;
+    const light = daylight(moment());
+    gl!.uniform3fv(hues, light.hues);
+    gl!.uniform4f(sun, ...light.sun);
+    gl!.uniform4f(dark, ...light.night);
+    gl!.uniform3f(entering, ...light.room);
+    area.style.setProperty('--day', light.day.toFixed(2));
+  }
   return {
     flat: false,
     screen: (i) => fill(8 + i, screens[i]),
     paint(m, seconds, lit, calm, turn) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniformMatrix4fv(vp, false, m);
+      hour(seconds);
       gl.uniform1f(time, seconds);
+      gl.uniform3f(stand, ...eyeOf(m));
       gl.uniform1f(motion, clamp(turn));
       gl.uniform4f(hover, ...lit);
       gl.uniform1f(life, calm ? 0 : 1);

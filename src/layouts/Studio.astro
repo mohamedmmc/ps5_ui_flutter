@@ -15,7 +15,7 @@ const head = Astro.props as HeadProps;
 const { lang } = head;
 const t = TEXTS[lang], d = await studioData(lang), { files, me, systems } = d;
 // What the desk needs to appear: asked for at once, before the script that uses it.
-const pictures = [...files.rooms, files.portrait, d.items[0].art[0], files.walls.left, files.walls.right];
+const pictures = [...files.rooms, files.inlet, files.portrait, d.items[0].art[0], files.walls.left, files.walls.right];
 // Nothing in the data can close the script that carries it.
 const data = JSON.stringify(d).replaceAll('<', '\\u003c');
 // The old addresses of the systems: /?os=xp, /?intro=1.

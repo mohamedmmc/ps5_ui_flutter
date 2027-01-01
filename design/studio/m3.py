@@ -24,6 +24,12 @@ def framed_print(x,name,file,slot):
  box(q,(0,-.03,H/2+.07),(.05,.05,.12),inner,.012);wire(q,[(0,-.03,H/2+.12),(0,-.12,H/2+.17),(0,-.23,H/2+.13)],.014,inner)
  cyl(q,(0,-.245,H/2+.115),.036,.62,inner,'x',edge=.01);box(q,(0,-.245,H/2+.082),(.56,.03,.012),glowing('ffd9a3',5),.004)
  lamp((x,1.92,4.14),'ffc88e',11,.3,(x,2.36,3.35))
+def outdoors(file):
+ """The view from the window, for the page without WebGL: it shines by itself and no lamp of the room falls on it. With
+ WebGL, the page draws its own sky in its place (src/studio/scene/sky.ts)."""
+ o=image(None,(0,2.499,4.061),9.58,5.16,file);o.name='sky';t=o.data.materials[0].node_tree
+ e=t.nodes.new('ShaderNodeEmission');t.links.new(next(n for n in t.nodes if n.type=='TEX_IMAGE').outputs[0],e.inputs[0])
+ t.links.new(e.outputs[0],next(n for n in t.nodes if n.type=='OUTPUT_MATERIAL').inputs[0])
 def environment():
  box(None,(0,.065,-.14),(18,5.9,.28),wood,.071)
  box(None,(0,.08,-1.675),(16,.26,3.2),'272540',.018)
@@ -36,7 +42,7 @@ def environment():
   box(None,(-7.7+i*.28,2.732,3.5),(.266,.35,8.2),'26213e' if 14<=i<=41 else wood,.038)
  box(None,(0,2.916,3.25),(21,.22,11),'182039')
  # Opening to the bay
- image(None,(0,2.499,4.061),9.58,5.16,'gold',1.53)
+ outdoors('night')
  for x in (-4.91,4.91):
   box(None,(x,2.53,3.14),(.255,.54,6.6),dark,.043)
   box(None,(x*.97,2.258,3.36),(.044,.045,6.12),sunny,.012)
@@ -119,8 +125,7 @@ cans()
 exec(chunk('def clutter():',' for i,matl').replace("2.51,-1.39","3.7,-1.58"))
 clutter()
 exec((base/'pieces.py').read_text())
-# Sky-lit workroom
-lamp((-2.44,1.92,4.327),'ff9561',418,3.372,(0,-1,.8))
+# The lamps of the room. What comes in by the window is rendered apart, in white: see daylight().
 lamp((0,-3.211,5.393),'ffc6b1',136,4.3,(0,0,.6))
 lamp((4.54,-2.34,4.566),'786cff',191,3.357,(1,0,.85))
 lamp((-4.72,-1.93,3.11),'6592ff',126,3.7,(-3,0,.43))
@@ -142,14 +147,32 @@ def position(i):
 def render(i,width,samples,name,ratio=1.58):
  position(i);s.render.resolution_x=width;s.render.resolution_y=int(width/ratio)
  s.cycles.samples=samples;s.render.filepath=str(base/(name+'.png'));b.ops.render.render(write_still=True)
+def daylight():
+ """Only what the window gives: every lamp and every screen is off. The page adds it to the other render, in the colour of
+ the hour."""
+ for o in list(s.objects):
+  if o.type=='LIGHT' or o.name=='sky':b.data.objects.remove(o,do_unlink=True)
+ for m in b.data.materials:
+  bs=m.node_tree.nodes.get('Principled BSDF') if m.use_nodes else None
+  if bs:
+   for l in list(bs.inputs['Emission Color'].links):m.node_tree.links.remove(l)
+   bs.inputs['Emission Strength'].default_value=0
+ s.world.node_tree.nodes.get('Background').inputs[1].default_value=0
+ lamp((-2.44,1.92,4.327),'ffffff',900,3.372,(0,-1,.8))
+ o=lamp((0,2.2,4.3),'ffffff',620,1,(0,-3,2.2));o.data.shape='RECTANGLE';o.data.size,o.data.size_y=8.6,4.4
+ s.view_settings.view_transform='Standard';s.view_settings.look='None'
 task=sys.argv[-1]
-if task=='test':render(0,1280,5,'draft',1.777)
+if task=='test':render(0,1280,5,'draft',1.51)
+elif task=='test-window':daylight();render(0,1280,8,'draft-window',1.51)
 elif task=='globe':
  s.render.use_border=s.render.use_crop_to_border=True
  s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=.5,.72,.2,.55
  render(0,2496,13,'draft',1.51)
 elif task=='full':
  for i in range(4):render(i,2496 if i==0 else 1232,13 if i==0 else 6,'beauty'+str(i),1.51)
+elif task=='window':
+ daylight()
+ for i in range(4):render(i,1232,24,'window'+str(i),1.51)
 if task in ('pack','mesh'):
  import struct,gzip
  verts=bytearray();indices=bytearray();count=0
@@ -162,7 +185,7 @@ if task in ('pack','mesh'):
   tag=0
   # 1 to 3: the two monitors and the MacBook. 8 and 9: the pictures on the wall.
   if o.name.startswith('display'):tag=(1,2,3,8,9)[int(o.name[-1])]
-  if o.name=='gold':tag=4
+  if o.name=='sky':tag=4
   if o.parent and o.parent.name=='Bip':
    tag=5 if o.location.y<-.4 else 6
   if o.parent and o.parent.name=='TEMPORA!' and o.location.y<-.855 and abs(o.location.z-1.004)<.02:tag=7

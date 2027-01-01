@@ -28,6 +28,11 @@ def webp(name, file, w, h, quality, crop=None):
 def images():
     for j in range(4):  # the four renders the desk is made of; the first one is what people look at
         webp(f'room{j}', here / f'beauty{j}.png', 2800, 1900, 92 if j == 0 else 86)
+    # What the window alone gives, from the same four points of view, in one picture
+    sheet = Image.new('RGB', (2464, 1630))
+    for j in range(4):
+        sheet.paste(Image.open(here / f'window{j}.png').convert('RGB'), (j % 2 * 1232, j // 2 * 815))
+    sheet.save(out / 'inlet.webp', quality=84, method=6)
     for k in ('night', 'kitty'):  # the pictures on the wall
         webp(f'wall-{k}', here / f'frame-{k}.jpg', 1040, 780, 90)
     # The left monitor: the logo of The Landlord, Hang On, Kitty! with and without its title, Nightreign
