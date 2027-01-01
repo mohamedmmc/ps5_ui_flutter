@@ -244,7 +244,7 @@ const GLYPH_FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Mei
 const GREEN: [number, number, number] = [0.35, 1, 0.45];
 
 /** A frame to draw from: a playing video, or the world's poster while its video is not ready. */
-export interface Frame { el: HTMLVideoElement | HTMLImageElement; w: number; h: number }
+export interface Frame { el: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement; w: number; h: number }
 type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
 
 const coarse = () => matchMedia('(pointer: coarse)').matches || innerWidth < 760;

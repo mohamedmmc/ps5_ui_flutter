@@ -1,0 +1,159 @@
+---
+// The page of the 3D studio. Its words are in src/studio/texts.ts, its data in src/lib/studio.ts, and everything that
+// moves starts from src/studio/main.ts. The styles of the systems (Base.astro) are never loaded here, nor the other way.
+import '../studio/styles/look.css';
+import '../studio/styles/cinema.css';
+import '../studio/styles/hdmi.css';
+import '../studio/styles/worlds.css';
+import Head, { type Props as HeadProps } from '../components/Head.astro';
+import Glyphs from '../studio/Glyphs.astro';
+import { studioData } from '../lib/studio';
+import { TEXTS } from '../studio/texts';
+
+const head = Astro.props as HeadProps;
+const { lang } = head;
+const t = TEXTS[lang], d = await studioData(lang), { files, me, systems } = d;
+// What the desk needs to appear: asked for at once, before the script that uses it.
+const pictures = [...files.rooms, files.portrait, d.items[0].art[0], files.walls.work, files.walls.kitty];
+// Nothing in the data can close the script that carries it.
+const data = JSON.stringify(d).replaceAll('<', '\\u003c');
+const face = `@font-face{font-family:Outfit;src:url(${files.font}) format("woff2");font-weight:100 900;font-display:swap}`;
+---
+<!doctype html>
+<html lang={lang} data-lang={lang}>
+  <head>
+    <Head {...head} />
+    <link rel="preload" as="font" type="font/woff2" href={files.font} crossorigin />
+    <link rel="preload" as="fetch" href={files.desk} crossorigin />
+    {pictures.map((src) => <link rel="preload" as="image" href={src} />)}
+    <style is:inline set:html={face}></style>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // A system inside a screen has come back to this page: that is the way out of the screen, not a studio in the studio.
+      if (window !== top) try { parent.dispatchEvent(new Event('mmc-studio')); } catch (e) {}
+      // A system is only chosen for the time it is open.
+      else try { sessionStorage.removeItem('mmc-os'); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <Glyphs />
+    <main id="studio">
+      <h1 class="sr">{me.name} · {me.role}</h1>
+      <div id="frame">
+        <canvas id="space" role="img" aria-label={t.canvas}></canvas>
+        <div id="hot" role="group" aria-label={t.objects}></div>
+      </div>
+      <div id="shade"></div>
+      <header>
+        <button type="button" id="logo" data-home aria-label={t.first}><svg><use href="#orbit" /></svg>MMC</button>
+        <nav><button type="button" class="current" data-home>{t.nav.studio}</button><button type="button" data-go="library">{t.nav.projects}</button><button type="button" data-go="about">{t.nav.about}</button></nav>
+        <div class="tools">
+          <div id="funWrap">
+            <button type="button" id="funBtn" class="ps" aria-label={t.fun} title={t.funTitle} aria-haspopup="menu" aria-expanded="false" aria-controls="fun"><svg><use href="#pad" /></svg><span class="long">{t.fun}</span><span class="short">{t.funShort}</span></button>
+            <div id="fun" class="pop" role="menu" aria-label={t.fun} hidden>
+              <p>{t.funIntro}</p>
+              {systems.map((s) => <a role="menuitem" tabindex="-1" href={s.home} data-system={s.id}><Fragment set:html={s.mark} />{s.name}<small>{s.year}</small></a>)}
+            </div>
+          </div>
+          <a id="lang" href={d.other} hreflang={lang === 'fr' ? 'en' : 'fr'} lang={lang === 'fr' ? 'en' : 'fr'} aria-label={t.otherLang} title={t.otherLang}>{t.otherLangShort}</a>
+          <button type="button" id="audio" data-sound class="icon" aria-label={t.soundOn} aria-pressed="false" title={t.soundOn}><svg><use href="#mute" /></svg></button>
+          <button type="button" class="contact" data-go="contact"><span class="long">{t.contactMe}</span><span class="short">{t.titles.contact}</span> <svg><use href="#open" /></svg></button>
+        </div>
+      </header>
+      <div id="loading" role="status"><svg><use href="#orbit" /></svg><span>{t.opening}</span></div>
+      <div id="deskTools" role="group" aria-label={t.desk}>
+        <button type="button" data-home class="again"><svg><use href="#reset" /></svg>{t.recentre}</button>
+        <button type="button" data-sound class="icon" aria-label={t.soundOn} aria-pressed="false" title={t.soundOn}><svg><use href="#mute" /></svg></button>
+        <button type="button" data-screens class="icon"></button>
+        <button type="button" data-go="help" class="icon" aria-label={t.desk} title={t.desk}><svg><use href="#look" /></svg></button>
+      </div>
+      <section id="spot" aria-labelledby="spotHead">
+        <div class="spotTop"><h2 id="spotHead">{t.spot}</h2><span id="spotCount" aria-hidden="true"></span></div>
+        <article id="spotCard">
+          <div id="spotArt"><img alt="" draggable="false" /></div>
+          <div id="spotKind"></div>
+          <h3 id="spotName"></h3>
+          <button type="button" id="spotOpen">{t.seeProject} <svg><use href="#open" /></svg></button>
+        </article>
+        <div id="trio" role="group" aria-label={t.spotAria}></div>
+        <button type="button" id="allWork" data-go="library"><svg><use href="#grid" /></svg>{t.all} <small></small><svg><use href="#chevron" /></svg></button>
+      </section>
+      <section id="mobile"><button type="button" data-go="about">{me.name} <svg><use href="#open" /></svg></button><span>{me.role}</span></section>
+      <footer>
+        <div class="local"><svg><use href="#loc" /></svg>{t.city} <span></span><time id="clock"></time></div>
+        <div id="navigator">
+          <div class="readout" aria-live="polite"><button type="button" id="readTitle"><span></span> <svg><use href="#open" /></svg></button></div>
+          <div id="dock">
+            <div id="filterWrap">
+              <button type="button" id="filterBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" aria-label={t.filter}><svg><use href="#funnel" /></svg><span>{t.facets.all}</span></button>
+              <div id="menu" class="pop" hidden role="menu" aria-label={t.filter}></div>
+            </div>
+            <div class="sep"></div>
+            <button type="button" id="prev" aria-label={t.prevProject} class="icon"><svg class="left"><use href="#chevron" /></svg></button>
+            <div id="icons"></div>
+            <button type="button" id="next" aria-label={t.nextProject} class="icon"><svg><use href="#chevron" /></svg></button>
+            <div class="sep"></div>
+            <button type="button" data-go="library" class="icon" aria-label={t.all} title={t.all}><svg><use href="#grid" /></svg></button>
+          </div>
+        </div>
+        <div class="tools">
+          <button type="button" id="help" data-go="help" title={t.desk} class="icon" aria-label={t.desk}><svg><use href="#look" /></svg></button>
+          <button type="button" data-screens class="icon"></button>
+          <button type="button" id="neutral" title={t.recentre} data-home class="again"><svg><use href="#reset" /></svg><span>{t.recentre}</span></button>
+          <button type="button" id="full" title={t.full} class="icon" aria-label={t.full}><svg><use href="#big" /></svg></button>
+        </div>
+      </footer>
+      <div id="bubble" hidden></div>
+      <div id="notice" aria-live="polite" hidden></div>
+      <dialog id="panel" aria-labelledby="panelTitle"><div id="inside"></div><button type="button" id="exit" autofocus aria-label={t.close}><svg><use href="#x" /></svg></button></dialog>
+    </main>
+
+    <!-- A system inside a screen: src/studio/screens/system.ts -->
+    <div id="source" role="region" hidden>
+      <div id="tunnel"></div>
+      <div id="inputSignal">
+        <div id="tv"></div>
+        <div id="osd"><svg><use href="#hdmi" /></svg><div>HDMI <b>1</b><small>MacBook Pro</small></div></div>
+      </div>
+      <button type="button" id="desk" title={t.system.back} aria-label={t.system.back}><svg class="left"><use href="#arr" /></svg><span>{t.nav.studio}</span></button>
+      <div id="wayBack" role="status">{t.system.back}<span>{t.system.keys}</span></div>
+    </div>
+
+    <!-- The wallpapers of the MacBook: src/studio/screens/wallpapers.ts -->
+    <div id="worlds" role="region" aria-label={t.walls.region} hidden>
+      <div id="wDark"></div>
+      <div id="wFilm"></div>
+      <div id="wShade"></div>
+      <div id="wUi">
+        <button type="button" id="wLeave" class="outline"><svg class="left"><use href="#arr" /></svg>{t.nav.studio}</button>
+        <div id="wClock" aria-hidden="true"><span id="wDay"></span><b id="wTime"><canvas id="wGlass"></canvas><span id="wHour"></span></b></div>
+        <button type="button" id="wPrev" class="icon step" aria-label={t.walls.prev}><svg class="left"><use href="#chevron" /></svg></button>
+        <button type="button" id="wNext" class="icon step" aria-label={t.walls.next}><svg><use href="#chevron" /></svg></button>
+        <section id="wInfo">
+          <p class="label">{t.walls.kicker} <span id="wCount"></span></p>
+          <h2 id="wName" tabindex="-1"></h2>
+          <p id="wText"></p>
+          <p id="wNote"></p>
+          <div id="wCalls"><button type="button" id="wGet" class="primary"></button><button type="button" id="wMac" class="outline">{t.walls.openMac} <svg><use href="#open" /></svg></button></div>
+        </section>
+        <div id="wNav"><button type="button" id="wStill" class="icon"></button><div id="wRail" role="group" aria-label={t.walls.choose}></div></div>
+        <p id="wSaid" role="status"></p>
+      </div>
+      <aside id="wHow" role="dialog" aria-labelledby="wHowTitle" hidden><div id="wHowIn"></div><button type="button" id="wHowClose" class="icon" aria-label={d.how.close}><svg><use href="#x" /></svg></button></aside>
+    </div>
+
+    <!-- Every project, for a browser without scripts and for those who read the page without looking at it -->
+    <section id="plain">
+      <h2>{me.name}</h2>
+      <p>{me.role}. <a href={me.profile}>{t.profile}</a>, <a href={`mailto:${me.email}`}>{me.email}</a></p>
+      <h2>{t.plain}</h2>
+      <ul>{d.items.map((p) => <li><a href={p.href}>{p.name}</a> · {p.genre} · {p.year}<span>{p.text}</span></li>)}</ul>
+    </section>
+
+    <script type="application/json" id="studio-data" is:inline set:html={data}></script>
+    <script>
+      import '../studio/main';
+      import '../scripts/stats';
+    </script>
+  </body>
+</html>

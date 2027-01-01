@@ -1,0 +1,32 @@
+# The sources of the studio
+
+The Blender scene of the desk and the scripts that draw its screens. Nothing here is part of the site: the page loads what
+these scripts write in `src/assets/studio/`. The code of the studio is in `src/studio/`.
+
+| Files | What they are |
+| --- | --- |
+| `m3.py`, `pieces.py`, `room.py`, `Studio-Melek-M3.blend` | The scene and the scripts that build it |
+| `beauty0-3.png` | The four renders: the desk, then three other points of view that fill what the first one hides |
+| `glass.cjs`, `logo.cjs`, `frames.cjs`, `sky.py` | Draw the screens, the pictures on the wall (`frame-*.jpg`) and the sky |
+| `glass-landlord.jpg`, `glass1.jpg`, `glass-veille.jpg` | What the screens show in Blender, for the light they give |
+| `globe.cjs` | Draws the Earth and the yellow flag of Guess the Flag (`earth.jpg`, `question.jpg`) |
+| `prepare.py` | Turns all this, and three videos of the site, into the small files of `src/assets/studio/` |
+
+After a change in the scene, from `design/studio/`:
+
+    blender -b --factory-startup -P m3.py -- globe   # a quick look at the globe alone, in draft.png
+    blender -b --factory-startup -P m3.py -- full    # the four renders
+    blender -b --factory-startup -P m3.py -- mesh    # desk.bin, cams.json and the .blend
+    python3 planes.py                                # planes.json, the corners of the screens
+    python3 prepare.py images                        # the pictures; without « images », the three films too
+
+`glass.cjs`, `logo.cjs`, `frames.cjs` and `globe.cjs` use `@napi-rs/canvas` from The-Landlord-Manager, the font of the oiiai
+project and the logo of Workiversary, all on this Mac.
+
+## Credits
+
+- PS5 (`unconid.glb`): [Unconid](https://sketchfab.com/3d-models/playstation-5-8d8b7fcfe5bb4278984fea6a386f09d6),
+  CC BY 4.0, standard edition, scale and lighting adapted.
+- `nightreign.png`, `frame-night.jpg`: official artwork of Elden Ring Nightreign, FromSoftware / Bandai Namco.
+- `earth.jpg`: the borders of [Natural Earth](https://www.naturalearthdata.com/), public domain, through the `world-atlas`
+  package.

@@ -15,8 +15,7 @@ if (sys !== 'console') {
     .catch((err) => {
       // The system could not load (offline, old browser): fall back to the console rather than a black screen.
       console.error(err);
-      try { localStorage.setItem('mmc-os', 'console'); } catch {}
-      location.reload();
+      bootInto('console', { resume: true });
     });
 } else {
   const winMenu = windowsMenu();

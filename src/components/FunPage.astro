@@ -1,0 +1,18 @@
+---
+// A system of the « fun » mode at its own address: the console's page, which the system then covers when it is not the
+// console itself (src/scripts/os.ts). The studio shows these pages inside its screens; they also run alone. They say the
+// same thing as the rest of the site, so search engines leave them out.
+import Base from '../layouts/Base.astro';
+import Console from './Console.astro';
+import { ogPath } from '../lib/seo';
+import { homeOf, shortName, type SystemId } from '../systems/registry';
+import { person, t } from '../i18n';
+import type { Lang } from '../data/projects';
+
+interface Props { lang: Lang; id: SystemId }
+const { lang, id } = Astro.props;
+const name = id === 'console' ? 'PS5' : shortName(id, lang);
+---
+<Base lang={lang} system={id} title={`${name} · ${person.name}`} description={t(lang).homeDesc} path={homeOf(id, lang)} altPath={homeOf(id, lang === 'fr' ? 'en' : 'fr')} ogImage={ogPath(`home-${lang}`)} bodyClass="home" noindex>
+  <Console lang={lang} />
+</Base>

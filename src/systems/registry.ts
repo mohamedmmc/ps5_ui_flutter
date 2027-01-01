@@ -2,19 +2,20 @@
 // with its own boot, home screen, windows or pages, sounds and icons. Each one belongs to a year: the boot manager
 // lists them in the order of time, and the time tunnel (tunnel.ts) travels between those years.
 // The Windows family (XP, Vista, 7, 11) is one shell, src/systems/xp/, with a design layer per version. Its id `xp`
-// stays as it was (visitors' localStorage remembers it); the later versions are `vista`, `seven` and `eleven`.
+// stays as it was (the audience measurement knows it); the later versions are `vista`, `seven` and `eleven`.
 export type SystemId = 'console' | 'xp' | 'vista' | 'seven' | 'eleven' | 'mac';
 export type WinId = 'xp' | 'vista' | 'seven' | 'eleven';
 export type Lang = 'fr' | 'en';
-type Sys = { id: SystemId; year: number; name: Record<Lang, string>; soon?: boolean };
+/** `slug`: its address in the « fun » mode, /fun/<slug>/ (and /fr/fun/<slug>/). */
+type Sys = { id: SystemId; slug: string; year: number; name: Record<Lang, string>; soon?: boolean };
 
 const LIST: Sys[] = [
-  { id: 'xp', year: 2005, name: { fr: 'Microsoft Windows XP Édition MMC', en: 'Microsoft Windows XP MMC Edition' } },
-  { id: 'mac', year: 2021, name: { fr: 'macOS Big Sur Édition MMC', en: 'macOS Big Sur MMC Edition' } },
-  { id: 'console', year: 2026, name: { fr: 'MMC Console', en: 'MMC Console' } },
-  { id: 'vista', year: 2007, name: { fr: 'Microsoft Windows Vista Édition MMC', en: 'Microsoft Windows Vista MMC Edition' } },
-  { id: 'seven', year: 2009, name: { fr: 'Microsoft Windows 7 Édition MMC', en: 'Microsoft Windows 7 MMC Edition' } },
-  { id: 'eleven', year: 2021, name: { fr: 'Microsoft Windows 11 Édition MMC', en: 'Microsoft Windows 11 MMC Edition' } },
+  { id: 'xp', slug: 'windows-xp', year: 2005, name: { fr: 'Microsoft Windows XP Édition MMC', en: 'Microsoft Windows XP MMC Edition' } },
+  { id: 'mac', slug: 'macos', year: 2021, name: { fr: 'macOS Big Sur Édition MMC', en: 'macOS Big Sur MMC Edition' } },
+  { id: 'console', slug: 'ps5', year: 2026, name: { fr: 'MMC Console', en: 'MMC Console' } },
+  { id: 'vista', slug: 'windows-vista', year: 2007, name: { fr: 'Microsoft Windows Vista Édition MMC', en: 'Microsoft Windows Vista MMC Edition' } },
+  { id: 'seven', slug: 'windows-7', year: 2009, name: { fr: 'Microsoft Windows 7 Édition MMC', en: 'Microsoft Windows 7 MMC Edition' } },
+  { id: 'eleven', slug: 'windows-11', year: 2021, name: { fr: 'Microsoft Windows 11 Édition MMC', en: 'Microsoft Windows 11 MMC Edition' } },
 ];
 
 /** The Windows versions, in the order of the story: XP, then every Windows up to 11. */
@@ -34,6 +35,12 @@ export function systemForYear(y: number, family: SystemId[] = WINDOWS): SystemId
 
 /** The year a system belongs to (XP 2005, Vista 2007, 7 2009, 11 2021, the console 2026, the Mac: see its line). */
 export const yearOf = (id: SystemId) => LIST.find((s) => s.id === id)!.year;
+
+/** Its name without the maker nor the edition: « Windows XP », « macOS Big Sur ». */
+export const shortName = (id: SystemId, lang: Lang) => LIST.find((s) => s.id === id)!.name[lang].replace(/^Microsoft /, '').replace(/ (Édition MMC|MMC Edition)$/, '');
+/** The system's own home, where it runs alone: /fun/windows-xp/, /fr/fun/windows-xp/. */
+export const homeOf = (id: SystemId, lang: Lang) => `${lang === 'fr' ? '/fr' : ''}/fun/${LIST.find((s) => s.id === id)!.slug}/`;
+export const systemAt = (slug: string): SystemId | null => LIST.find((s) => s.slug === slug)?.id ?? null;
 
 export const pageLang = (): Lang => (document.documentElement.lang === 'en' ? 'en' : 'fr');
 export const currentSystem = (): SystemId => {
@@ -56,7 +63,7 @@ export const sessionKey = (id: SystemId) => (id === 'mac' ? 'mmc-mac-session' : 
 export function bootInto(id: SystemId, { path, resume = false, launch = false }: { path?: string; resume?: boolean; launch?: boolean } = {}) {
   stat('switch', id);
   try {
-    localStorage.setItem('mmc-os', id);
+    sessionStorage.setItem('mmc-os', id);
     if (resume) {
       if (id === 'console') sessionStorage.setItem('mmc-boot', '1');
     } else {
@@ -68,7 +75,9 @@ export function bootInto(id: SystemId, { path, resume = false, launch = false }:
   } catch {}
   // Stay on the same page: XP reopens the window of this address, the console opens this page.
   // ?os= is dropped, or it would force the system we are leaving; so is the console's one-shot ?intro=.
-  const u = new URL(path ?? location.href, location.href);
+  // A page of the « fun » mode belongs to one system: the next one has its own.
+  const alone = !path && /^\/(fr\/)?fun\//.test(location.pathname);
+  const u = new URL(alone ? homeOf(id, pageLang()) : path ?? location.href, location.href);
   u.searchParams.delete('os');
   u.searchParams.delete('intro');
   location.href = u.pathname + u.search;

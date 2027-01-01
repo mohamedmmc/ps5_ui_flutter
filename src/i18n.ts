@@ -35,10 +35,10 @@ export const paths = {
 export const ui = {
   fr: {
     locale: 'fr_FR',
-    role: 'Développeur Flutter & Node.js',
-    homeTitle: 'Mohamed Melek Chtourou · Développeur Flutter & Node.js',
+    role: 'Développeur full-stack & game dev',
+    homeTitle: 'Mohamed Melek Chtourou · Développeur full-stack & game dev',
     homeDesc:
-      `Portfolio de Mohamed Melek Chtourou, développeur Flutter & Node.js en France et en Europe : ${projects.length} projets en vidéo, dont The Landlord (146 000+ utilisateurs).`,
+      `Portfolio de Mohamed Melek Chtourou, développeur full-stack & game dev en France et en Europe : ${projects.length} projets en vidéo, dont The Landlord (146 000+ utilisateurs).`,
     navProjects: 'Projets',
     navMain: 'Sections',
     prevNext: 'Projet précédent et suivant',
@@ -198,7 +198,7 @@ export const ui = {
     shelfDlc: (n: number) => `+ ${n} DLC`,
     classicsLead: 'Mes premiers projets, du jeu en C de 2019 à la marketplace de 2023 : hors ligne, écrans d’origine ou recréés.',
     profileTitle: 'Profil',
-    profileDesc: 'Profil de Mohamed Melek Chtourou, développeur Flutter & Node.js : parcours, compétences, projets et contact.',
+    profileDesc: 'Profil de Mohamed Melek Chtourou, développeur full-stack & game dev : parcours, compétences, projets et contact.',
     profileGames: 'Parties jouées',
     profileOnline: 'En ligne',
     search: 'Rechercher',
@@ -303,10 +303,10 @@ export const ui = {
   },
   en: {
     locale: 'en_US',
-    role: 'Flutter & Node.js Developer',
-    homeTitle: 'Mohamed Melek Chtourou · Flutter & Node.js Developer',
+    role: 'Full-stack & game developer',
+    homeTitle: 'Mohamed Melek Chtourou · Full-stack & game developer',
     homeDesc:
-      `Portfolio of Mohamed Melek Chtourou, Flutter & Node.js developer in France and Europe: ${projects.length} projects with videos, including The Landlord (146,000+ active users).`,
+      `Portfolio of Mohamed Melek Chtourou, full-stack & game developer in France and Europe: ${projects.length} projects with videos, including The Landlord (146,000+ active users).`,
     navProjects: 'Projects',
     navMain: 'Sections',
     prevNext: 'Previous and next project',
@@ -465,7 +465,7 @@ export const ui = {
     shelfDlc: (n: number) => `+ ${n} DLC`,
     classicsLead: 'My first projects, from the 2019 C game to the 2023 marketplace: offline, original or recreated screens.',
     profileTitle: 'Profile',
-    profileDesc: 'Profile of Mohamed Melek Chtourou, Flutter & Node.js developer: background, skills, projects and contact.',
+    profileDesc: 'Profile of Mohamed Melek Chtourou, full-stack & game developer: background, skills, projects and contact.',
     profileGames: 'Games played',
     profileOnline: 'Online',
     search: 'Search',

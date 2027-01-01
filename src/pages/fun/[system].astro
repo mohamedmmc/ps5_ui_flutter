@@ -1,0 +1,8 @@
+---
+import FunPage from '../../components/FunPage.astro';
+import { SYSTEMS, type SystemId } from '../../systems/registry';
+
+export const getStaticPaths = () => SYSTEMS.filter((s) => !s.soon).map((s) => ({ params: { system: s.slug }, props: { id: s.id } }));
+const { id } = Astro.props as { id: SystemId };
+---
+<FunPage lang="en" id={id} />
