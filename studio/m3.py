@@ -139,6 +139,10 @@ def render(i,width,samples,name,ratio=1.58):
  s.cycles.samples=samples;s.render.filepath=str(base/(name+'.png'));b.ops.render.render(write_still=True)
 task=sys.argv[-1]
 if task=='test':render(0,1280,5,'draft',1.777)
+elif task=='globe':
+ s.render.use_border=s.render.use_crop_to_border=True
+ s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=.32,.56,.22,.53
+ render(0,2496,13,'draft',1.51)
 elif task=='full':
  for i in range(4):render(i,2496 if i==0 else 1232,13 if i==0 else 6,'beauty'+str(i),1.51)
 if task in ('pack','mesh'):

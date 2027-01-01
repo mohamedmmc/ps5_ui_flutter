@@ -66,7 +66,7 @@ function driveHDMI(normal,ar,flat,now){
   }
  }else if(t<=0){
   tv.replaceChildren();source.hidden=true;source.className='';signal=null;area.inert=false;
-  if(!panel.open)$('.ps').focus({preventScroll:true});invalidate();
+  if(!panel.open)$('.ps').focus({preventScroll:true});invalidate();stir();
   if(here().v==='console')playConsole()
  }
  return camera
@@ -146,13 +146,39 @@ window.addEventListener('keydown',e=>{
  e.preventDefault();
  if(e.shiftKey||signal.moving||signal.answer!=='live')closeConsole();else signal.receiver?.focus({preventScroll:true})
 });
-// A single, short, muted clip can take over HDMI 1 while the pointer rests on an app.
+// The screens of the desk live on their own: a short, silent extract on the left monitor, a screen saver on the MacBook.
+// One button stops them, and they also stop behind a window, in the PS5, in a hidden tab or out of sight.
+const store='studio:ecrans';
+let screensOn=(()=>{try{return localStorage.getItem(store)??(reduced.matches?'0':'1')}catch{return reduced.matches?'0':'1'}})()==='1';
+let inView=true,ticking=0,tickAt=0,lastTick=0,pace=16;
+const playing=()=>screensOn&&inView&&!document.hidden&&!panel.open&&!signal&&!!paintDriver&&!paintDriver.flat;
+function tick(now){
+ if(!playing()){ticking=0;return}
+ ticking=requestAnimationFrame(tick);
+ // Thirty pictures a second, or fifteen on a computer that has trouble keeping up.
+ pace+=(Math.min(now-lastTick,120)-pace)*.04;lastTick=now;
+ const dt=now-tickAt;if(dt<(pace>27?64:31))return;
+ tickAt=now;laptop.step(Math.min(dt,400));paintDriver.screen(2);reel?.draw?.();invalidate()
+}
+function stir(){
+ if(!playing())return;
+ if(!ticking){tickAt=lastTick=performance.now();ticking=requestAnimationFrame(tick)}
+ if(!reel)cuePreview(previewID<0?chosen:previewID)
+}
+function nameScreens(){
+ const say=screensOn?'Mettre les écrans en pause':'Animer les écrans';
+ $$('[data-screens]').forEach(b=>{b.innerHTML=icon(screensOn?'pause':'play');b.title=say;b.setAttribute('aria-label',say)})
+}
+$$('[data-screens]').forEach(b=>b.onclick=()=>{
+ screensOn=!screensOn;try{localStorage.setItem(store,screensOn?'1':'0')}catch{}
+ nameScreens();if(screensOn)stir();else stopPreview()
+});
+nameScreens();
 let previewTimer=0,reel=null;
 function stopPreview(restore=true){
  clearTimeout(previewTimer);
  if(!reel)return;
  const r=reel;reel=null;
- cancelAnimationFrame(r.raf);
  r.video.pause();r.video.removeAttribute('src');r.video.load();
  if(restore&&r.art&&r.token===photoToken){
   screens[0].getContext('2d').drawImage(r.art,0,0);
@@ -161,59 +187,60 @@ function stopPreview(restore=true){
 }
 function cuePreview(i){
  stopPreview();
- const p=D.items[i];
- if(!hosted||!p.video.length||reduced.matches||navigator.connection?.saveData)return;
+ const p=D.items[i],loop=p.loop;
+ if(!(hosted||loop?.startsWith('data:'))||!(loop||p.video.length)||navigator.connection?.saveData)return;
  previewTimer=setTimeout(async()=>{
-  if(signal||panel.open||document.hidden||!paintDriver||pointers.size)return;
-  const media=p.video[({0:2,1:2,2:2,3:1,4:1,5:1,13:1,17:1,22:3,23:2,24:1,27:2})[i]??0];
-  if(!media)return;
-  const token=photoToken;
-  await photos[i]?.sharp;
-  if(token!==photoToken||signal||panel.open)return;
-  const video=el('video');
-  const r=reel={video,token,raf:0};
-  video.muted=true;video.playsInline=true;video.preload='auto';video.src=contentURL(media.url);
+  if(!playing())return;
+  const media=loop?null:p.video[({0:2,1:2,2:2,3:1,4:1,5:1,13:1,17:1,22:3,23:2,27:2})[i]??0];
+  if(!loop&&!media)return;
+  const token=photoToken,video=el('video'),r=reel={video,token};
+  const title=loop&&p.over?await loadPic(at(p.over)).catch(()=>null):null;
+  if(reel!==r)return;
+  video.muted=true;video.playsInline=true;video.preload='auto';video.loop=!!loop;video.src=loop?at(loop):contentURL(media.url);
   video.onerror=()=>{if(reel===r)stopPreview()};
   try{
    await video.play();
-   if(r!==reel||token!==photoToken){if(reel===r)stopPreview();return}
+   if(reel!==r)return;
    const art=r.art=el('canvas');art.width=1440;art.height=810;
    art.getContext('2d').drawImage(screens[0],0,0);
-   const c=screens[0].getContext('2d');
-   let previous=-1;
-   const render=()=>{
-    if(r!==reel)return;
-    if(panel.open||signal||token!==photoToken||document.hidden||video.ended||video.currentTime>=10){stopPreview();return}
-    const t=video.currentTime;
-    if(t-previous>=1/23&&video.readyState>=2){
-     previous=t;
-     const w=video.videoWidth,h=video.videoHeight;
-     const tall=w<h;
-     const scale=tall?744/h:Math.min(1440/w,810/h);
-     const W=w*scale,H=h*scale;
-     c.save();
-     c.drawImage(art,0,0);c.globalAlpha=clamp(Math.min(t*2.6,(10-t)*2.6));
-     if(tall){
-      c.fillStyle='#131321';c.fillRect(750,0,696,810);glow(c,1084,425,498,p.accent+'6f');
-      round(c,1090-W/2-9,24,W+18,H+18,46,'#111219','#cecedf',4);
-      c.beginPath();c.roundRect(1090-W/2,33,W,H,37);c.clip();
-      c.drawImage(video,1090-W/2,33,W,H)
-     }else{
-      c.fillStyle='#060718';c.fillRect(0,0,1440,810);
-      c.drawImage(video,(1440-W)/2,(810-H)/2,W,H);
-      c.fillStyle=gradient(c,0,585,0,810,'#04051200','#040512f1');c.fillRect(0,585,1440,225);
-      label(c,p.n,60,742,59,'#fff',555,-1.4);arrow(c,1320,692,45,'#fff');
-      round(c,0,801,1440*t/10,9,3,p.accent)
-     }
-     c.restore();paintDriver.screen(0);invalidate()
+   const c=screens[0].getContext('2d'),born=performance.now();
+   let previous=-1,rest=0;
+   r.draw=()=>{
+    const t=video.currentTime,end=Math.min(video.duration||10,10);
+    // Between two turns, the title of the project comes back for a moment.
+    if(!loop&&(video.ended||t>=end-.03)){
+     if(!rest){rest=performance.now();video.pause();c.drawImage(art,0,0);paintDriver.screen(0)}
+     else if(performance.now()-rest>1900){rest=0;previous=-1;video.currentTime=0;video.play().catch(()=>{})}
+     return
     }
-    r.raf=requestAnimationFrame(render)
-   };
-   render()
+    if(rest||video.readyState<2||Math.abs(t-previous)<1/31)return;
+    previous=t;
+    const w=video.videoWidth,h=video.videoHeight,tall=w<h;
+    const scale=tall?744/h:(loop?Math.max:Math.min)(1440/w,810/h),W=w*scale,H=h*scale;
+    c.save();
+    c.drawImage(art,0,0);c.globalAlpha=loop?clamp((performance.now()-born)/700):clamp(Math.min(t*2.6,(end-t)*2.6));
+    if(tall){
+     c.fillStyle='#131321';c.fillRect(750,0,696,810);glow(c,1084,425,498,p.accent+'6f');
+     round(c,1090-W/2-9,24,W+18,H+18,46,'#111219','#cecedf',4);
+     c.beginPath();c.roundRect(1090-W/2,33,W,H,37);c.clip();
+     c.drawImage(video,1090-W/2,33,W,H)
+    }else{
+     c.fillStyle='#060718';c.fillRect(0,0,1440,810);
+     c.drawImage(video,(1440-W)/2,(810-H)/2,W,H);
+     if(title)c.drawImage(title,0,0,1440,810);
+     else{
+      c.fillStyle=gradient(c,0,585,0,810,'#04051200','#040512f1');c.fillRect(0,585,1440,225);
+      label(c,p.n,60,742,59,'#fff',555,-1.4);arrow(c,1320,692,45,'#fff')
+     }
+    }
+    c.restore();paintDriver.screen(0)
+   }
   }catch{if(reel===r)stopPreview()}
  },730)
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview()});
+panel.addEventListener('close',()=>{if(!panel.open)stir()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview();else stir()});
+new IntersectionObserver(([e])=>{inView=e.isIntersecting;if(inView)stir();else stopPreview()},{threshold:.05}).observe(frm);
 
 
 launchStudio()

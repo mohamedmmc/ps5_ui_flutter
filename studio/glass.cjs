@@ -17,16 +17,19 @@ function act(c,y,title='Découvrir',w=354,color='#ffcf75'){
 }
 function save(c,i){fs.writeFileSync('glass'+i+'.jpg',c.canvas.toBuffer('image/jpeg',98))}
 (async()=>{
- let c=screen();
+ let c=screen(),under=c;
  let city=await loadImage(root+'src/assets/projects/hang-on-kitty/gargoyle.webp');
  c.drawImage(city,-182,-204,2190,1232);
+ // The title on its own: the video of the thread can turn behind it.
+ c=screen();
  fade(c,0,440,888,447,'#1b101ce8','#2b141db5','#29172100');
  fade(c,0,460,0,834,'#27122400','#25132683');
  text(c,'JEU D’ACTION 3D',83,140,37,'#ffce76',2,'Outfit',5);
  c.save();c.translate(69,423);c.rotate(-.079);
  text(c,'OIIAI',10,13,296,'#9a122b',15,'Bangers',6);
  text(c,'OIIAI',0,0,296,'#fff5d6',4,'Bangers',6);c.restore();
- text(c,'Hang On, Kitty!',84,522,65,'#fff3e0',2);act(c,601);save(c,0);
+ text(c,'Hang On, Kitty!',84,522,65,'#fff3e0',2);act(c,601);
+ fs.writeFileSync('glass0-title.png',c.canvas.toBuffer('image/png'));under.drawImage(c.canvas,0,0);save(under,0);
  c=screen();
  const portrait=await loadImage(root+'src/assets/me/melek.jpg');
  const w=807;

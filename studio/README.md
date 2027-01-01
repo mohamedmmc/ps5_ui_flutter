@@ -8,7 +8,7 @@ projects. It is a work in progress, in French only. It is **not part of the site
 
 1. Build the site first (`/usr/local/bin/node node_modules/astro/bin/astro.mjs build`): the texts, pictures and videos
    come from `dist/`.
-2. `python3 studio/bundle.py all` writes `studio/dist/` (git-ignored): `MMC-Studio.html` (about 630 KB: code, texts, icons)
+2. `python3 studio/bundle.py all` writes `studio/dist/` (git-ignored): `MMC-Studio.html` (about 640 KB: code, texts, icons)
    and `media/` beside it (the renders, the mesh, the font). Needs Pillow and ffmpeg. Without `all`, it keeps the pictures
    already packed and only takes the new code: faster after a change in the JS or CSS.
 3. `python3 studio/Lancer-Studio.command` serves it on http://127.0.0.1:63454/studio/ next to the site, and opens it.
@@ -40,19 +40,22 @@ Each view has its own, and the browser's Back goes up one level: `#hang-on-kitty
 | `site.js` | The desk: camera, objects, dock, filters, library, contact |
 | `cinema.js` | The page of a project: presentation, details, media |
 | `lens.js`, `beat.js` | A capture in full screen, with zoom; the four beats to try on the page of TEMPORA! |
-| `hdmi.js` | The PS5 (HDMI 2) and the short clips on the left monitor |
+| `hdmi.js` | The PS5 (HDMI 2), the silent clip of the chosen project on the left monitor, and the button that stops the screens |
+| `savers.js` | The MacBook: the screen savers of the site's PC; it wakes up on « Mes projets » under the pointer |
 | `bundle.py`, `selections.py`, `content.json` | Packs everything; the pictures, chapters and texts chosen for each project |
 | `m3.py`, `pieces.py`, `room.py`, `Studio-Melek-M3.blend` | The Blender scene and the scripts that build it |
 | `beauty0-3.png`, `mesh.gz`, `cams.json`, `planes.json` | What Blender gives to the page |
 | `glass.cjs`, `logo.cjs`, `sky.py` | Draw the screens, the logo of Hang On, Kitty! and the sky |
+| `globe.cjs` | Draws the Earth and the yellow flag of Guess the Flag (`earth.jpg`, `question.jpg`) |
 
 After a change in the scene, from `studio/`:
 
+    blender -b --factory-startup -P m3.py -- globe   # a quick look at the globe alone, in draft.png
     blender -b --factory-startup -P m3.py -- full    # the four renders
     blender -b --factory-startup -P m3.py -- mesh    # mesh.gz, cams.json and the .blend
     python3 planes.py                                # planes.json, the corners of the screens
 
-`glass.cjs` and `logo.cjs` use `@napi-rs/canvas` from The-Landlord-Manager and the font of the oiiai project, both on
+`glass.cjs`, `logo.cjs` and `globe.cjs` use `@napi-rs/canvas` from The-Landlord-Manager and the font of the oiiai project, both on
 this Mac.
 
 ## Credits
@@ -60,3 +63,5 @@ this Mac.
 - PS5 (`unconid.glb`): [Unconid](https://sketchfab.com/3d-models/playstation-5-8d8b7fcfe5bb4278984fea6a386f09d6),
   CC BY 4.0, standard edition, scale and lighting adapted.
 - `nightreign.png`, `nightprint.jpg`: official artwork of Elden Ring Nightreign, FromSoftware / Bandai Namco.
+- `earth.jpg`: the borders of [Natural Earth](https://www.naturalearthdata.com/), public domain, through the `world-atlas`
+  package.

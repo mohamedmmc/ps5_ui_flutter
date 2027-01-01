@@ -43,25 +43,45 @@ def landlord():
  box(p,(.289,.025,.624),(.522,.065,.687),mat('1a4651',.36,.19),.029)
  cyl(p,(.414,-.056,.586),.04,.08,glowing('e7fff0',2),'y',edge=.01)
  lamp((3.09,-1.08,.925),'2fffea',3,.4)
-def kitty():
- p=group('Oiiai',(-1.145,.127,.018),.146)
- darkfur=mat('151529',.12,.61)
- orb(p,(0,0,.367),(.308,.259,.358),darkfur)
- orb(p,(0,-.172,.368),(.202,.146,.292),ivory)
- wire(p,[(.09,.127,.248),(.45,.073,.166),(.51,.043,.533),(.619,.055,.522)],.065,darkfur)
- orb(p,(.619,.055,.522),.066,darkfur)
- for a in (-1,1):
-  orb(p,(a*.19,-.172,.102),(.139,.192,.107),ivory)
-  orb(p,(a*.095,-.302,.498),(.131,.08,.086),red)
-  v=[(a*x,y,z) for x,y,z in [(.213,-.219,1.002),(.437,-.063,.923),(.168,.115,1.019),(.421,-.08,1.264)]]
-  bevel(obj('oreille',geo('oreille',v,[(0,2,1),(0,3,2),(0,1,3),(1,2,3)]),(0,0,0),darkfur,p),.038)
-  obj('oreille',geo('rose',[(a*x,y,z)for x,y,z in [(.255,-.191,1.047),(.405,-.1,1.001),(.399,-.1,1.203)]],[(0,1,2)]),(0,0,0),'df7965',p)
- orb(p,(0,0,.848),(.453,.373,.373),darkfur)
- for a in (-1,1):
-  orb(p,(a*.174,-.33,.876),(.109,.048,.127),glowing('ffb927',1.6))
-  orb(p,(a*.168,-.366,.877),(.061,.021,.105),black)
-  orb(p,(a*.17-.031,-.388,.926),.021,glowing('f7fcff'))
-  orb(p,(a*.062,-.344,.717),(.104,.069,.072),ivory)
- orb(p,(0,-.411,.759),(.042,.029,.033),'ff7664')
- lamp((-1.23,-.683,1.362),'e6bbff',7,.41)
-console();landlord();kitty()
+def skin(name,v,f,uvs,file,light,rough,base,p):
+ """A curved surface with a picture on it."""
+ mesh=geo(name,v,f)
+ for q in mesh.polygons:q.use_smooth=True
+ layer=mesh.uv_layers.new()
+ for loop in mesh.loops:layer.data[loop.index].uv=uvs[loop.vertex_index]
+ m=b.data.materials.new(name);m.use_nodes=True;nt=m.node_tree;bs=nt.nodes.get('Principled BSDF')
+ tex=nt.nodes.new('ShaderNodeTexImage');tex.image=b.data.images.load(str(base_path(file)),check_existing=True)
+ for k in ('Base Color','Emission Color'):nt.links.new(tex.outputs[0],bs.inputs[k])
+ bs.inputs['Base Color'].default_value=(*rgb(base),1);bs.inputs['Emission Strength'].default_value=light;bs.inputs['Roughness'].default_value=rough
+ return obj(name,mesh,(0,0,0),m,p)
+def base_path(file):return base/(file+'.jpg')
+def globe():
+ # Guess the Flag: the Earth on its stand, with the yellow flag of the game planted on it. Tunis faces the room.
+ p=group('Guess the Flag',(-1.18,.05,.018),.06);R=.415;up=.575
+ brass=mat('d9a24c',.82,.24)
+ cyl(p,(0,0,.035),.3,.07,mat('54301f',.1,.3),edge=.022,n=48);cyl(p,(0,0,.078),.255,.018,brass,edge=.006,n=48)
+ cyl(p,(0,0,.115),.05,.09,brass,edge=.012)
+ q=group('Axe',(0,0,up),0,p);q.rotation_euler=(.12,.41,0)
+ wire(q,[((R+.052)*cos(a),0,(R+.052)*sin(a)) for a in [-pi/2+pi*k/14 for k in range(15)]],.0175,brass)
+ for z in (-1,1):cyl(q,(0,0,z*(R+.03)),.03,.075,brass,edge=.009)
+ n,k=64,32;v=[];uv=[]
+ for j in range(k+1):
+  lat=-pi/2+pi*j/k
+  for i in range(n+1):
+   lon=2*pi*i/n-pi;a=lon-.3
+   v.append((R*cos(lat)*sin(a),-R*cos(lat)*cos(a),R*sin(lat)));uv.append((i/n,j/k))
+ f=[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(k) for i in range(n)]
+ skin('Terre',v,f,uv,'earth',.2,.25,'3fa9f0',q)
+ x,y=-.135,-.1;foot=up+(R*R-x*x-y*y)**.5-.02;top=1.57
+ cyl(p,(x,y,(foot+top)/2),.0195,top-foot,mat('fffdf6',.05,.3,.35),edge=.008,n=20)
+ orb(p,(x,y,top+.012),.034,brass)
+ cols,rows,w,h=36,8,.56,.35;v=[];uv=[]
+ for j in range(rows+1):
+  for i in range(cols+1):
+   t=i/cols;s1=t**.7
+   v.append((x+.012+w*t,y-.085*sin(t*6.6)*s1,top-.045-h+h*j/rows+.034*sin(t*6.3+.35)*s1));uv.append((t,j/rows))
+ f=[(j*(cols+1)+i,j*(cols+1)+i+1,(j+1)*(cols+1)+i+1,(j+1)*(cols+1)+i) for j in range(rows) for i in range(cols)]
+ o=skin('Drapeau',v,f,uv,'question',.3,.55,'ffcf33',p)
+ thick=o.modifiers.new('Tissu','SOLIDIFY');thick.thickness=.012
+ lamp((-1.32,-.9,1.3),'ffe2c0',8,.41)
+console();landlord();globe()

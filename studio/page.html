@@ -33,6 +33,7 @@
 <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
 <symbol id="cv" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4c0-.9 1-1.4 1.8-.9l13.1 8a1.1 1.1 0 0 1 0 1.8l-13.1 8c-.8.5-1.8 0-1.8-.9Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7.200 4h2.300c.7 0 1.200.5 1.200 1.200v13.600c0 .7-.5 1.200-1.200 1.200H7.200c-.7 0-1.200-.5-1.200-1.200V5.200C6 4.500 6.500 4 7.200 4Zm7.300 0h2.300c.7 0 1.200.5 1.200 1.200v13.600c0 .7-.5 1.200-1.200 1.200h-2.300c-.7 0-1.200-.5-1.200-1.200V5.200c0-.7.5-1.200 1.200-1.200Z"/></symbol>
 <symbol id="hdmi" viewBox="0 0 24 24"><path d="M2 7h20v6l-4 4H6l-4-4zM7 11h10"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="m4 12.5 5.2 5.2L20 7"/></symbol>
 <symbol id="copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.6"/><path d="M15.5 5.2A2.2 2.2 0 0 0 13.3 3.5H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 1.7 2.2"/></symbol>
@@ -43,7 +44,7 @@
 </svg>
 <main id="studio">
  <div id="frame">
-  <canvas id="space" aria-label="Studio en 3D, MacBook Pro à gauche, PS5 à gauche, deux moniteurs, chat Oiiai, logo The Landlord, tableau de Nightreign et borne TEMPORA à droite."></canvas>
+  <canvas id="space" aria-label="Studio en 3D, MacBook Pro à gauche, PS5 à gauche, deux moniteurs, globe de Guess the Flag, logo The Landlord, tableau de Nightreign et borne TEMPORA à droite."></canvas>
   <div id="hot" aria-label="Objets interactifs"></div>
  </div>
  <div id="shade"></div>
@@ -60,6 +61,7 @@
  <div id="deskTools" role="group" aria-label="Commandes du studio">
   <button data-home class="again"><svg><use href="#reset"/></svg>Recentrer</button>
   <button data-sound class="icon" aria-label="Activer les sons du bureau" aria-pressed="false" title="Activer les sons du bureau"><svg><use href="#mute"/></svg></button>
+  <button data-screens class="icon"></button>
   <button data-help class="icon" aria-label="Commandes du studio" title="Commandes du studio"><svg><use href="#look"/></svg></button>
  </div>
  <section id="spot" aria-labelledby="spotHead">
@@ -82,6 +84,7 @@
   </div>
   <div class="tools">
    <button id="help" data-help title="Commandes du studio" class="icon" aria-label="Commandes du studio"><svg><use href="#look"/></svg></button>
+   <button data-screens class="icon"></button>
    <button id="neutral" title="Recentrer" data-home class="again"><svg><use href="#reset"/></svg><span>Recentrer</span></button>
    <button id="full" title="Plein écran" class="icon" aria-label="Plein écran"><svg><use href="#big"/></svg></button>
   </div>
@@ -107,6 +110,7 @@ const D=@@asset@@;
 @@lens.js@@
 @@beat.js@@
 @@cinema.js@@
+@@savers.js@@
 @@hdmi.js@@
 </script>
 </body></html>

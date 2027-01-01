@@ -97,7 +97,7 @@ def writeData():
    a['back']=keep('nightreign-back.webp',webp(here/'nightreign.png',1280,720,91,crop=(0,172,1280,720)))
   a['art']=art
   a['tiny']=[enc(webp(local(u),200 if phone else 320,320,55)) for u in art]
-  if i==24:a['loop']=loop()
+  if i==24:a['loop']=loop();a['over']=keep('oiiai-title.webp',webp(here/'glass0-title.png',1440,810,90))
   items.append(a)
  me=ds['person']
  info=dict(name=me['name'],email=me['email'],github=me['github'],linkedin=me['linkedin'],cv=base+me['cv'],title='Développeur full-stack & game dev',photo=keep('melek.webp',webp(repo/'src/assets/me/melek.jpg',500,640)))
@@ -109,10 +109,10 @@ def writeData():
   planes=json.loads(Path('planes.json').read_text()),cams=json.loads(Path('cams.json').read_text()),items=items,me=info)
  (out/'assets.json').write_text(json.dumps(d,ensure_ascii=False,separators=(',',':')))
  print(len(items),'projets,',sum(len(p['video']) for p in items),'vidéos,',sum(len(p['gallery']) for p in items),'images,',len(list(media.iterdir())),'fichiers à côté de la page,',sum(f.stat().st_size for f in media.iterdir())//1024,'Ko')
-parts=['look.css','cinema.css','hdmi.css','renderer.js','route.js','site.js','lens.js','beat.js','cinema.js','hdmi.js']
+parts=['look.css','cinema.css','hdmi.css','renderer.js','route.js','site.js','lens.js','beat.js','cinema.js','savers.js','hdmi.js']
 def ahead(d):
  """What the desk needs at once: the browser asks for it while it is still reading the page."""
- need=[(d['fonts'],'font" type="font/woff2" crossorigin="anonymous'),(d['geo'],'fetch" crossorigin="anonymous'),*((u,'image') for u in (*d['maps'],d['signature'],d['desktop']))]
+ need=[(d['fonts'],'font" type="font/woff2" crossorigin="anonymous'),(d['geo'],'fetch" crossorigin="anonymous'),*((u,'image') for u in (*d['maps'],d['signature']))]
  return '\n'.join(f'<link rel="preload" href="{u}" as="{kind}">' for u,kind in need if not u.startswith('data:'))
 def make(data,name):
  html=Path('page.html').read_text()
@@ -129,7 +129,7 @@ def solo(d):
  d['maps']=[inline(u) for u in d['maps']];d['me']['photo']=inline(d['me']['photo'])
  for p in d['items']:
   p['art']=[inline(u) for u in p['art']]
-  for k in ('back','loop'):
+  for k in ('back','loop','over'):
    if p.get(k):p[k]=inline(p[k])
   for g in p['gallery']:g['url']=enc(webp(local(g['full']),1280,1150,82))
   for v in p['video']:v['card']=enc(webp(local(v['poster']),390,278,77))

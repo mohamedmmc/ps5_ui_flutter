@@ -94,7 +94,8 @@ async function screenPreview(n){
  let done=false;
  const put=(pics,last)=>{if(!pics||done||serial!==photoToken||!icons.length)return;done=last;drawProject(n,pics)};
  art.tiny?.then(pics=>put(pics,false));
- put(await art.sharp,true)
+ put(await art.sharp,true);
+ if(serial===photoToken)cuePreview(n)
 }
 function updateClock(){ $('#clock').textContent=new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Tunis',hour:'2-digit',minute:'2-digit'}).format(new Date()) }
 updateClock();setInterval(updateClock,10000);
@@ -188,12 +189,12 @@ function paintDock(){
    b.setAttribute('aria-label','Ouvrir '+p.title);
    b.onpointerenter=e=>{
     if(e.pointerType!=='mouse'||panel.open)return;
-    previewID=n;screenPreview(n);cuePreview(n);
+    previewID=n;screenPreview(n);
     clearTimeout(aimTimer);aimTimer=setTimeout(()=>{if(previewID===n)aim(n)},130)
    };
    b.onpointerleave=()=>{
     clearTimeout(aimTimer);
-    if(previewID===n){previewID=-1;screenPreview(chosen)}else stopPreview()
+    if(previewID===n){previewID=-1;screenPreview(chosen)}
    };
    b.onfocus=()=>{if(b.matches(':focus-visible')&&chosen!==n){aim(n);screenPreview(n)}};
    b.onclick=()=>detail(n);
@@ -347,7 +348,7 @@ function contact(){
 }
 function help(){
  const line=(a,b)=>'<span>'+a+'<small>'+b+'</small></span>';
- show('tiny helpBox','<div class="stack"><h2 id="panelTitle">Dans le studio</h2><div class="lines">'+(paintDriver?.flat?'':line('Changer de point de vue','Glisser')+line('Zoomer','Molette ou pincement')+line('Revenir à la vue de départ','Bouton Recentrer'))+line('Changer de projet','← &nbsp; →')+line('Ouvrir la fiche','Entrée')+line('Bibliothèque','G')+line('Revenir d’un niveau','Échap')+line('Quitter la PS5','Maj + Échap, ou bouton Studio')+'</div><p>Survole une icône : le projet s’affiche à gauche et y reste. Laisse la souris sur l’écran pour voir un extrait, clique pour ouvrir la fiche. Dans la PS5, Échap ouvre le menu rapide de la console. Le haut-parleur ne règle que les sons du bureau.</p></div>')
+ show('tiny helpBox','<div class="stack"><h2 id="panelTitle">Dans le studio</h2><div class="lines">'+(paintDriver?.flat?'':line('Changer de point de vue','Glisser')+line('Zoomer','Molette ou pincement')+line('Revenir à la vue de départ','Bouton Recentrer'))+line('Changer de projet','← &nbsp; →')+line('Ouvrir la fiche','Entrée')+line('Bibliothèque','G')+line('Revenir d’un niveau','Échap')+line('Quitter la PS5','Maj + Échap, ou bouton Studio')+'</div><p>Survole une icône : le projet s’affiche à gauche et y reste. Un extrait se lance tout seul, sans le son : clique pour ouvrir la fiche. Le bouton pause arrête les vidéos et l’écran de veille du MacBook. Dans la PS5, Échap ouvre le menu rapide de la console. Le haut-parleur ne règle que les sons du bureau.</p></div>')
 }
 $$('[data-help]').forEach(b=>b.onclick=()=>enter({v:'help'}));
 $$('[data-contact]').forEach(b=>b.onclick=()=>enter({v:'contact'}));$$('[data-about]').forEach(b=>b.onclick=()=>enter({v:'about'}));$$('[data-grid]').forEach(b=>b.onclick=openLibrary);
@@ -374,10 +375,10 @@ function hotspot(label,center,w,h,action,tag=0){
  const b=el('button');b.type='button';b.setAttribute('aria-label',label);b.onclick=e=>{if(!moved||e.detail===0)action()};
  $('#hot').append(b);
  const point={b,center,w,h,tag,mid:[0,0],real:[0,0],box:[0,0,0,0]};
- const enterSpot=()=>{if(!pointers.size&&!intro){if(tag===1)cuePreview(chosen);active=tag;tip.textContent=label;tip.hidden=false;placeTip();invalidate()}};
+ const enterSpot=()=>{if(!pointers.size&&!intro){if(tag===3)laptop.hold(true);active=tag;tip.textContent=label;tip.hidden=false;placeTip();invalidate()}};
  b.onpointerenter=e=>{if(e.pointerType==='mouse'&&performance.now()-lastFilter>280&&menu.hidden&&!panel.open)enterSpot()};
  b.onfocus=()=>{if(b.matches(':focus-visible')){bring(point);enterSpot()}};
- b.onpointerleave=b.onblur=()=>{if(tag===1)stopPreview();active=-1;tip.hidden=true;invalidate()};
+ b.onpointerleave=b.onblur=()=>{if(tag===3)laptop.hold(false);active=-1;tip.hidden=true;invalidate()};
  points.push(point)
 }
 hotspot('Voir le projet',[-1.91,.922,2.87],3.69,2.06,()=>detail(chosen),1);
@@ -388,9 +389,9 @@ hotspot('Botsitter · Bip',[1.655,-.324,.49],.94,.72,()=>detail(13),6);
 hotspot('TEMPORA!',[4.71,-.113,1.249],1.46,2.26,()=>detail(22),7);
 hotspot('The Landlord',[3.045,-.61,.627],1.263,1.17,()=>detail(0),9);
 hotspot('Me contacter',[4.313,-1.613,.372],.721,.616,()=>enter({v:'contact'}),10);
-hotspot('Oiiai · Hang On, Kitty!',[-1.135,-.075,.682],.921,1.191,()=>detail(24),11);
+hotspot('Atlas · Guess the Flag',[-1.13,.02,.79],1.06,1.56,()=>detail(26),11);
 hotspot('Elden Ring Nightreign · Nightfarer Ledger',[5.808,2.124,3.556],2.19,1.34,()=>detail(27),12);
-hotspot('Affiche de Hang On, Kitty!',[-5.808,2.124,3.556],2.19,1.34,()=>detail(24),13);
+hotspot('Oiiai · Hang On, Kitty!',[-5.808,2.124,3.556],2.19,1.34,()=>detail(24),13);
 hotspot('MouseCraft',[1.456,-1.325,.193],.493,.359,()=>detail(15),14);
 hotspot('Entrer dans la PS5 · HDMI 2',[-5.148,.333,1.221],1.073,2.391,()=>enter({v:'console'}),15);
 function measure(p,m,W,H){
@@ -516,7 +517,7 @@ window.addEventListener('keydown',e=>{
 });
 const distance=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 frm.onpointerdown=e=>{
- if(e.button!==0)return;stopPreview();intro=0;
+ if(e.button!==0)return;intro=0;
  if(!pointers.size)moved=false;
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});
  if(pointers.size===2){startDist=distance();startZoom=go.zoom}
@@ -559,10 +560,10 @@ async function begin(){
  const then=firstRoute();
  resize();render();
  const open=$('#loading');
- const [rooms3D,signature,desktop,tiles]=await Promise.all([Promise.all(D.maps.map(u=>loadPic(at(u)))),loadPic(at(D.signature)),loadPic(at(D.desktop)),Promise.all(D.items.map(p=>loadPic(p.icon))),face.load().catch(()=>{}),loadArt(chosen).sharp]);
+ const [rooms3D,signature,tiles]=await Promise.all([Promise.all(D.maps.map(u=>loadPic(at(u)))),loadPic(at(D.signature)),Promise.all(D.items.map(p=>loadPic(p.icon))),face.load().catch(()=>{}),loadArt(chosen).sharp]);
  shots=rooms3D;icons=tiles;
  screens[1].getContext('2d').drawImage(signature,0,0,1440,810);
- screens[2].getContext('2d').drawImage(desktop,0,0,1120,698);
+ laptop.step(0);
  await screenPreview(chosen);
  const fallback=()=>{
   const next=el('canvas');next.id='space';next.setAttribute('aria-label','Studio de Melek');canvas.replaceWith(next);canvas=next;
@@ -577,7 +578,7 @@ async function begin(){
  }catch(e){console.warn(e);fallback()}
  invalidate();
  open.style.opacity=0;open.style.pointerEvents='none';setTimeout(()=>open.hidden=true,430);
- then?.();
+ then?.();stir();laptop.ready();
  // Then the pictures of the icons in the dock, so they are sharp before the pointer gets there.
  (window.requestIdleCallback||setTimeout)(()=>{if(!navigator.connection?.saveData)[...dock.children].forEach(b=>loadArt(Number(b.dataset.icon)))})
 }
