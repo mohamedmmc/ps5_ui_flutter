@@ -98,8 +98,9 @@ function compile(gl,vertex,fragment) {
 async function setupGL(scene,canv,photos,screens) {
  const gl=canv.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true});
  if(!gl||!window.DecompressionStream)throw new Error('Mode léger');
- const blob=new Blob([Uint8Array.from(atob(scene.geo),a=>a.charCodeAt(0))]);
- const bytes=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ const packed=await fetch(at(scene.geo));
+ if(!packed.ok)throw new Error('Maillage absent');
+ const bytes=await new Response(packed.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const dat=new DataView(bytes),nc=dat.getUint32(0,true),ni=dat.getUint32(4,true);
  const buffer=(target,bytes)=>{const b=gl.createBuffer();gl.bindBuffer(target,b);gl.bufferData(target,bytes,gl.STATIC_DRAW)};
  gl.bindVertexArray(gl.createVertexArray());

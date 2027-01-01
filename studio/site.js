@@ -1,17 +1,19 @@
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s)),el=tag=>document.createElement(tag);
 const icon=(name,cls='')=>'<svg aria-hidden="true" class="'+cls+'"><use href="#'+name+'"/></svg>';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const initial=[24,22,27,0,13,18,26,14,15,28,8,19,20,21,16,17,1,2,3,4,5,12,11,9,10,7,6,23,25];
-
+const initial=[24,22,27,0,13,18,26,14,15,28,8,19,20,21,16,17,1,2,3,4,5,12,11,9,10,7,6,23,25],featured=[24,22,27];
+// A picture is inside the page (data:), beside it (media/) or in the site.
+const at=url=>/^(data:|media\/)/.test(url)?url:contentURL(url);
+const picture=(shot,size)=>shot.url||at(shot[size]);
 
 const frm=$('#frame'),area=$('#studio'),panel=$('#panel'),body=$('#inside'),tip=$('#bubble');
-const reduced=window.matchMedia('(prefers-reduced-motion:reduce)');
+const reduced=window.matchMedia('(prefers-reduced-motion:reduce)'),upright=window.matchMedia('(max-aspect-ratio:11/10)'),coarse=window.matchMedia('(pointer:coarse)');
 const screens=[el('canvas'),el('canvas'),el('canvas')];
 screens.forEach((c,i)=>{c.width=i===2?1120:1440;c.height=i===2?698:810});
 let chosen=24,filter=0,query='',sound=false,context,artist,clock=0;
 let canvas=$('#space'),paintDriver,shots,icons=[],photos=[],photoToken=0;
 const loadPic=async src=>{const i=new Image();i.src=src;await i.decode();return i};
-const face=new FontFace('Outfit','url('+D.fonts+')',{weight:'100 900',display:'swap'});document.fonts.add(face);
+const face=new FontFace('Outfit','url('+at(D.fonts)+')',{weight:'100 900',display:'swap'});document.fonts.add(face);
 function round(c,x,y,w,h,r,fill,stroke,sw=1){
  c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}
  if(stroke){c.strokeStyle=stroke;c.lineWidth=sw;c.stroke()}
@@ -81,13 +83,18 @@ function drawProject(index,imgs){
  }
  c.restore();paintDriver?.screen(0);invalidate()
 }
+function loadArt(n){
+ const p=D.items[n],all=list=>Promise.all(list.map(u=>loadPic(at(u))));
+ return photos[n]??={tiny:p.art[0].startsWith('data:')?null:all(p.tiny).catch(()=>null),sharp:all(p.art).catch(()=>null)}
+}
 async function screenPreview(n){
  stopPreview(false);
- const p=D.items[n],serial=++photoToken;
- $('#readTitle span').textContent=p.title;
- if(!photos[n])photos[n]=Promise.all([p.key||p.gallery[0].url,p.gallery[1].url].map(loadPic));
- const imgs=await photos[n];
- if(serial===photoToken&&icons.length)drawProject(n,imgs)
+ const serial=++photoToken,art=loadArt(n);
+ $('#readTitle span').textContent=D.items[n].title;
+ let done=false;
+ const put=(pics,last)=>{if(!pics||done||serial!==photoToken||!icons.length)return;done=last;drawProject(n,pics)};
+ art.tiny?.then(pics=>put(pics,false));
+ put(await art.sharp,true)
 }
 function updateClock(){ $('#clock').textContent=new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Tunis',hour:'2-digit',minute:'2-digit'}).format(new Date()) }
 updateClock();setInterval(updateClock,10000);
@@ -103,17 +110,20 @@ function tone(hz=372){
 }
 let timer;
 function notice(t){const n=$('#notice');n.textContent=t;n.hidden=false;clearTimeout(timer);timer=setTimeout(()=>n.hidden=true,1800)}
-$('#audio').onclick=async()=>{
+// These are only the sounds of the desk. Each video keeps its own controls, and its own volume.
+async function toggleSound(){
  if(!sound){
   try{context=context||new AudioContext();await context.resume()}catch(e){notice('Le son est indisponible');return}
  }
  sound=!sound;
- const b=$('#audio');b.innerHTML=icon(sound?'sound':'mute');b.setAttribute('aria-pressed',sound);b.title=sound?'Couper le son':'Activer le son';b.setAttribute('aria-label',b.title);
- if(sound)tone(441);notice(sound?'Son activé':'Son désactivé')
-};
+ const say=sound?'Couper les sons du bureau':'Activer les sons du bureau';
+ $$('[data-sound]').forEach(b=>{b.innerHTML=icon(sound?'sound':'mute');b.setAttribute('aria-pressed',sound);b.title=say;b.setAttribute('aria-label',say)});
+ if(sound)tone(441);notice(sound?'Sons du bureau activés':'Sons du bureau coupés')
+}
+$$('[data-sound]').forEach(b=>b.onclick=toggleSound);
 const facets=[
  ['Tous',()=>true],
- ['À la une',(_,i)=>[24,22,27].includes(i)],
+ ['À la une',(_,i)=>featured.includes(i)],
  ['Apps',p=>p.mobile],
  ['Jeux',p=>p.game],
  ['Web',p=>p.web&&!p.game],
@@ -121,115 +131,226 @@ const facets=[
  ['Archives',p=>p.archived]
 ];
 const filtered=(f=filter)=>initial.filter(i=>facets[f][1](D.items[i],i));
-const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function results(){
+const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').toLowerCase();
+// Everything the cards and the sheets say: names, year, role, state, chapters…
+const words=D.items.map(p=>fold([p.n,p.title,p.genre,p.year,p.role,p.state,p.shelf,p.tech,p.desc,...p.platforms,...p.chapters.flatMap(c=>[c.title,c.text])].join(' ')));
+function results(f=filter){
  const keys=fold(query).trim().split(/\s+/);
- return filtered().filter(i=>{
-  const p=D.items[i],txt=fold([p.n,p.title,p.genre,p.tech,p.desc,...p.platforms].join(' '));
-  return keys.every(k=>txt.includes(k))
- })
+ return filtered(f).filter(i=>keys.every(k=>words[i].includes(k)))
 }
 const dock=$('#icons'),menu=$('#menu'),filterBtn=$('#filterBtn');
 function closeMenu(){menu.hidden=true;filterBtn.setAttribute('aria-expanded','false')}
-function pick(f){
- lastFilter=performance.now();tip.hidden=true;active=-1;filter=f;query='';
+function setFilter(f){
+ lastFilter=performance.now();tip.hidden=true;active=-1;filter=f;
  const list=filtered();
- choose(list.includes(chosen)?chosen:list[0]);
- closeMenu()
+ choose(list.includes(chosen)?chosen:list[0])
 }
 for(let j=0;j<facets.length;j++){
- const b=el('button');
+ const b=el('button');b.type='button';b.tabIndex=-1;
+ b.setAttribute('role','menuitemradio');
  b.innerHTML='<span>'+facets[j][0]+'</span><small>'+filtered(j).length+'</small>';
- b.onclick=()=>{pick(j);filterBtn.focus({preventScroll:true})};
+ b.onclick=()=>{query='';setFilter(j);closeMenu();filterBtn.focus({preventScroll:true})};
  menu.append(b)
 }
 filterBtn.onclick=()=>{
- if(menu.hidden){menu.hidden=false;filterBtn.setAttribute('aria-expanded','true')}
- else closeMenu()
+ if(!menu.hidden){closeMenu();return}
+ menu.hidden=false;filterBtn.setAttribute('aria-expanded','true');menu.children[filter].focus({preventScroll:true})
 };
+// While the menu is open, the keys belong to it.
+function menuKeys(e){
+ const all=[...menu.children],k=all.indexOf(document.activeElement);
+ const to={ArrowDown:(k+1)%all.length,ArrowUp:(k<0?0:k-1+all.length)%all.length,Home:0,End:all.length-1}[e.key];
+ if(to!==undefined){e.preventDefault();all[to].focus({preventScroll:true});all[to].scrollIntoView({block:'nearest'})}
+ else if(e.key==='Escape'){e.preventDefault();closeMenu();filterBtn.focus({preventScroll:true})}
+ else if(e.key==='Tab'){closeMenu();filterBtn.focus({preventScroll:true})}
+ else if(e.key!=='Enter'&&e.key!==' ')e.preventDefault()
+}
 window.addEventListener('pointerdown',e=>{if(!e.target.closest('#filterWrap'))closeMenu()});
 document.addEventListener('focusin',e=>{if(!e.target.closest('#filterWrap'))closeMenu()});
-let previewID=-1,lastFilter=-Infinity;
+let previewID=-1,lastFilter=-Infinity,aimTimer=0;
+// The project under the pointer becomes the chosen one as soon as the pointer rests on it: it is still there when the
+// pointer reaches the monitor, and the title, the icon and the click all speak of the same project.
+function aim(n){clearTimeout(aimTimer);previewID=-1;if(chosen===n)return;chosen=n;paintDock()}
 function paintDock(){
  const list=filtered(),pos=list.indexOf(chosen);
  const limit=Math.min(list.length,innerWidth<355?3:innerWidth<432?4:innerWidth<630?5:innerWidth<925?6:7);
- const first=Math.max(0,Math.min(Math.floor(pos/limit)*limit,list.length-limit));
+ const now=dock.dataset.key?dock.dataset.key.split(',').map(Number):[];
+ const stay=dock.dataset.filter===String(filter)&&now.length===limit&&now.includes(chosen);
+ const first=stay?list.indexOf(now[0]):Math.max(0,Math.min(Math.floor(pos/limit)*limit,list.length-limit));
  const ids=list.slice(first,first+limit);
  const key=ids.join(',');
+ dock.dataset.filter=filter;
  if(dock.dataset.key!==key){
   dock.dataset.key=key;dock.replaceChildren();
   ids.forEach(n=>{
-   const p=D.items[n],b=el('button');
+   const p=D.items[n],b=el('button');b.dataset.icon=n;
    b.innerHTML='<img alt="" src="'+p.icon+'">';
    b.setAttribute('aria-label','Ouvrir '+p.title);
-   b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!panel.open){previewID=n;screenPreview(n);cuePreview(n)}};
-   b.onpointerleave=()=>{if(previewID===n){previewID=-1;screenPreview(chosen)}};
+   b.onpointerenter=e=>{
+    if(e.pointerType!=='mouse'||panel.open)return;
+    previewID=n;screenPreview(n);cuePreview(n);
+    clearTimeout(aimTimer);aimTimer=setTimeout(()=>{if(previewID===n)aim(n)},130)
+   };
+   b.onpointerleave=()=>{
+    clearTimeout(aimTimer);
+    if(previewID===n){previewID=-1;screenPreview(chosen)}else stopPreview()
+   };
+   b.onfocus=()=>{if(b.matches(':focus-visible')&&chosen!==n){aim(n);screenPreview(n)}};
    b.onclick=()=>detail(n);
    dock.append(b)
   })
  }
  Array.from(dock.children).forEach((b,i)=>b.setAttribute('aria-current',ids[i]===chosen));
- Array.from(menu.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===filter));
+ Array.from(menu.children).forEach((b,i)=>b.setAttribute('aria-checked',i===filter));
  filterBtn.querySelector('span').textContent=filter===5?'Landlord':facets[filter][0];
  filterBtn.setAttribute('aria-label','Filtrer les projets · '+facets[filter][0]+' · '+list.length);
  filterBtn.title=facets[filter][0]+' · '+list.length+' projets';
  filterBtn.classList.toggle('selected',filter!==0);
- $('#readTitle span').textContent=D.items[chosen].title
+ $('#readTitle span').textContent=D.items[chosen].title;
+ paintSpot()
 }
+const focusIcon=()=>dock.querySelector('[data-icon="'+chosen+'"]')?.focus({preventScroll:true});
+// On a phone the monitor is too small to read: the chosen project is shown again under the desk, in large.
+const spot=$('#spot');
+featured.forEach(n=>{
+ const b=el('button'),p=D.items[n];b.type='button';b.dataset.pick=n;
+ b.innerHTML='<img alt="" src="'+p.icon+'"><span>'+(n===27?'Nightreign':p.title)+'</span>';
+ b.onclick=()=>choose(n);$('#trio').append(b)
+});
+$('#spotOpen').onclick=$('#spotArt').onclick=()=>detail(chosen);
+$('#allWork small').textContent=D.items.length;
+function paintSpot(){
+ const k=featured.indexOf(chosen),p=D.items[chosen];
+ $$('#trio button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.pick)===chosen));
+ if(!upright.matches||spot.dataset.for===String(chosen))return;
+ spot.dataset.for=chosen;spot.style.setProperty('--tint',p.accent);
+ $('#spotHead').textContent=k<0?'Dernier projet ouvert':'À la une';
+ $('#spotCount').innerHTML=k<0?'':'0'+(k+1)+'<i>/</i>0'+featured.length;
+ const shot=p.gallery[0],image=$('#spotArt img');
+ spot.classList.toggle('phone',shot.ar<.8);image.src=picture(shot,'mid');
+ $('#spotKind').innerHTML=esc(chosen===24?'Oiiai':chosen===27?'Inspiré d’Elden Ring Nightreign':p.genre)+'<i>/</i>'+esc(chosen===24?p.genre:chosen===27?'Outil web':p.year);
+ $('#spotName').textContent=p.n;
+ $('#spotOpen').setAttribute('aria-label','Voir le projet · '+p.n)
+}
+let swipe=null;
+spot.addEventListener('touchstart',e=>{swipe=e.touches.length===1&&e.target.closest('#spotCard')?e.touches[0]:null},{passive:true});
+spot.addEventListener('touchend',e=>{
+ if(!swipe)return;
+ const dx=e.changedTouches[0].clientX-swipe.clientX,dy=e.changedTouches[0].clientY-swipe.clientY;swipe=null;
+ if(Math.abs(dx)<48||Math.abs(dy)>Math.abs(dx)*.6)return;
+ choose(featured[(Math.max(0,featured.indexOf(chosen))+(dx<0?1:-1)+featured.length)%featured.length])
+},{passive:true});
 function choose(n,play=true){
  if(!filtered().includes(n)){filter=0;query=''}
- chosen=n;previewID=-1;
+ chosen=n;previewID=-1;clearTimeout(aimTimer);
  if(play)tone(336+initial.indexOf(chosen)*7);
  paintDock();return screenPreview(n)
 }
 function skip(d,list=filtered()){return list[(list.indexOf(chosen)+list.length+d)%list.length]}
 $('#prev').onclick=()=>choose(skip(-1));$('#next').onclick=()=>choose(skip(1));$('#readTitle').onclick=()=>detail(chosen);
+const detail=(i,from='desk')=>enter({v:'sheet',i,from,tab:'home'});
 function show(cls,html){
  stopPreview();
  panel.removeAttribute('aria-label');
  body.innerHTML=html;panel.className=cls;
- panel.scrollTop=0;tip.hidden=true;
+ body.scrollTop=0;tip.hidden=true;
  if(!panel.open){panel.showModal();tone(527)}
- else $('#exit').focus({preventScroll:true})
+ else if(cls!=='project')$('#exit').focus({preventScroll:true})
 }
-$('#exit').onclick=()=>panel.close();
-panel.onclick=e=>{if(e.target!==panel||!e.detail)return;const b=panel.getBoundingClientRect();if(e.clientX<b.x||e.clientX>b.right||e.clientY<b.y||e.clientY>b.bottom)panel.close()};
-panel.onclose=()=>{body.replaceChildren();tone(291);invalidate()};
+$('#exit').onclick=()=>up('desk');
+panel.onclick=e=>{if(e.target!==panel||!e.detail)return;const b=panel.getBoundingClientRect();if(e.clientX<b.x||e.clientX>b.right||e.clientY<b.y||e.clientY>b.bottom)up('desk')};
+// Android's Back button asks the dialog to close: that is one level up, like everywhere else.
+panel.addEventListener('cancel',e=>{if(e.target===panel){e.preventDefault();up()}});
+panel.onclose=()=>{
+ if(panel.open)return;
+ body.replaceChildren();tone(291);invalidate();
+ if(!['desk','console'].includes(here().v))up('desk');
+ if(!signal&&(document.activeElement===document.body||dock.contains(document.activeElement)))focusIcon()
+};
+// The button itself says it is done: a message outside the dialog would stay behind it.
+function copyOn(b,text,done){
+ const old=b.innerHTML;
+ b.onclick=async()=>{
+  let ok=true;
+  try{await navigator.clipboard.writeText(text)}
+  catch{
+   const t=el('textarea');t.value=text;t.style.cssText='position:fixed;opacity:0';b.after(t);t.select();
+   try{ok=document.execCommand('copy')}catch{ok=false}
+   t.remove();b.focus({preventScroll:true})
+  }
+  b.innerHTML=icon(ok?'check':'x')+' '+(ok?done:'Copie impossible');b.classList.toggle('done',ok);
+  clearTimeout(b.timer);b.timer=setTimeout(()=>{b.innerHTML=old;b.classList.remove('done')},2200)
+ }
+}
 function link(url,text,cls='outline',glyph='open'){
  return '<a class="'+cls+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(text)+' '+icon(glyph)+'</a>'
 }
-function library(keep=false){
- if(!keep)query='';
+// What the library looked like when a sheet was opened from it.
+const shelf={card:-1,top:0};
+function openLibrary(){query='';shelf.card=-1;shelf.top=0;enter({v:'library'})}
+function library(){
  closeMenu();
- show('library','<div class="gridTop"><h2 id="panelTitle">Mes projets</h2><label>'+icon('search')+'<input id="term" type="search" aria-label="Rechercher un projet" placeholder="Rechercher…" autocomplete="off"></label></div><div class="filters" role="group" aria-label="Catégories"></div><div id="cards"></div>');
+ const back=shelf.card;
+ show('library','<div class="shelfTop"><div class="gridTop"><h2 id="panelTitle">Mes projets</h2><label>'+icon('search')+'<input id="term" type="search" aria-label="Rechercher un projet" placeholder="Nom, année, rôle…" autocomplete="off" enterkeyhint="search"></label><button type="button" id="foldFilters" aria-expanded="false" aria-controls="facets">'+icon('funnel')+'<span></span></button></div><div class="filters" id="facets" role="group" aria-label="Catégories"></div><p id="found" role="status"></p></div><div id="cards"></div>');
+ const cards=$('#cards'),term=$('#term'),row=$('#facets'),foldBtn=$('#foldFilters');
+ const wipe=()=>{query=term.value='';draw();term.focus({preventScroll:true})};
  function draw(){
-  const cards=$('#cards');cards.replaceChildren();
-  results().forEach(i=>{
-   const p=D.items[i], b=el('button');
+  const list=results(),q=query.trim();
+  cards.replaceChildren();cards.scrollTop=0;
+  list.forEach(i=>{
+   const p=D.items[i],b=el('button');b.type='button';b.dataset.card=i;
    b.innerHTML='<img alt="" src="'+p.icon+'"><span>'+esc(p.title)+'<small>'+p.year+' · '+esc(p.n===p.title?p.genre:p.n)+'</small></span>';
-   b.onclick=()=>detail(i,'library');cards.append(b)
+   b.onclick=()=>{shelf.card=i;shelf.top=cards.scrollTop;detail(i,'library')};cards.append(b)
   });
-  if(!cards.children.length)cards.innerHTML='<p>Aucun projet trouvé.</p>';
-  $$('.filters button').forEach((b,i)=>b.setAttribute('aria-pressed',filter===i))
+  $('#found').textContent=(list.length||'0')+(list.length>1?' projets':list.length||!q?' projet':' résultat')+(q?' pour « '+q+' »':'')+(filter?' dans '+facets[filter][0]:'');
+  if(!list.length){
+   const empty=el('div');empty.className='nothing';
+   const all=results(0).length;
+   empty.innerHTML='<p>Rien pour « '+esc(q)+' » dans '+(filter?esc(facets[filter][0]):'mes projets')+'.</p><div class="row"><button type="button" class="outline" id="wipe">Effacer la recherche</button>'+(filter&&all?'<button type="button" class="primary" id="wider">Voir toutes les catégories · '+all+'</button>':'')+'</div>';
+   cards.append(empty);$('#wipe').onclick=wipe;
+   if($('#wider'))$('#wider').onclick=()=>{const keepQ=query;setFilter(0);query=keepQ;draw();term.focus({preventScroll:true})}
+  }
+  [...row.children].forEach((b,j)=>{
+   const n=results(j).length;
+   b.innerHTML=esc(facets[j][0])+' <small>'+n+'</small>';b.setAttribute('aria-pressed',filter===j);b.classList.toggle('none',!n)
+  });
+  foldBtn.querySelector('span').textContent=facets[filter][0];foldBtn.classList.toggle('selected',filter!==0)
  }
- $('#term').value=query;$('#term').oninput=e=>{query=e.target.value;draw()};
- facets.forEach(([t],j)=>{const b=el('button');b.textContent=t+' · '+filtered(j).length;b.onclick=()=>{const q=query;pick(j);query=q;draw()};$('.filters').append(b)});
- draw()
+ facets.forEach((_,j)=>{
+  const b=el('button');b.type='button';
+  b.onclick=()=>{const q=query;setFilter(j);query=q;draw();b.scrollIntoView({block:'nearest',inline:'center'})};row.append(b)
+ });
+ foldBtn.onclick=()=>{const on=row.classList.toggle('unfolded');foldBtn.setAttribute('aria-expanded',on);if(on)row.children[filter].scrollIntoView({block:'nearest',inline:'center'})};
+ term.value=query;term.oninput=()=>{query=term.value;draw()};
+ term.onkeydown=e=>{
+  if(e.key==='Escape'&&term.value){e.preventDefault();e.stopPropagation();wipe()}
+  if(e.key==='ArrowDown'){e.preventDefault();cards.querySelector('button')?.focus()}
+ };
+ draw();
+ if(back>=0){
+  const list=results();
+  cards.scrollTop=shelf.top;
+  const card=cards.querySelector('[data-card="'+(list.includes(chosen)?chosen:back)+'"]');
+  card?.focus({preventScroll:true});card?.scrollIntoView({block:'nearest'})
+ }
 }
 function about(){
- show('bio','<div class="detail"><img class="portrait" src="'+D.me.photo+'" alt="Mohamed Melek Chtourou"><section class="stack"><span class="label">Développeur full-stack &amp; game dev</span><h2 id="panelTitle">Mohamed Melek Chtourou</h2><p>Je crée des jeux, des applications mobiles et des outils pour le Web et le bureau. J’interviens sur l’interface, les services côté serveur et le déploiement.</p><p>Chez The Landlord, je développe la plateforme et je pilote le produit avec une équipe de deux développeurs full-stack.</p><div class="row">'+link(D.me.cv,'Mon CV','primary','cv')+'<button id="talk" class="outline">Me contacter</button></div></section></div>');$('#talk').onclick=contact;
+ show('bio','<div class="detail"><img class="portrait" src="'+at(D.me.photo)+'" alt="Mohamed Melek Chtourou"><section class="stack"><span class="label">Développeur full-stack &amp; game dev</span><h2 id="panelTitle">Mohamed Melek Chtourou</h2><p>Je crée des jeux, des applications mobiles et des outils pour le Web et le bureau. J’interviens sur l’interface, les services côté serveur et le déploiement.</p><p>Chez The Landlord, je développe la plateforme et je pilote le produit avec une équipe de deux développeurs full-stack.</p><div class="row">'+link(D.me.cv,'Mon CV','primary','cv')+'<button id="talk" class="outline">Me contacter</button></div></section></div>');$('#talk').onclick=()=>enter({v:'contact'});
  const credits=el('div');credits.className='creditLine';
  credits.innerHTML='PS5 de <a href="https://sketchfab.com/3d-models/playstation-5-8d8b7fcfe5bb4278984fea6a386f09d6" target="_blank" rel="noopener noreferrer">Unconid</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Édition standard, échelle et éclairage adaptés.';
  $('.bio .stack').append(credits)
 }
 function contact(){
- show('tiny','<section class="stack"><div class="label">Contact</div><h2 id="panelTitle">Parlons de ton projet.</h2><div class="lines">'+link('mailto:'+D.me.email,D.me.email,'')+link(D.me.linkedin,'LinkedIn','')+link(D.me.github,'GitHub','')+'</div>'+link(D.me.cv,'Consulter le CV','primary','cv')+'</section>')
+ const [name,domain]=D.me.email.split('@');
+ show('tiny','<section class="stack"><div class="label">Contact</div><h2 id="panelTitle">Parlons de ton projet.</h2><div class="lines"><a href="mailto:'+esc(D.me.email)+'"><span class="mail">'+esc(name)+'<wbr>@'+esc(domain)+'</span>'+icon('open')+'</a>'+link(D.me.linkedin,'LinkedIn','')+link(D.me.github,'GitHub','')+'</div><div class="row">'+link(D.me.cv,'Consulter le CV','primary','cv')+'<button type="button" id="copyMail" class="outline" aria-live="polite">'+icon('copy')+' Copier l’adresse</button></div></section>');
+ copyOn($('#copyMail'),D.me.email,'Adresse copiée')
 }
 function help(){
- show('tiny','<div class="stack"><h2 id="panelTitle">Dans le studio</h2><div class="lines">'+(paintDriver?.flat?'':'<span>Changer de point de vue<small>Glisser</small></span><span>Zoomer<small>Molette ou pincement</small></span>')+'<span>Changer de projet<small>← &nbsp; →</small></span><span>Ouvrir la fiche<small>Entrée</small></span><span>Bibliothèque<small>G</small></span><span>Revenir au bureau<small>Échap</small></span></div><p>Survole les icônes pour changer le projet à gauche. Laisse la souris sur l’écran pour voir un extrait quand une vidéo est disponible. Clique pour ouvrir le projet. La PS5 bascule sur HDMI 2. Le bouton Studio te ramène au bureau.</p></div>')
+ const line=(a,b)=>'<span>'+a+'<small>'+b+'</small></span>';
+ show('tiny helpBox','<div class="stack"><h2 id="panelTitle">Dans le studio</h2><div class="lines">'+(paintDriver?.flat?'':line('Changer de point de vue','Glisser')+line('Zoomer','Molette ou pincement')+line('Revenir à la vue de départ','Bouton Recentrer'))+line('Changer de projet','← &nbsp; →')+line('Ouvrir la fiche','Entrée')+line('Bibliothèque','G')+line('Revenir d’un niveau','Échap')+line('Quitter la PS5','Maj + Échap, ou bouton Studio')+'</div><p>Survole une icône : le projet s’affiche à gauche et y reste. Laisse la souris sur l’écran pour voir un extrait, clique pour ouvrir la fiche. Dans la PS5, Échap ouvre le menu rapide de la console. Le haut-parleur ne règle que les sons du bureau.</p></div>')
 }
-$('#help').onclick=help;
-$$('[data-contact]').forEach(b=>b.onclick=contact);$$('[data-about]').forEach(b=>b.onclick=about);$$('[data-grid]').forEach(b=>b.onclick=()=>library());
+$$('[data-help]').forEach(b=>b.onclick=()=>enter({v:'help'}));
+$$('[data-contact]').forEach(b=>b.onclick=()=>enter({v:'contact'}));$$('[data-about]').forEach(b=>b.onclick=()=>enter({v:'about'}));$$('[data-grid]').forEach(b=>b.onclick=openLibrary);
 $('#full').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){notice('Plein écran indisponible')}
 };
@@ -237,90 +358,160 @@ if(!document.fullscreenEnabled)$('#full').hidden=true;
 document.addEventListener('fullscreenchange',()=>{let b=$('#full');b.innerHTML=icon(document.fullscreenElement?'small':'big');b.title=document.fullscreenElement?'Quitter le plein écran':'Plein écran';b.setAttribute('aria-label',b.title);resize()});
 // A short camera rail keeps the desk and screens in view, even on a trackpad.
 const view={x:0,z:0,zoom:0,px:0,pz:0},go={...view},points=[],pointers=new Map();
-let intro=0,active=-1,moved=false,lastT=0,frameId,queued=false,frameDirty=true,nextTick=0,startDist=0,startZoom=0;
-function invalidate(){frameDirty=true;if(!queued&&!document.hidden){queued=true;frameId=requestAnimationFrame(frame)}}
+let intro=0,active=-1,moved=false,lastT=0,frameId,queued=false,frameDirty=true,restTimer=0,startDist=0,startZoom=0,seen=null;
+function wake(){if(!queued&&!document.hidden){queued=true;frameId=requestAnimationFrame(frame)}}
+function invalidate(){frameDirty=true;wake()}
+function camera(v,ratio){
+ const [eye,to,lens]=D.cams[0],x=v.x+v.px,z=v.z+v.pz,q=v.zoom;
+ return matrix([x,eye[1]+q*3.44+x*x*.032,eye[2]+z],[x*.137,to[1],to[2]+z*.075],lens*(1+q*.07),ratio)
+}
+// The part of the window the header and the dock leave free, from the top of the page.
+function freeZone(){
+ if(upright.matches){const r=frm.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}}
+ return {left:0,right:innerWidth,top:$('header').getBoundingClientRect().bottom,bottom:$('#dock').getBoundingClientRect().top}
+}
 function hotspot(label,center,w,h,action,tag=0){
  const b=el('button');b.type='button';b.setAttribute('aria-label',label);b.onclick=e=>{if(!moved||e.detail===0)action()};
  $('#hot').append(b);
- const enter=()=>{if(!pointers.size&&!intro){if(tag===1)cuePreview(chosen);active=tag;tip.textContent=typeof label==='function'?label():label;tip.hidden=false;invalidate()}};
- b.onpointerenter=e=>{if(e.pointerType==='mouse'&&performance.now()-lastFilter>280&&menu.hidden&&!panel.open)enter()};b.onfocus=()=>{if(b.matches(':focus-visible'))enter()};
+ const point={b,center,w,h,tag,mid:[0,0],real:[0,0],box:[0,0,0,0]};
+ const enterSpot=()=>{if(!pointers.size&&!intro){if(tag===1)cuePreview(chosen);active=tag;tip.textContent=label;tip.hidden=false;placeTip();invalidate()}};
+ b.onpointerenter=e=>{if(e.pointerType==='mouse'&&performance.now()-lastFilter>280&&menu.hidden&&!panel.open)enterSpot()};
+ b.onfocus=()=>{if(b.matches(':focus-visible')){bring(point);enterSpot()}};
  b.onpointerleave=b.onblur=()=>{if(tag===1)stopPreview();active=-1;tip.hidden=true;invalidate()};
- points.push({b,center,w,h,tag})
+ points.push(point)
 }
 hotspot('Voir le projet',[-1.91,.922,2.87],3.69,2.06,()=>detail(chosen),1);
-hotspot('À propos de Melek',[1.91,.922,2.87],3.68,2.06,about,2);
-hotspot('Tous les projets',[-2.97,-.44,.817],2.12,1.46,()=>library(),3);
-hotspot('Le son du studio',[0,.704,.55],1.15,.914,()=>$('#audio').click(),8);
+hotspot('À propos de Melek',[1.91,.922,2.87],3.68,2.06,()=>enter({v:'about'}),2);
+hotspot('Tous les projets',[-2.97,-.44,.817],2.12,1.46,()=>openLibrary(),3);
+hotspot('Les sons du bureau',[0,.704,.55],1.15,.914,toggleSound,8);
 hotspot('Botsitter · Bip',[1.655,-.324,.49],.94,.72,()=>detail(13),6);
 hotspot('TEMPORA!',[4.71,-.113,1.249],1.46,2.26,()=>detail(22),7);
 hotspot('The Landlord',[3.045,-.61,.627],1.263,1.17,()=>detail(0),9);
-hotspot('Me contacter',[4.313,-1.613,.372],.721,.616,contact,10);
+hotspot('Me contacter',[4.313,-1.613,.372],.721,.616,()=>enter({v:'contact'}),10);
 hotspot('Oiiai · Hang On, Kitty!',[-1.135,-.075,.682],.921,1.191,()=>detail(24),11);
 hotspot('Elden Ring Nightreign · Nightfarer Ledger',[5.808,2.124,3.556],2.19,1.34,()=>detail(27),12);
 hotspot('Affiche de Hang On, Kitty!',[-5.808,2.124,3.556],2.19,1.34,()=>detail(24),13);
 hotspot('MouseCraft',[1.456,-1.325,.193],.493,.359,()=>detail(15),14);
-hotspot('Entrer dans la PS5 · HDMI 2',[-5.148,.333,1.221],1.073,2.391,()=>$('.ps').click(),15);
-function updateSpots(m){
- const W=frm.clientWidth,H=frm.clientHeight,rect=frm.getBoundingClientRect();
-
- for(const {b,center,w,h,tag} of points){
-  const [x,y]=project(m,center),[u]=project(m,[center[0]+w*.5,center[1],center[2]]),[,v]=project(m,[center[0],center[1],center[2]+h*.5]);
-  const sx=2*Math.abs(u-x),sy=2*Math.abs(v-y);
-  b.style.left=x*100+'%';b.style.top=y*100+'%';b.style.width=sx*100+'%';b.style.height=sy*100+'%';
-  if(active===tag&&!tip.hidden){
-   tip.style.left=clamp(rect.left+x*W,tip.offsetWidth*.5+6,innerWidth-tip.offsetWidth*.5-6)+'px';
-   tip.style.top=clamp(rect.top+(y-sy*.5)*H-7,55,innerHeight-45)+'px'
-  }
- }
+hotspot('Entrer dans la PS5 · HDMI 2',[-5.148,.333,1.221],1.073,2.391,()=>enter({v:'console'}),15);
+function measure(p,m,W,H){
+ const [x,y]=project(m,p.center),[u]=project(m,[p.center[0]+p.w*.5,p.center[1],p.center[2]]),[,v]=project(m,[p.center[0],p.center[1],p.center[2]+p.h*.5]);
+ return [x*W,y*H,Math.abs(u-x)*W,Math.abs(v-y)*H]
 }
+// Two objects side by side share the space between their centres, in proportion to their size: each keeps its own.
+function share(a,b){
+ if(Math.min(a.box[2],b.box[2])<=Math.max(a.box[0],b.box[0])||Math.min(a.box[3],b.box[3])<=Math.max(a.box[1],b.box[1]))return;
+ const gap=k=>Math.abs(a.mid[k]-b.mid[k])/(a.real[k]+b.real[k]+.01),k=gap(0)>gap(1)?0:1;
+ const [p,q]=a.mid[k]<b.mid[k]?[a,b]:[b,a],edge=p.mid[k]+(q.mid[k]-p.mid[k])*p.real[k]/(p.real[k]+q.real[k]+.01);
+ p.box[k+2]=Math.min(p.box[k+2],edge);q.box[k]=Math.max(q.box[k],edge)
+}
+function updateSpots(m){
+ const W=frm.clientWidth,H=frm.clientHeight,least=(coarse.matches?42:32)/2;
+ for(const p of points){
+  const [x,y,rx,ry]=measure(p,m,W,H),hx=Math.max(rx,least),hy=Math.max(ry,least);
+  p.mid=[x,y];p.real=[rx,ry];p.box=[x-hx,y-hy,x+hx,y+hy]
+ }
+ const small=points.filter(p=>p.tag>2);
+ small.forEach((a,i)=>small.slice(i+1).forEach(b=>share(a,b)));
+ for(const {b,box} of points){
+  const s=b.style;s.left=box[0]+'px';s.top=box[1]+'px';s.width=box[2]-box[0]+'px';s.height=box[3]-box[1]+'px'
+ }
+ placeTip()
+}
+function placeTip(){
+ const p=points.find(p=>p.tag===active);
+ if(!p||tip.hidden)return;
+ const rect=frm.getBoundingClientRect();
+ tip.style.left=clamp(rect.left+p.mid[0],tip.offsetWidth*.5+6,innerWidth-tip.offsetWidth*.5-6)+'px';
+ tip.style.top=clamp(rect.top+p.mid[1]-p.real[1]-7,55,innerHeight-45)+'px'
+}
+// The keyboard can reach an object the camera has left: bring it back gently, with the smallest move that shows it.
+function bring(p){
+ if(!paintDriver||paintDriver.flat)return;
+ const W=frm.clientWidth,H=frm.clientHeight,rect=frm.getBoundingClientRect(),zone=freeZone();
+ const fits=v=>{
+  const [x,y,rx,ry]=measure(p,camera(v,canvas.width/canvas.height),W,H),X=rect.left+x,Y=rect.top+y;
+  return X-rx*.9>=zone.left&&X+rx*.9<=zone.right&&Y-ry*.8>=zone.top-6&&Y+ry*.8<=zone.bottom+6
+ };
+ const still={...go,px:0,pz:0};
+ if(fits(still))return;
+ let best=null,cost=1/0;
+ for(let zoom=go.zoom;;zoom=Math.max(0,zoom-.1)){
+  for(const z of new Set([go.z,go.z*.5,0]))for(let x=-2.5;x<=2.5;x+=.25){
+   const price=Math.abs(x-go.x)+(go.zoom-zoom)*2.4+Math.abs(z-go.z);
+   if(price<cost&&fits({x,z,zoom,px:0,pz:0})){best={x,z,zoom};cost=price}
+  }
+  if(best||zoom<=0)break
+ }
+ Object.assign(go,best||{x:0,z:0,zoom:0},{px:0,pz:0});intro=0;mark();invalidate()
+}
+// « Recentrer » appears as soon as the view is no longer the first one.
+function mark(){area.classList.toggle('adjusted',Math.abs(go.x)+Math.abs(go.z)+go.zoom>.03)}
+const sameView=m=>seen&&m.every((v,i)=>v===seen[i]);
 function frame(ms){
  queued=false;
  if(!paintDriver||document.hidden)return;
- const dt=clamp((ms-lastT)*.001,0,.08);lastT=ms;
- const t=ms*.001;
- if(!reduced.matches&&intro&&!paintDriver.flat){
- const u=clamp((ms-intro-80)/1550);view.zoom=.86*(1-u*u*(3-2*u));view.z=.34*view.zoom;
- if(u>=1){intro=0;view.z=0;view.zoom=0}else frameDirty=true;
+ const dt=clamp((ms-lastT)*.001,0,.034);lastT=ms;
+ if(intro&&!paintDriver.flat){
+  const u=clamp((ms-intro-80)/1550);view.zoom=.86*(1-u*u*(3-2*u));view.z=.34*view.zoom;
+  if(u>=1){intro=0;view.z=0;view.zoom=0}
  }
  let anim=false;
- for(const k in view){
+ if(!intro)for(const k in view){
   const d=go[k]-view[k];if(Math.abs(d)>.00025){view[k]+=d*(reduced.matches?1:1-Math.exp(-dt*(pointers.size?26:10)));anim=true}
   else view[k]=go[k]
  }
- const light=paintDriver.flat, live=!light&&!reduced.matches&&!panel.open&&!signal;
- if(!signal?.moving&&!anim&&!frameDirty&&(!live||ms<nextTick)){
-  if(live){queued=true;frameId=requestAnimationFrame(frame)}
-  return
- }
- nextTick=ms+1000/22;frameDirty=false;
- const W=canvas.width,H=canvas.height,ar=W/H;
- const x=light?0:view.x+view.px,z=light?0:view.z+view.pz,q=light?0:view.zoom;
- const [eye,at,lens]=D.cams[0];let m=matrix([x,eye[1]+q*3.44+x*x*.032,eye[2]+z],[x*.137,at[1],at[2]+z*.075],lens*(1+q*.07),ar);
- if(signal)m=driveHDMI(m,ar,light,ms);
- paintDriver.paint(m,t,active,reduced.matches);
- updateSpots(m);
- if(anim||live||signal?.moving||intro&&!reduced.matches){queued=true;frameId=requestAnimationFrame(frame)}
+ const light=paintDriver.flat,ratio=canvas.width/canvas.height;
+ frameDirty=false;
+ let m=camera(light?{x:0,z:0,zoom:0,px:0,pz:0}:view,ratio);
+ if(signal)m=driveHDMI(m,ratio,light,ms);
+ paintDriver.paint(m,ms*.001,active,reduced.matches);
+ // The clickable zones only follow the camera and the window, not the lights of the room.
+ if(!sameView(m)){seen=m;updateSpots(m)}
+ clearTimeout(restTimer);
+ if(anim||intro||signal?.moving||frameDirty)wake();
+ else if(!light&&!reduced.matches&&!panel.open&&!signal)restTimer=setTimeout(wake,1000/12)
 }
 function home(){
  intro=0;
  Object.keys(go).forEach(k=>go[k]=0);
- area.classList.remove('adjusted');invalidate()
+ mark();invalidate()
 }
-$$('[data-home]').forEach(b=>b.onclick=home);
+$$('[data-home]').forEach(b=>b.onclick=()=>{home();if(upright.matches)area.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'})});
+// From the top of the two pictures on the wall to the front of the mug, as a share of the width of the picture.
+const above=.185,below=.182;
+function frameDesk(){
+ const s=frm.style;
+ if(upright.matches){s.width=s.height=s.top='';frm.classList.remove('soft','narrow');return}
+ const {top,bottom}=freeZone(),wide=innerWidth,high=innerHeight,base=bottom-8;
+ const W=Math.min(wide,(base-top)/(above+below));
+ const middle=Math.max(Math.min(high/2,base-below*W),top+above*W);
+ const H=Math.min(2*Math.max(middle,high-middle),W*.66);
+ s.width=W+'px';s.height=H+'px';s.top=middle-H/2+'px';
+ frm.classList.toggle('soft',middle-H/2>1||middle+H/2<high-1);frm.classList.toggle('narrow',W<wide-1)
+}
 function resize(){
- const W=frm.clientWidth,H=frm.clientHeight,scale=Math.min(devicePixelRatio||1,1.75,Math.sqrt(2860000/(W*H)));
- canvas.width=Math.max(1,Math.round(W*scale));canvas.height=Math.max(1,Math.round(H*scale));paintDock();invalidate()
+ paintDock();frameDesk();
+ const W=frm.clientWidth,H=frm.clientHeight,scale=Math.min(devicePixelRatio||1,1.75,Math.sqrt(2860000/(W*H||1)));
+ canvas.width=Math.max(1,Math.round(W*scale));canvas.height=Math.max(1,Math.round(H*scale));seen=null;invalidate()
 }
 window.addEventListener('resize',resize);
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||signal)return;
- if(!menu.hidden&&e.key==='Escape'){closeMenu();filterBtn.focus();return}
+ if(!menu.hidden){menuKeys(e);return}
  if(panel.open){
-  if(panel.classList.contains('project'))cinemaKeys(e);return
+  if(e.key==='Escape'){e.preventDefault();up()}
+  else if(panel.classList.contains('project'))sheetKeys(e);
+  return
  }
- if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();choose(skip(e.key==='ArrowLeft'?-1:1))}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault();
+  const move=document.activeElement?.closest('#icons,#hot,#trio');
+  choose(skip(e.key==='ArrowLeft'?-1:1));
+  // Entrée must open the project that has just been announced, not the one the focus was on.
+  if(move)upright.matches?$('#spotOpen').focus({preventScroll:true}):focusIcon()
+ }
  if(e.key==='Enter'&&!e.target.closest('button,a,input'))detail(chosen);
- if(e.key.toLowerCase()==='g')library();
+ if(e.key.toLowerCase()==='g'&&!e.repeat)openLibrary();
  if(e.key==='Escape'||e.key==='Home')home()
 });
 const distance=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
@@ -343,13 +534,13 @@ frm.onpointermove=e=>{
  let dx=e.clientX-p.x,dy=e.clientY-p.y;
  p.x=e.clientX;p.y=e.clientY;
  if(!moved&&pointers.size<2&&Math.abs(p.x-p.sx)+Math.abs(p.y-p.sy)<5)return;
- moved=true;area.classList.add('moving','adjusted');
+ moved=true;area.classList.add('moving');
  if(pointers.size===2)go.zoom=clamp(startZoom+(distance()-startDist)/300,0,1);
  else{
   go.x=clamp(go.x-dx*6.2/frm.clientWidth,-2.52,2.52);
   go.z=clamp(go.z+dy*4.5/frm.clientHeight,-.63,1.71)
  }
- invalidate()
+ mark();invalidate()
 };
 function endPointer(e){
  pointers.delete(e.pointerId);
@@ -360,30 +551,34 @@ frm.onpointerleave=()=>{go.pz=go.px=0;invalidate()};
 frm.addEventListener('wheel',e=>{
  if(paintDriver?.flat||panel.open)return;
  e.preventDefault();intro=0;go.zoom=clamp(go.zoom-e.deltaY*(e.ctrlKey?.01:.0016),0,1);
- area.classList.add('adjusted');invalidate()
+ mark();invalidate()
 },{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frameId);queued=false}else invalidate()});
 reduced.addEventListener('change',()=>{home();invalidate()});
 async function begin(){
- resize();
- frm.style.backgroundImage='url('+D.maps[0]+')';
- const [a,b,c,d]=await Promise.all([Promise.all(D.maps.map(loadPic)),loadPic(D.signature),loadPic(D.desktop),Promise.all(D.items.map(p=>loadPic(p.icon))),face.load().catch(()=>{} )]);
- shots=a;icons=d;
- screens[1].getContext('2d').drawImage(b,0,0,1440,810);
- screens[2].getContext('2d').drawImage(c,0,0,1120,698);
- await choose(chosen,false);
+ const then=firstRoute();
+ resize();render();
+ const open=$('#loading');
+ const [rooms3D,signature,desktop,tiles]=await Promise.all([Promise.all(D.maps.map(u=>loadPic(at(u)))),loadPic(at(D.signature)),loadPic(at(D.desktop)),Promise.all(D.items.map(p=>loadPic(p.icon))),face.load().catch(()=>{}),loadArt(chosen).sharp]);
+ shots=rooms3D;icons=tiles;
+ screens[1].getContext('2d').drawImage(signature,0,0,1440,810);
+ screens[2].getContext('2d').drawImage(desktop,0,0,1120,698);
+ await screenPreview(chosen);
  const fallback=()=>{
   const next=el('canvas');next.id='space';next.setAttribute('aria-label','Studio de Melek');canvas.replaceWith(next);canvas=next;
   paintDriver=flatView(D,canvas,shots[0],screens);
-  area.dataset.mode='image';canvas.style.cursor='default';resize()
+  area.dataset.mode='image';canvas.style.cursor='default';intro=0;resize()
  };
  try{
   paintDriver=await setupGL(D,canvas,shots,screens);
   canvas.addEventListener('webglcontextlost',fallback,{once:true});
-  area.dataset.mode='3d';intro=performance.now()
+  // No approach when the visitor asked for less motion, or when a direct link opens on a sheet.
+  area.dataset.mode='3d';intro=reduced.matches||panel.open?0:performance.now()
  }catch(e){console.warn(e);fallback()}
  invalidate();
-
- const start=$('#loading');start.style.opacity=0;start.style.pointerEvents='none';setTimeout(()=>start.hidden=true,430)
+ open.style.opacity=0;open.style.pointerEvents='none';setTimeout(()=>open.hidden=true,430);
+ then?.();
+ // Then the pictures of the icons in the dock, so they are sharp before the pointer gets there.
+ (window.requestIdleCallback||setTimeout)(()=>{if(!navigator.connection?.saveData)[...dock.children].forEach(b=>loadArt(Number(b.dataset.icon)))})
 }
-const launchStudio=()=>begin().catch(e=>{console.error(e);$('#loading').hidden=true;library()});
+const launchStudio=()=>begin().catch(e=>{console.error(e);$('#loading').hidden=true;if(here().v==='desk')openLibrary()});

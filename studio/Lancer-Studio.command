@@ -5,7 +5,10 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import mimetypes, re, sys, webbrowser
 base=Path(__file__).resolve().parent
-public=(base.parent/'dist').resolve()
+# In the repository the site is in ../dist. In a shared folder (bundle.py partage) this file sits at its root.
+shared=(base/'studio/index.html').is_file()
+public=base if shared else (base.parent/'dist').resolve()
+page=base/'studio/index.html' if shared else base/'dist/MMC-Studio.html'
 port=63454
 address=f'http://127.0.0.1:{port}/studio/'
 class Studio(BaseHTTPRequestHandler):
@@ -21,13 +24,17 @@ class Studio(BaseHTTPRequestHandler):
         url=unquote(urlsplit(self.path).path)
         if any(part.startswith('.') for part in url.split('/')) or '\x00' in url:
             self.send_error(404);return
-        studio=url in ('/studio/','/studio','/studio/index.html')
+        if url=='/studio':
+            self.send_response(301);self.send_header('Location','/studio/');self.send_header('Content-Length','0');self.end_headers();return
+        studio=url in ('/studio/','/studio/index.html')
         if studio:
-            path=base/'dist/MMC-Studio.html'
+            path=page
         else:
-            path=(public/url.lstrip('/')).resolve()
+            # The pictures of the desk are beside its page; everything else belongs to the site.
+            root,name=(page.parent,url[8:]) if url.startswith('/studio/media/') else (public,url.lstrip('/'))
+            path=(root/name).resolve()
             if path.is_dir():path=(path/'index.html').resolve()
-            if public not in path.parents:
+            if root not in path.parents:
                 self.send_error(404);return
         if not path.is_file():
             self.send_error(404);return
@@ -74,6 +81,7 @@ if __name__=='__main__':
         if e.errno!=errno.EADDRINUSE:raise
         server=None
     print(address,flush=True)
+    if not (public/'fr/index.html').is_file():print('Le site compilé manque dans '+str(public)+' : la PS5, les captures et les vidéos ne marcheront pas.',flush=True)
     if '--serve' not in sys.argv:webbrowser.open(address)
     if server:
         try:server.serve_forever()

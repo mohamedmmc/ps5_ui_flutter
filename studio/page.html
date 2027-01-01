@@ -7,6 +7,7 @@
 <title>Le studio de Mohamed Melek Chtourou · Portfolio 3D</title>
 <meta name="description" content="Des applications, des jeux et des expériences web à découvrir dans le studio de Mohamed Melek Chtourou, développeur full-stack &amp; game dev.">
 <!-- @@licence@@ -->
+@@ahead@@
 <style>@@look.css@@
 @@cinema.css@@
 @@hdmi.css@@
@@ -33,6 +34,11 @@
 <symbol id="cv" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4c0-.9 1-1.4 1.8-.9l13.1 8a1.1 1.1 0 0 1 0 1.8l-13.1 8c-.8.5-1.8 0-1.8-.9Z"/></symbol>
 <symbol id="hdmi" viewBox="0 0 24 24"><path d="M2 7h20v6l-4 4H6l-4-4zM7 11h10"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12.5 5.2 5.2L20 7"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.6"/><path d="M15.5 5.2A2.2 2.2 0 0 0 13.3 3.5H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 1.7 2.2"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="less" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="steps" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="6" r="2.4"/><path d="M7.4 18H15a3.2 3.2 0 0 0 0-6.400H9a2.900 2.900 0 0 1 0-5.600h7.600"/></symbol>
 <symbol id="film" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></symbol>
 </svg>
 <main id="studio">
@@ -46,21 +52,37 @@
   <nav><button class="current" data-home>Studio</button><button data-grid>Projets</button><button data-about>À propos</button></nav>
   <div class="tools">
    <button class="ps" aria-label="Entrer dans la PS5" title="Passer sur HDMI 2"><svg><use href="#pad"/></svg>PS5</button>
-   <button id="audio" class="icon" aria-label="Activer le son" aria-pressed="false" title="Activer le son"><svg><use href="#mute"/></svg></button>
+   <button id="audio" data-sound class="icon" aria-label="Activer les sons du bureau" aria-pressed="false" title="Activer les sons du bureau"><svg><use href="#mute"/></svg></button>
    <button class="contact" data-contact>Me contacter <svg><use href="#open"/></svg></button>
   </div>
  </header>
  <div id="loading" role="status"><svg><use href="#orbit"/></svg><span>Ouverture du studio</span></div>
+ <div id="deskTools" role="group" aria-label="Commandes du studio">
+  <button data-home class="again"><svg><use href="#reset"/></svg>Recentrer</button>
+  <button data-sound class="icon" aria-label="Activer les sons du bureau" aria-pressed="false" title="Activer les sons du bureau"><svg><use href="#mute"/></svg></button>
+  <button data-help class="icon" aria-label="Commandes du studio" title="Commandes du studio"><svg><use href="#look"/></svg></button>
+ </div>
+ <section id="spot" aria-labelledby="spotHead">
+  <div class="spotTop"><h2 id="spotHead">À la une</h2><span id="spotCount" aria-hidden="true"></span></div>
+  <article id="spotCard">
+   <div id="spotArt"><img alt="" draggable="false"></div>
+   <div id="spotKind"></div>
+   <h3 id="spotName"></h3>
+   <button id="spotOpen">Voir le projet <svg><use href="#open"/></svg></button>
+  </article>
+  <div id="trio" role="group" aria-label="Projets à la une"></div>
+  <button id="allWork" data-grid><svg><use href="#grid"/></svg>Tous les projets <small></small><svg><use href="#chevron"/></svg></button>
+ </section>
  <section id="mobile"><button data-about>Mohamed Melek Chtourou <svg><use href="#open"/></svg></button><span>Développeur full-stack &amp; game dev</span></section>
  <footer>
   <div class="local"><svg><use href="#loc"/></svg>Tunis <span></span><time id="clock"></time></div>
   <div id="navigator">
-   <div class="readout"><button id="readTitle"><span></span> <svg><use href="#open"/></svg></button></div>
-   <div id="dock"><div id="filterWrap"><button id="filterBtn" aria-expanded="false" aria-controls="menu" aria-label="Filtrer les projets"><svg><use href="#funnel"/></svg><span>Tous</span></button><div id="menu" hidden role="group" aria-label="Filtrer les projets"></div></div><div class="sep"></div><button id="prev" aria-label="Projet précédent" class="icon"><svg class="left"><use href="#chevron"/></svg></button><div id="icons"></div><button id="next" aria-label="Projet suivant" class="icon"><svg><use href="#chevron"/></svg></button><div class="sep"></div><button data-grid class="icon" aria-label="Tous les projets" title="Tous les projets"><svg><use href="#grid"/></svg></button></div>
+   <div class="readout" aria-live="polite"><button id="readTitle"><span></span> <svg><use href="#open"/></svg></button></div>
+   <div id="dock"><div id="filterWrap"><button id="filterBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" aria-label="Filtrer les projets"><svg><use href="#funnel"/></svg><span>Tous</span></button><div id="menu" hidden role="menu" aria-label="Filtrer les projets"></div></div><div class="sep"></div><button id="prev" aria-label="Projet précédent" class="icon"><svg class="left"><use href="#chevron"/></svg></button><div id="icons"></div><button id="next" aria-label="Projet suivant" class="icon"><svg><use href="#chevron"/></svg></button><div class="sep"></div><button data-grid class="icon" aria-label="Tous les projets" title="Tous les projets"><svg><use href="#grid"/></svg></button></div>
   </div>
   <div class="tools">
-   <button id="help" title="Commandes du studio" class="icon" aria-label="Commandes du studio"><svg><use href="#look"/></svg></button>
-   <button id="neutral" title="Recentrer" data-home class="icon" aria-label="Recentrer"><svg><use href="#reset"/></svg></button>
+   <button id="help" data-help title="Commandes du studio" class="icon" aria-label="Commandes du studio"><svg><use href="#look"/></svg></button>
+   <button id="neutral" title="Recentrer" data-home class="again"><svg><use href="#reset"/></svg><span>Recentrer</span></button>
    <button id="full" title="Plein écran" class="icon" aria-label="Plein écran"><svg><use href="#big"/></svg></button>
   </div>
  </footer>
@@ -74,12 +96,16 @@
    <div id="osd"><svg><use href="#hdmi"/></svg><div>HDMI <b>1</b><small>MacBook Pro</small></div></div>
  </div>
  <button id="desk" title="Retour au studio" aria-label="Retour au studio"><svg class="left"><use href="#arr"/></svg><span>Studio</span></button>
+ <div id="wayBack" role="status">Retour au studio<span> · Maj + Échap</span></div>
 </div>
 <script>
 'use strict';
 const D=@@asset@@;
 @@renderer.js@@
+@@route.js@@
 @@site.js@@
+@@lens.js@@
+@@beat.js@@
 @@cinema.js@@
 @@hdmi.js@@
 </script>

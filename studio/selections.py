@@ -44,3 +44,30 @@ copy={
 27:'Dépose une capture de fin de partie. Nightfarer Ledger reconnaît la carte parmi 520 configurations et reconstitue tes expéditions dans Elden Ring Nightreign.',
 28:'J’ai créé la plateforme de la communauté tunisienne des jeux de combat. En 2024, j’ai aussi décroché le bronze sur Street Fighter 6.'
 }
+# One concrete result for the projects that have no figure on the site.
+proof={
+9:{'value':'2 mois','label':'pour livrer l’application'},
+10:{'value':'4s → 13','label':'tous les iPhone pris en charge'},
+17:{'value':'Série par série','label':'charges, répétitions et repos suivis'}
+}
+# Why there is nothing to open, for the projects without a public demo. The page then offers its guided tour.
+closed={
+1:'Réservé aux voyageurs qui ont une réservation.',
+2:'L’application tourne sur les télés des logements.',
+3:'Réservé aux gérants de The Landlord.',
+4:'Réservé à l’équipe de terrain.',
+5:'Réservé aux propriétaires.',
+6:'Projet archivé, sans version en ligne.',
+7:'Projet archivé, sans version en ligne.',
+8:'Projet archivé, sans version en ligne.',
+9:'Projet archivé, sans version en ligne.',
+10:'Projet archivé, sans version en ligne.',
+11:'Projet archivé, sans version en ligne.',
+12:'Projet archivé, sans version en ligne.',
+14:'Mon assistant personnel, sans accès public.',
+15:'Une application pour Mac, à compiler depuis son code.',
+17:'En développement, pas encore ouvert.',
+18:'Prêt pour la production, pas encore en ligne.',
+25:'Un monde 3D à lancer depuis son code.',
+28:'En développement, pas encore ouvert.'
+}

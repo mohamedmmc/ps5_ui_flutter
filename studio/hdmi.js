@@ -28,6 +28,8 @@ function driveHDMI(normal,ar,flat,now){
  const s=signal;
  let t=s.moving?clamp((now-s.at)/s.duration):1;
  if(s.back)t=s.from*(1-t);
+ // The camera waits in front of the monitor until the console has answered, one way or the other.
+ else if(s.moving&&!s.answer&&t>.6){t=.6;s.at=now-.6*s.duration}
  s.t=t;
  const k=phase(t,.155,.994),morph=phase(t,.635,.999);
  let camera=normal;
@@ -57,13 +59,15 @@ function driveHDMI(normal,ar,flat,now){
  if(!s.back){
   if(!s.switched&&(t>.14||s.quick)){s.switched=true;changeInput(2);tone(544)}
   if(!s.launched&&(t>.213||s.quick)){s.launched=true;startReceiver(s)}
-  source.classList.toggle('clean',t>.499||s.quick);
+  source.classList.toggle('clean',(t>.499||s.quick)&&!!s.answer);
   if(t>=1&&s.moving){
-   s.moving=false;source.classList.add('active');s.receiver?.focus({preventScroll:true})
+   s.moving=false;source.classList.add('active');
+   if(s.answer==='live'){s.receiver?.focus({preventScroll:true});wayBack()}else $('#again')?.focus({preventScroll:true})
   }
  }else if(t<=0){
   tv.replaceChildren();source.hidden=true;source.className='';signal=null;area.inert=false;
-  $('.ps').focus({preventScroll:true});invalidate()
+  if(!panel.open)$('.ps').focus({preventScroll:true});invalidate();
+  if(here().v==='console')playConsole()
  }
  return camera
 }
@@ -71,30 +75,46 @@ function changeInput(channel){
  $('#osd b').textContent=channel;$('#osd small').textContent=channel===2?'PS5':'MacBook Pro';
  source.classList.toggle('switched',channel===2)
 }
+// Says once, when the console has started, how to come back from it.
+let wayTimer=0;
+function wayBack(){source.classList.add('told');clearTimeout(wayTimer);wayTimer=setTimeout(()=>source.classList.remove('told'),6500)}
+const consolePath='/fr/?os=console&intro=1';
+// No console behind the screen: say so, and leave the visitor three ways out. Nothing opens by itself.
+function noConsole(s){
+ if(signal!==s||s.back||s.answer)return;
+ clearTimeout(s.timeout);s.answer='none';s.receiver=null;
+ tv.innerHTML='<div class="bridge">'+icon('orbit')+'<strong>La console ne répond pas</strong><p>'+(available?'Le site n’est pas à côté du studio, ou il met trop de temps à répondre.':'Elle a besoin du site, et il n’est pas lancé à côté du studio.')+'</p><div class="row"><button type="button" id="again" class="primary">'+icon('reset')+' Réessayer</button><button type="button" id="giveUp" class="outline">'+icon('arr','left')+' Retour au studio</button><a class="outline" href="'+publicBase+consolePath+'" target="_blank" rel="noopener noreferrer">Ouvrir le site '+icon('open')+'</a></div></div>';
+ $('#again').onclick=()=>{s.answer=null;startReceiver(s);desk.focus({preventScroll:true})};
+ $('#giveUp').onclick=()=>up('desk');
+ if(!s.moving)$('#again').focus({preventScroll:true})
+}
 function startReceiver(s){
- const dest='/fr/?os=console&intro=1';
- const offline=()=>{
-  if(signal!==s||s.back)return;
-  tv.innerHTML='<div class="bridge">'+icon('orbit')+'MMC<a href="'+publicBase+dest+'">Ouvrir la console '+icon('arr')+'</a></div>';
-  if(!available)s.navigate=setTimeout(()=>{if(signal===s&&!s.back)location.assign(publicBase+dest)},s.quick?400:2460)
- };
- if(!available){offline();return}
  const receiver=el('iframe');s.receiver=receiver;receiver.title='Console MMC · PS5';
  receiver.allow='fullscreen; autoplay; gamepad';receiver.allowFullscreen=true;
- receiver.onload=()=>{
-  if(signal!==s||s.back)return;
+ clearTimeout(s.timeout);s.timeout=setTimeout(()=>noConsole(s),9000);
+ const arrived=()=>{
+  if(signal!==s||s.back||s.receiver!==receiver||s.answer==='none')return;
+  let doc=null;try{doc=receiver.contentDocument}catch{}
+  // On the same address the page can be read: it must be the console, not an error page.
+  if(hosted&&!s.answer&&!doc?.querySelector('#console')){noConsole(s);return}
   clearTimeout(s.timeout);
+  const first=!s.answer;s.answer='live';
   receiver.classList.add('live');
-  if(!s.moving)receiver.focus({preventScroll:true});
-  const doc=receiver.contentDocument;
-  if(!doc)return;
-  doc.addEventListener('keydown',e=>{
-   if(e.key==='Escape'&&e.shiftKey){e.stopImmediatePropagation();e.preventDefault();leaveConsole()}
-  },true)
+  if(!s.moving){receiver.focus({preventScroll:true});if(first)wayBack()}
+  doc?.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&e.shiftKey){e.stopImmediatePropagation();e.preventDefault();closeConsole()}
+  },true);
+  invalidate()
  };
- receiver.onerror=offline;
- s.timeout=setTimeout(offline,11000);
- receiver.src=base+dest;tv.replaceChildren(receiver)
+ receiver.onload=arrived;receiver.onerror=()=>noConsole(s);
+ const begin=()=>{if(signal===s&&!s.back){receiver.src=base+consolePath;tv.innerHTML='<div class="bridge wait">'+icon('orbit')+'</div>';tv.append(receiver)}};
+ if(hosted)begin();
+ else{
+  // The studio opened as a file: is the site running on this computer?
+  const ping=new Image();
+  ping.onload=()=>{available=true;begin()};ping.onerror=()=>{available=false;noConsole(s)};
+  ping.src=base+'/favicon-32.png?'+Date.now()
+ }
 }
 function playConsole(){
  if(signal||!paintDriver)return;
@@ -104,21 +124,28 @@ function playConsole(){
  source.hidden=false;source.className='';changeInput(1);
  tv.style.opacity='0';tv.style.transition='opacity .19s';tv.replaceChildren();
  area.inert=true;area.classList.add('engaged');
- desk.focus({preventScroll:true});tone(292);invalidate();
+ area.scrollTop=0;desk.focus({preventScroll:true});tone(292);invalidate();
  const ref=signal;requestAnimationFrame(()=>{if(signal===ref&&!ref.back)tv.style.opacity=1})
 }
 function leaveConsole(){
  if(!signal||signal.back)return;
  const s=signal;
- clearTimeout(s.timeout);clearTimeout(s.navigate);s.back=true;s.from=s.t;s.at=performance.now();
+ clearTimeout(s.timeout);clearTimeout(wayTimer);s.back=true;s.from=s.t;s.at=performance.now();
  s.duration=reduced.matches?1:Math.max(250,1390*s.t);s.moving=true;
- source.classList.remove('active','clean');changeInput(1);
+ source.classList.remove('active','clean','told');changeInput(1);
  tv.style.transition='opacity .38s';tv.style.opacity='0';
  s.receiver?.contentDocument?.querySelectorAll('video,audio').forEach(v=>v.pause());
  area.classList.remove('engaged');desk.focus({preventScroll:true});tone(368);invalidate()
 }
-$('.ps').onclick=playConsole;desk.onclick=leaveConsole;
-window.addEventListener('keydown',e=>{if(signal&&e.key==='Escape')leaveConsole()});
+// The console has its own pages: they pile up in the history above ours, so leaving replaces our entry instead of going back.
+const closeConsole=()=>{if(here().v==='console')swap({v:'desk'});else leaveConsole()};
+$('.ps').onclick=()=>enter({v:'console'});desk.onclick=closeConsole;
+// Inside the console Échap opens its own menu. Maj + Échap leaves it, here and there.
+window.addEventListener('keydown',e=>{
+ if(!signal||e.key!=='Escape')return;
+ e.preventDefault();
+ if(e.shiftKey||signal.moving||signal.answer!=='live')closeConsole();else signal.receiver?.focus({preventScroll:true})
+});
 // A single, short, muted clip can take over HDMI 1 while the pointer rests on an app.
 let previewTimer=0,reel=null;
 function stopPreview(restore=true){
@@ -140,7 +167,10 @@ function cuePreview(i){
   if(signal||panel.open||document.hidden||!paintDriver||pointers.size)return;
   const media=p.video[({0:2,1:2,2:2,3:1,4:1,5:1,13:1,17:1,22:3,23:2,24:1,27:2})[i]??0];
   if(!media)return;
-  const video=el('video'),token=photoToken;
+  const token=photoToken;
+  await photos[i]?.sharp;
+  if(token!==photoToken||signal||panel.open)return;
+  const video=el('video');
   const r=reel={video,token,raf:0};
   video.muted=true;video.playsInline=true;video.preload='auto';video.src=contentURL(media.url);
   video.onerror=()=>{if(reel===r)stopPreview()};
