@@ -52,8 +52,10 @@ export const currentSystem = (): SystemId => {
   // every Windows version also carries os-xp (the Windows shell): the version's own class comes first
   return c.contains('os-vista') ? 'vista' : c.contains('os-seven') ? 'seven' : c.contains('os-eleven') ? 'eleven' : c.contains('os-xp') ? 'xp' : c.contains('os-mac') ? 'mac' : 'console';
 };
-/** A moment for the audience measurement (src/scripts/stats.ts): a switch, a program opened, a profile picked… */
-export const stat = (n: 'switch' | 'open' | 'profile' | 'play', a: string, b?: string) => dispatchEvent(new CustomEvent('mmc-stat', { detail: { n, a, b } }));
+/** A moment for the audience measurement (src/scripts/stats.ts): a switch, a program opened, a profile picked… `c`: what it
+ *  was opened by. « back », « desk » and « ready » come from the studio (src/studio/core/audience.ts). */
+export type Moment = 'switch' | 'open' | 'profile' | 'play' | 'out' | 'back' | 'desk' | 'ready';
+export const stat = (n: Moment, a: string, b?: string, c?: string) => dispatchEvent(new CustomEvent('mmc-stat', { detail: { n, a, b, c } }));
 
 /** Where a Windows version remembers who logged on in this tab (XP keeps its old key). */
 export const sessionKey = (id: SystemId) => (id === 'mac' ? 'mmc-mac-session' : id === 'xp' ? 'mmc-xp-session' : `mmc-${id}-session`);

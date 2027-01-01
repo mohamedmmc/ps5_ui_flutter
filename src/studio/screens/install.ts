@@ -1,5 +1,6 @@
 // « Télécharger »: on a Mac the file comes at once, and the panel says how to install it, with the words of « Médias ».
 import type { World } from '../types';
+import { copied } from '../core/audience';
 import { $, copyOn, D, el, esc, icon, t } from '../core/dom';
 
 /** A Mac, and neither an iPhone nor an iPad that asks for the desktop site: only there does the download start at once. */
@@ -24,5 +25,5 @@ export function fillInstall(w: World) {
     <details><summary>${esc(h.good)}</summary><ul>${list(h.goodItems.map(say))}</ul></details>
     ${w.note || w.credit ? `<p class="credit">${esc([w.note, w.credit].filter(Boolean).join(' '))} ${credits}</p>` : ''}`;
   const copy = $('#wCopy');
-  if (copy) copyOn(copy, new URL(w.zip, location.href).href, h.copied);
+  if (copy) copyOn(copy, new URL(w.zip, location.href).href, h.copied, () => copied(`zipcopy:${w.zip.split('/').pop()}`));
 }

@@ -1,5 +1,6 @@
 // A project: its presentation, its guided tour and its media. The address says which one is open: a click, a shared link
 // and the browser's Back button all go through `apply`.
+import { copied, played } from '../core/audience';
 import { $, $$, copyOn, D, el, focusOn, icon, panel, reduced, sharpen, smooth, t, thrifty } from '../core/dom';
 import { clamp } from '../core/math';
 import { arrive, depart, say } from '../core/motion';
@@ -133,7 +134,7 @@ export function sheet(r: SheetRoute) {
     centred(rail, reels[slot]);
     old?.remove();
     const gone = $$('.gone', stage), comes = () => { if (old) arrive(stage.querySelector(':scope>:not(.gone)'), { x: d * 80 }); stage.append(...gone); };
-    if (clip) { player(stage, clip, play, () => media(v)); comes(); return; }
+    if (clip) { player(stage, clip, play, () => media(v), () => played(p.slug, clip.film)); comes(); return; }
     const still = el('button', { type: 'button', id: 'still' }), image = el('img', { draggable: false });
     still.setAttribute('aria-label', `${s.fullScreen} · ${title}`);
     still.append(image);
@@ -171,7 +172,7 @@ export function sheet(r: SheetRoute) {
   each('reel', (n) => watch(n, n < v));
   each('chapter', (n) => chapter(n));
   $$('[data-tab]', ed).forEach((b) => (b.onclick = () => chooseTab(b.dataset.tab as Tab)));
-  copyOn($('#share'), location.href.split('#')[0] + hashOf(route('home')), s.shared);
+  copyOn($('#share'), location.href.split('#')[0] + hashOf(route('home')), s.shared, () => copied(`share:${p.slug}`));
   if (p.play === 'beat') beatTry($('#beat'));
 
   // ---------- the background: the loop of a game (the trailer of a product has words, which would fight with the text),

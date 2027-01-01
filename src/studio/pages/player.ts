@@ -6,8 +6,8 @@ import { el, esc, focusOn, icon, remember, t } from '../core/dom';
 const KEY = 'studio:lecteur';
 const voice = (() => { try { return { volume: 1, muted: false, ...JSON.parse(remember.get(KEY) ?? '{}') }; } catch { return { volume: 1, muted: false }; } })();
 
-/** `instead`: what to show when the video cannot be read. */
-export function player(stage: HTMLElement, clip: Clip, play: boolean, instead: () => void) {
+/** `instead`: what to show when the video cannot be read. `began`: it really plays. */
+export function player(stage: HTMLElement, clip: Clip, play: boolean, instead: () => void, began: () => void) {
   const box = el('div', { className: 'player' });
   const video = el('video', { playsInline: true, preload: 'none', poster: clip.poster, src: clip.url, volume: voice.volume, muted: voice.muted });
   video.setAttribute('aria-label', clip.title);
@@ -22,6 +22,7 @@ export function player(stage: HTMLElement, clip: Clip, play: boolean, instead: (
     video.play().catch((e) => { if (e.name === 'NotAllowedError' && video.isConnected) { video.controls = false; box.append(start); } });
   };
   start.onclick = launch;
+  video.addEventListener('playing', began, { once: true });
   box.append(video, start);
   stage.append(box);
   video.onvolumechange = () => { Object.assign(voice, { volume: video.volume, muted: video.muted }); remember.set(KEY, JSON.stringify(voice)); };

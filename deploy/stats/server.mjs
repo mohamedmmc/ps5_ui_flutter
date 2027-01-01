@@ -8,6 +8,7 @@
 //   - a visit counts once the visitor has touched the page (click, tap, key, scroll) or stayed 10 s on it; the rest are
 //     « passages éclair » (prerenders, a tab opened and closed), shown apart, never in the totals;
 //   - a page seen again in the same visit (reload, a window brought back to the front) counts once;
+//   - the studio keeps one address: a project, the library, the contact… opened in it counts as a page would (viewOf);
 //   - the owner's devices send nothing (the dashboard marks them), nor do visitors who opted out or send GPC.
 // Stored: one JSON line per event, by UTC day, in DATA_DIR. Never stored: the IP address (only held in memory, for rate
 // limits and a per-day hash when the browser keeps no id), the raw user agent (only browser / system / device kind).
@@ -57,7 +58,11 @@ function parseUa(ua, touch) {
 // ---------------------------------------------------------------- validation (nothing free-form gets stored)
 const SYS = new Set(['studio', 'console', 'xp', 'vista', 'seven', 'eleven', 'mac']);
 const PROFILES = new Set(['recruiter', 'client', 'dev', 'player', 'admin']);
-const NAMES = new Set(['switch', 'open', 'profile', 'out', 'play']);
+const NAMES = new Set(['switch', 'open', 'profile', 'out', 'play', 'back', 'desk', 'ready']);
+// the studio: its views, the gestures on the desk, how the desk is drawn
+const VIEWS = new Set(['desk', 'sheet', 'tour', 'media', 'library', 'wallpapers', 'about', 'contact', 'help', 'system']);
+const GESTURES = new Set(['turn', 'zoom', 'sound', 'search', 'beat']);
+const DRAWN = new Set(['3d', 'image']);
 const ID = /^[a-z0-9]{8,24}$/;
 const str = (v, re, max = 80) => (typeof v === 'string' && v.length <= max && re.test(v) ? v : undefined);
 const int = (v, lo, hi) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : undefined);
@@ -87,20 +92,24 @@ function normalize(e) {
       bl: str(e.bl, /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,4})?$/, 12),
       sw: int(e.sw, 0, 10000), sh: int(e.sh, 0, 10000),
       n: e.n === 1 ? 1 : undefined,
+      f: e.f === 1 ? 1 : undefined, // a system running inside a screen of the studio
     };
   }
   if (e.k === 'e') {
     const ms = int(e.ms, 0, 15 * 60_000);
-    if (!p || !ms) return e.i === 1 && p ? { k: 'e', p, sys: sys ?? 'console', ms: 0, i: 1 } : null;
-    return { k: 'e', p, sys: sys ?? 'console', ms, i: e.i === 1 ? 1 : undefined };
+    const where = { f: e.f === 1 ? 1 : undefined, a: VIEWS.has(e.a) ? e.a : undefined, b: str(e.b, argRe) };
+    if (!p || !ms) return e.i === 1 && p ? { k: 'e', p, sys: sys ?? 'console', ms: 0, i: 1, ...where } : null;
+    return { k: 'e', p, sys: sys ?? 'console', ms, i: e.i === 1 ? 1 : undefined, ...where };
   }
   if (e.k === 'x') {
     if (!NAMES.has(e.n)) return null;
-    let a = str(e.a, argRe), b = str(e.b, argRe);
-    if (e.n === 'switch' && !SYS.has(a)) return null;
+    const a = str(e.a, argRe), b = str(e.b, argRe), c = str(e.c, argRe);
+    if ((e.n === 'switch' || e.n === 'back') && !SYS.has(a)) return null;
+    if (e.n === 'desk' && !GESTURES.has(a)) return null;
+    if (e.n === 'ready') return DRAWN.has(a) ? { k: 'x', n: 'ready', a, ms: int(Number(b) || NaN, 0, 120_000), p, sys } : null;
     if (e.n === 'profile' && !PROFILES.has(a)) return null;
     if (!a) return null;
-    return { k: 'x', n: e.n, a, b, p, sys };
+    return { k: 'x', n: e.n, a, b, c, p, sys };
   }
   return null;
 }
@@ -197,6 +206,53 @@ function fmtParts(tz) {
 const inc = (m, k, by = 1) => m.set(k, (m.get(k) || 0) + by);
 const median = (a) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); const i = s.length >> 1; return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2; };
 
+/** What a moment or some time spent in the studio belongs to, written like a page: « studio:sheet:the-landlord ». The tabs
+ *  of a project are part of it. Nothing for the desk itself, nor for the other systems. */
+const viewOf = (e) => {
+  if (e.sys !== 'studio' || !e.a || e.a === 'desk' || e.a === 'system' || !VIEWS.has(e.a) || (e.k === 'x' && e.n !== 'open')) return undefined;
+  return ['sheet', 'tour', 'media'].includes(e.a) ? `studio:sheet:${e.b}` : e.a === 'wallpapers' ? 'studio:wallpapers' : `studio:${e.a}`;
+};
+const CONTACT = /^(email|mailcopy|phone|whatsapp|linkedin|cv:.*)$/;
+
+/** The studio alone: how far its visitors go, what they use to open things, what they look at. Real visits only. */
+function studioOf(human) {
+  const vis = new Set(), steps = { open: 0, project: 0, deeper: 0, contact: 0, fun: 0 }, ready = { solid: 0, flat: 0 }, times = [];
+  const objects = new Map(), ways = new Map(), views = new Map(), walls = new Map(), gestures = new Map(), fun = new Map();
+  const add = (m, k, s, ms) => { let r = m.get(k); if (!r) m.set(k, (r = { visits: new Set(), vis: new Set(), ms: 0 })); r.visits.add(s.s); r.vis.add(s.v); if (ms) r.ms += ms; return r; };
+  let visits = 0, total = 0;
+  for (const s of human) {
+    if (!s.views.some((v) => v.sys === 'studio')) continue;
+    visits++; vis.add(s.v);
+    const here = s.x.filter((x) => x.sys === 'studio');
+    const opened = here.filter((x) => x.n === 'open'), entered = here.filter((x) => x.n === 'switch');
+    if (opened.length || entered.length) steps.open++;
+    if (opened.some((x) => x.a === 'sheet' || x.a === 'tour' || x.a === 'media')) steps.project++;
+    if (here.some((x) => (x.n === 'open' && (x.a === 'tour' || x.a === 'media')) || x.n === 'play')) steps.deeper++;
+    if (s.x.some((x) => x.n === 'out' && CONTACT.test(x.a))) steps.contact++;
+    if (entered.length) steps.fun++;
+    for (const x of opened) {
+      add(views, x.a, s);
+      if (x.a === 'wallpapers' && x.b) add(walls, x.b, s);
+      if (x.a === 'sheet' && x.c) inc(ways, x.c.split(':')[0]);
+    }
+    for (const x of [...opened.map((x) => x.c), ...entered.map((x) => x.b)]) if (x?.startsWith('object:')) add(objects, x.slice(7), s);
+    for (const x of here) if (x.n === 'desk') add(gestures, x.a, s);
+    const drawn = here.find((x) => x.n === 'ready');
+    if (drawn) { ready[drawn.a === '3d' ? 'solid' : 'flat']++; if (drawn.ms) times.push(drawn.ms); }
+    for (const x of entered) add(fun, x.a, s);
+    for (const id of new Set(here.filter((x) => x.n === 'back').map((x) => x.a))) { const r = fun.get(id); if (r) r.back = (r.back || 0) + 1; }
+    for (const e of s.eng) {
+      if (e.sys === 'studio') { total += e.ms || 0; const r = e.a === 'desk' || !e.a ? add(views, 'desk', s) : views.get(e.a); if (r) r.ms += e.ms || 0; }
+      else if (e.f) { const r = fun.get(e.sys); if (r) r.ms += e.ms || 0; }
+    }
+  }
+  const rows = (m) => [...m].map(([k, r]) => ({ k, n: r.visits.size, visitors: r.vis.size, ms: r.ms, back: r.back || 0 })).sort((a, b) => b.n - a.n);
+  return {
+    visits, visitors: vis.size, ms: total, steps, ready: { ...ready, ms: median(times) },
+    objects: rows(objects), ways: [...ways].sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ k, n })), views: rows(views), walls: rows(walls), gestures: rows(gestures), fun: rows(fun),
+  };
+}
+
 function summary(from, to, tz) {
   const now = Date.now();
   const parts = fmtParts(tz);
@@ -210,8 +266,9 @@ function summary(from, to, tz) {
   for (const e of events) {
     if (e.k === 'b') { if (e.t >= from && e.t <= to) inc(bots, e.c); continue; }
     let s = sessions.get(e.s);
-    if (!s) sessions.set(e.s, (s = { s: e.s, v: e.v, t0: e.t, t1: e.t, views: [], eng: [], x: [], i: false, ms: 0, meta: null }));
+    if (!s) sessions.set(e.s, (s = { s: e.s, v: e.v, t0: e.t, t1: e.t, views: [], eng: [], x: [], all: [], i: false, ms: 0, meta: null }));
     s.t1 = e.t;
+    s.all.push(e);
     if (e.k === 'v') { s.views.push(e); s.meta ??= e; }
     else if (e.k === 'e') { s.eng.push(e); s.ms += e.ms || 0; if (e.i) s.i = true; }
     else if (e.k === 'x') s.x.push(e);
@@ -243,22 +300,25 @@ function summary(from, to, tz) {
     // pages: once per visit each, in the order first seen
     const seen = [];
     for (const v of s.views) if (!seen.includes(v.p)) seen.push(v.p);
-    views += seen.length; d.views += seen.length;
-    for (const p of seen) { const r = row(pages, p, () => ({ views: 0, vis: new Set(), ms: 0 })); r.views++; r.vis.add(s.v); }
-    for (const e of s.eng) { const r = pages.get(e.p); if (r) r.ms += e.ms || 0; }
+    // and what was opened in the studio, which keeps its address
+    const shown = new Set(seen);
+    for (const x of s.x) { const p = viewOf(x); if (p) shown.add(p); }
+    views += shown.size; d.views += shown.size;
+    for (const p of shown) { const r = row(pages, p, () => ({ views: 0, vis: new Set(), ms: 0 })); r.views++; r.vis.add(s.v); }
+    for (const e of s.eng) { const r = pages.get(viewOf(e) ?? e.p) ?? pages.get(e.p); if (r) r.ms += e.ms || 0; }
     inc(entries, seen[0]); inc(exits, seen[seen.length - 1]);
     // systems: each one this visit ran, its engaged time, the one it landed on
     const sysSeen = [...new Set(s.views.map((v) => v.sys))];
-    for (const id of sysSeen) { const r = row(systems, id, () => ({ visits: 0, vis: new Set(), ms: 0 })); r.visits++; r.vis.add(s.v); }
+    for (const id of sysSeen) { const r = row(systems, id, () => ({ visits: 0, vis: new Set(), ms: 0, inside: 0 })); r.visits++; r.vis.add(s.v); if (s.views.some((v) => v.sys === id && v.f)) r.inside++; }
     for (const e of s.eng) { const r = systems.get(e.sys); if (r) r.ms += e.ms || 0; }
     inc(landing, m.sys);
     // the profile the visitor picked (or had picked before)
     const pick = [...s.x].reverse().find((x) => x.n === 'profile')?.a ?? [...s.views].reverse().find((v) => v.pr)?.pr ?? '';
     row(profiles, pick, () => new Set()).add(s.v);
     for (const x of s.x) {
-      if (x.n === 'open') { const r = row(apps, `${x.sys ?? ''}|${x.a}`, () => ({ n: 0, vis: new Set() })); r.n++; r.vis.add(s.v); }
+      if (x.n === 'open' && x.sys !== 'studio') { const r = row(apps, `${x.sys ?? ''}|${x.a}`, () => ({ n: 0, vis: new Set() })); r.n++; r.vis.add(s.v); }
       if (x.n === 'out') { const r = row(outs, x.a, () => ({ n: 0, vis: new Set() })); r.n++; r.vis.add(s.v); }
-      if (x.n === 'play') { const r = row(plays, x.a, () => ({ n: 0, vis: new Set() })); r.n++; r.vis.add(s.v); }
+      if (x.n === 'play') { const r = row(plays, x.a, () => ({ n: 0, vis: new Set(), trailers: 0 })); r.n++; r.vis.add(s.v); if (x.b !== 'clip') r.trailers++; }
       if (x.n === 'switch') inc(switches, `${x.sys ?? ''}>${x.a}`);
     }
     if (seen.length === 1 && s.ms < 30_000 && !s.x.some((x) => x.n === 'open' || x.n === 'switch')) bounces++;
@@ -270,26 +330,28 @@ function summary(from, to, tz) {
   }
 
   const list = (m, n = 50) => [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => ({ k, n: v }));
-  const vlist = (m, n = 50) => [...m].map(([k, r]) => ({ k, n: r.n, visitors: r.vis.size })).sort((a, b) => b.n - a.n).slice(0, n);
+  const vlist = (m, n = 50) => [...m].map(([k, r]) => ({ k, n: r.n, visitors: r.vis.size, trailers: r.trailers })).sort((a, b) => b.n - a.n).slice(0, n);
   // live: anyone with an event in the last five minutes (today's file), human yet or not
   const live = new Map();
   for (const e of todayRows) {
     if (e.k === 'b' || now - e.t > LIVE_MS) continue;
     const r = row(live, e.s, () => ({ p: '', sys: 'console', t: 0, i: false, ms: 0 }));
-    if (e.p) r.p = e.p;
+    if (e.p) r.p = viewOf(e) ?? (e.k === 'x' && e.sys === 'studio' ? r.p || e.p : e.p);
     if (e.sys) r.sys = e.sys;
     r.t = e.t;
     if (e.i) r.i = true;
     r.ms += e.ms || 0;
   }
   const journeys = human.sort((a, b) => b.t0 - a.t0).slice(0, 60).map((s) => {
+    // the pages and the views of the studio in the order they came, then what was done on them
     const seen = [];
-    for (const v of s.views) if (seen[seen.length - 1] !== v.p) seen.push(v.p);
+    for (const e of s.all) { const p = e.k === 'v' ? e.p : e.k === 'x' ? viewOf(e) : undefined; if (p && seen[seen.length - 1] !== p) seen.push(p); }
+    const acts = s.x.filter((x) => x.n !== 'ready' && x.n !== 'back' && !(viewOf(x) && x.a !== 'tour' && x.a !== 'media'));
     return {
       t: s.t0, dur: s.t1 - s.t0, ms: s.ms, n: s.views.some((v) => v.n === 1), d: s.meta.d, b: s.meta.b, o: s.meta.o, tz: s.meta.tz, l: s.meta.l,
       src: sourceOf(s.meta.r), pr: [...s.x].reverse().find((x) => x.n === 'profile')?.a ?? s.meta.pr ?? '',
       sys: [...new Set(s.views.map((v) => v.sys))], path: seen.slice(0, 14), more: Math.max(0, seen.length - 14),
-      x: s.x.map((x) => `${x.n}:${x.a}`).slice(0, 12),
+      x: acts.slice(0, 12).map((x) => [x.n, x.a, x.b ?? '']),
     };
   });
 
@@ -304,7 +366,8 @@ function summary(from, to, tz) {
     series: [...byDay].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([k, d]) => ({ k, visits: d.visits, visitors: d.vis.size, views: d.views })),
     pages: [...pages].map(([p, r]) => ({ p, views: r.views, visitors: r.vis.size, ms: r.ms })).sort((a, b) => b.views - a.views),
     entries: list(entries, 20), exits: list(exits, 20),
-    systems: [...systems].map(([k, r]) => ({ k, visits: r.visits, visitors: r.vis.size, ms: r.ms })).sort((a, b) => b.visits - a.visits),
+    systems: [...systems].map(([k, r]) => ({ k, visits: r.visits, visitors: r.vis.size, ms: r.ms, inside: r.inside })).sort((a, b) => b.visits - a.visits),
+    studio: studioOf(human),
     landing: list(landing), switches: list(switches, 30),
     profiles: [...profiles].map(([k, v]) => ({ k, visitors: v.size })).sort((a, b) => b.visitors - a.visitors),
     apps: vlist(apps, 60), outs: vlist(outs, 40), plays: vlist(plays, 40),

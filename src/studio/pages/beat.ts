@@ -1,4 +1,5 @@
 // TEMPORA! in four beats: watch four lights, then answer on the same beat. The lights are enough, the sound is a choice.
+import { gesture } from '../core/audience';
 import { el, icon, t } from '../core/dom';
 import { clamp } from '../core/math';
 import { audio } from '../core/sound';
@@ -64,7 +65,7 @@ export function beatTry(host: HTMLElement) {
     run = requestAnimationFrame(tick);
   }
   function hit(now: number) {
-    if (!run) { marks = []; sung = -1; t0 = now + 500; press.textContent = s.watch; run = requestAnimationFrame(tick); return; }
+    if (!run) { gesture('beat'); marks = []; sung = -1; t0 = now + 500; press.textContent = s.watch; run = requestAnimationFrame(tick); return; }
     const at = (now - t0) / BEAT - 4;
     if (at < -0.4) return;
     const i = clamp(Math.round(at), 0, 3);

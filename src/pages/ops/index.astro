@@ -5,9 +5,14 @@
 import '@fontsource-variable/outfit';
 import '../../styles/ops.css';
 import { projects } from '../../data/projects';
+import { wallpapers } from '../../data/media';
 
 // labels the dashboard shows instead of raw addresses
-const names = Object.fromEntries(projects.map((p) => [p.slug, p.name]));
+const names = {
+  projects: Object.fromEntries(projects.map((p) => [p.slug, p.name])),
+  walls: Object.fromEntries(wallpapers.map((w) => [w.id, w.title.fr])),
+  files: Object.fromEntries(wallpapers.flatMap((w) => (w.download ? [[w.download.file.toLowerCase(), w.id]] : []))),
+};
 ---
 <!doctype html>
 <html lang="fr">
@@ -49,6 +54,20 @@ const names = Object.fromEntries(projects.map((p) => [p.slug, p.name]));
         <div class="chart" data-series></div>
       </section>
 
+      <section class="card wide" data-studio>
+        <div class="card-h"><h2>Studio 3D</h2><small data-studio-line></small></div>
+        <div class="split">
+          <div><h3>De l’arrivée au contact</h3><div data-steps></div></div>
+          <div><h3>Objets du bureau cliqués</h3><div data-objects></div></div>
+          <div><h3>D’où s’ouvre un projet</h3><div data-ways></div></div>
+          <div><h3>Ce qui est regardé</h3><div data-views></div></div>
+          <div><h3>Mode fun, depuis le bureau</h3><div data-fun></div></div>
+          <div><h3>Fonds du MacBook</h3><div data-walls></div></div>
+          <div><h3>Gestes</h3><div data-gestures></div></div>
+          <div><h3>Affichage du bureau</h3><div data-ready></div></div>
+        </div>
+      </section>
+
       <section class="card">
         <div class="card-h"><h2>Systèmes</h2><small>visites qui l’ont utilisé · temps passé dedans</small></div>
         <div data-systems></div>
@@ -66,7 +85,7 @@ const names = Object.fromEntries(projects.map((p) => [p.slug, p.name]));
       </section>
 
       <section class="card wide">
-        <div class="card-h"><h2>Pages</h2><small>vues une fois par visite · temps moyen par vue</small></div>
+        <div class="card-h"><h2>Pages</h2><small>et ce qui s’ouvre dans le studio · une fois par visite · temps moyen par vue</small></div>
         <div data-pages></div>
       </section>
 
@@ -83,14 +102,14 @@ const names = Object.fromEntries(projects.map((p) => [p.slug, p.name]));
       </section>
 
       <section class="card">
-        <div class="card-h"><h2>Programmes ouverts</h2><small>Windows et Mac</small></div>
+        <div class="card-h"><h2>Programmes ouverts</h2><small>dans Windows et sur le Mac</small></div>
         <div data-apps></div>
       </section>
 
       <section class="card">
         <div class="card-h"><h2>Contact et sorties</h2><small>clics · visiteurs</small></div>
         <div data-outs></div>
-        <h3>Bandes-annonces lancées</h3>
+        <h3>Vidéos lancées</h3>
         <div data-plays></div>
       </section>
 

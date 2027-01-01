@@ -1,7 +1,8 @@
 // One address per view. Each level (library, project, media, full screen, a screen one walks into) adds an entry to the
 // browser's history, so its Back button goes up one level and never leaves the studio by mistake.
-import { stat, type SystemId } from '../../systems/registry';
+import type { SystemId } from '../../systems/registry';
 import { TEXTS } from '../texts';
+import { view } from './audience';
 import { area, D, t } from './dom';
 import { go, leave } from '../screens/portal';
 import { system } from '../screens/system';
@@ -95,15 +96,6 @@ export function firstRoute(): (() => void) | undefined {
   save('pushState');
 }
 
-/** One more view opened, for the audience measurement. The tabs of a project count once; a system says it by itself. */
-let told = '';
-function tell(r: Route) {
-  const [a, b] = r.v === 'sheet' ? ['sheet', D.items[r.i].slug] : r.v === 'wallpapers' ? [r.v, D.worlds[r.i].id] : [r.v];
-  if (a + b === told) return;
-  told = a + b;
-  if (r.v !== 'desk' && r.v !== 'system') stat('open', a, b);
-}
-
 /** The view that shows comes after going up, not after opening one more level. */
 let depth = 1, rising = false;
 export const goingBack = () => rising;
@@ -116,7 +108,7 @@ export function render() {
   shown = key;
   rising = trail.length < depth;
   depth = trail.length;
-  tell(r);
+  view(r, rising);
   const title = r.v === 'desk' ? '' : r.v === 'sheet' ? D.items[r.i].name : r.v === 'system' ? D.systems.find((s) => s.id === r.id)!.name : t.titles[r.v];
   document.title = title ? `${title} · ${name}` : base;
   if (r.v === 'system' || r.v === 'wallpapers') { hide(); intoScreen(r); return; }

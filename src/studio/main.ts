@@ -1,5 +1,6 @@
 // The studio: a desk in 3D where each screen and each object opens a part of the portfolio. This file starts it; each
 // module keeps to its own subject (see README.md in this folder).
+import { initAudience, ready } from './core/audience';
 import { $, area, D, focusOn, loadPic, panel, t, thrifty, upright } from './core/dom';
 import { enter, firstRoute, here, initRoute, openProject, render, up } from './core/route';
 import { state } from './core/state';
@@ -62,12 +63,13 @@ async function begin() {
   cover.style.opacity = '0';
   cover.style.pointerEvents = 'none';
   setTimeout(() => (cover.hidden = true), 430);
+  ready(area.dataset.mode === '3d' ? '3d' : 'image');
   then?.();
   stir();
   // Then the pictures of the icons in the dock, so they are sharp before the pointer gets there.
   (window.requestIdleCallback ?? setTimeout)(() => { if (!thrifty()) inDock().forEach(artOf); });
 }
 
-for (const init of [initRoute, initMenus, initHeader, initFilters, initDock, initSpot, initClock, initDialog, initScreens, initSystem, initWallpapers, initObjects, initStage]) init();
+for (const init of [initAudience, initRoute, initMenus, initHeader, initFilters, initDock, initSpot, initClock, initDialog, initScreens, initSystem, initWallpapers, initObjects, initStage]) init();
 addEventListener('keydown', keys);
 begin().catch((e) => { console.error(e); $('#loading').hidden = true; if (here().v === 'desk') enter({ v: 'library' }); });

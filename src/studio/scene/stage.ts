@@ -1,5 +1,6 @@
 // The camera of the desk and the loop that draws it: turning and zooming with a pointer, two fingers, the wheel, and
 // the size of the desk between the header and the dock. It only draws when something moved.
+import { gesture } from '../core/audience';
 import type { Pose } from '../types';
 import { $, $$, area, D, frm, panel, reduced, smooth, upright } from '../core/dom';
 import { clamp, matrix, mix } from '../core/math';
@@ -162,6 +163,7 @@ export function initStage() {
     if (!moved && pointers.size < 2 && Math.abs(p.x - p.sx) + Math.abs(p.y - p.sy) < 5) return;
     moved = true;
     area.classList.add('moving');
+    gesture(pointers.size === 2 ? 'zoom' : 'turn');
     if (pointers.size === 2) aim.zoom = clamp(startZoom + (distance() - startDist) / 300);
     else {
       aim.x = clamp(aim.x - (dx * 6.2) / frm.clientWidth, -2.52, 2.52);
@@ -178,6 +180,7 @@ export function initStage() {
   frm.addEventListener('wheel', (e) => {
     if (state.driver?.flat || panel.open) return;
     e.preventDefault();
+    gesture('zoom');
     aimAt({ zoom: clamp(aim.zoom - e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)) });
   }, { passive: false });
   addEventListener('resize', resize);

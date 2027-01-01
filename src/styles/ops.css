@@ -67,6 +67,11 @@ h1, h2, h3, p { margin: 0; }
 .kpi .up { color: #53c556; }
 .kpi .down { color: #f18a59; }
 
+/* ---------- a card of several lists (the studio) ---------- */
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 268px), 1fr)); gap: 22px 28px; }
+.split > div { min-width: 0; }
+.split h3 { margin-top: 0; }
+
 /* ---------- bar lists ---------- */
 .bars { display: grid; gap: 4px; }
 .bar { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 30px; padding: 4px 8px; border-radius: 8px; }

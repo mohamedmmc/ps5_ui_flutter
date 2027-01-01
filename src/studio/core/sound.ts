@@ -1,4 +1,5 @@
 // The sounds of the desk, off until someone asks for them. Each video keeps its own controls and its own volume.
+import { gesture } from './audience';
 import { $$, icon, notice, t } from './dom';
 
 let on = false, context: AudioContext | null = null;
@@ -33,6 +34,6 @@ export async function toggleSound() {
     b.title = say;
     b.setAttribute('aria-label', say);
   });
-  if (on) tone(441);
+  if (on) { tone(441); gesture('sound'); }
   notice(on ? t.soundIsOn : t.soundIsOff);
 }

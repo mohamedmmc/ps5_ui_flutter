@@ -1,4 +1,5 @@
 // « Mes projets »: every project, by category, with a search. It comes back as it was left when a project was opened from it.
+import { gesture } from '../core/audience';
 import { $, D, el, esc, focusOn, icon, t } from '../core/dom';
 import { arrive, rearrange } from '../core/motion';
 import { enter, openProject } from '../core/route';
@@ -57,7 +58,7 @@ export function library() {
     if (on) row.children[state.filter].scrollIntoView({ block: 'nearest', inline: 'center' });
   };
   term.value = state.query;
-  term.oninput = () => { state.query = term.value; draw(); };
+  term.oninput = () => { state.query = term.value; draw(); gesture('search'); };
   term.onkeydown = (e) => {
     if (e.key === 'Escape' && term.value) { e.preventDefault(); e.stopPropagation(); wipe(); }
     if (e.key === 'ArrowDown') { e.preventDefault(); cards.querySelector('button')?.focus(); }

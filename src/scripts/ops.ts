@@ -2,7 +2,14 @@
 // Every label goes through textContent or esc(): what visitors' browsers sent never becomes markup.
 import { SYSTEMS, homeOf } from '../systems/registry';
 
-type Row = { k: string; n: number; visitors?: number };
+type Row = { k: string; n: number; visitors?: number; trailers?: number };
+type Seen = { k: string; n: number; visitors: number; ms: number; back: number };
+type Studio = {
+  visits: number; visitors: number; ms: number;
+  steps: { open: number; project: number; deeper: number; contact: number; fun: number };
+  ready: { solid: number; flat: number; ms: number };
+  objects: Seen[]; ways: Row[]; views: Seen[]; walls: Seen[]; gestures: Seen[]; fun: Seen[];
+};
 type Summary = {
   from: number; to: number; tz: string; hourly: boolean; now: number;
   kpi: { visitors: number; visits: number; views: number; newVisitors: number; engagedMedian: number; engagedTotal: number; bounce: number };
@@ -10,14 +17,15 @@ type Summary = {
   series: { k: string; visits: number; visitors: number; views: number }[];
   pages: { p: string; views: number; visitors: number; ms: number }[];
   entries: Row[]; exits: Row[];
-  systems: { k: string; visits: number; visitors: number; ms: number }[];
+  systems: { k: string; visits: number; visitors: number; ms: number; inside: number }[];
+  studio: Studio;
   landing: Row[]; switches: Row[];
   profiles: { k: string; visitors: number }[];
   apps: Row[]; outs: Row[]; plays: Row[];
   sources: Row[]; campaigns: Row[];
   devices: Row[]; browsers: Row[]; oses: Row[]; screens: Row[]; zones: Row[]; langs: Row[]; blangs: Row[];
   heat: number[][];
-  journeys: { t: number; dur: number; ms: number; n: boolean; d: string; b: string; o: string; tz?: string; l: string; src: string; pr: string; sys: string[]; path: string[]; more: number; x: string[] }[];
+  journeys: { t: number; dur: number; ms: number; n: boolean; d: string; b: string; o: string; tz?: string; l: string; src: string; pr: string; sys: string[]; path: string[]; more: number; x: [string, string, string][] }[];
   live: { p: string; sys: string; t: number; i: boolean; ms: number }[];
 };
 
@@ -37,22 +45,31 @@ const dur = (ms: number) => {
 };
 
 // ---------------------------------------------------------------- labels
-const names: Record<string, string> = JSON.parse($('#ops-names')?.textContent || '{}');
+type Names = Record<string, string>;
+const { projects: names, walls: wallNames, files: wallFiles }: { projects: Names; walls: Names; files: Names } = { projects: {}, walls: {}, files: {}, ...JSON.parse($('#ops-names')?.textContent || '{}') };
 const SYS: Record<string, string> = { studio: 'Studio 3D', console: 'Console', xp: 'Windows XP', vista: 'Windows Vista', seven: 'Windows 7', eleven: 'Windows 11', mac: 'macOS Big Sur' };
 const PROFILE: Record<string, string> = { recruiter: 'Recruteur', client: 'Client', dev: 'Développeur', player: 'Joueur', admin: 'Mohamed (mot de passe trouvé)', '': 'Aucun choisi' };
 const PAGES: Record<string, string> = { '/': 'Accueil', '/fr/': 'Accueil', '/library/': 'Bibliothèque', '/bibliotheque/': 'Bibliothèque', '/profile/': 'Profil', '/profil/': 'Profil', '/media/': 'Médias', '/medias/': 'Médias', '/cgu/': 'Conditions d’utilisation', '/terms/': 'Conditions d’utilisation' };
 for (const s of SYSTEMS) for (const lang of ['fr', 'en'] as const) PAGES[homeOf(s.id, lang)] = `Mode fun · ${SYS[s.id]}`;
 const FR_PATHS = /^\/(fr|bibliotheque|profil|medias|cgu|projets)\//;
-const slugOf = (p: string) => p.match(/^\/(?:projets|projects)\/([^/]+)\/$/)?.[1];
+// what opens in the studio has no address of its own: the server writes it « studio:sheet:the-landlord »
+const VIEWS: Record<string, string> = { desk: 'Le bureau', sheet: 'Fiche d’un projet', tour: 'Visite guidée', media: 'Médias d’un projet', library: 'Mes projets', wallpapers: 'Fonds d’écran', about: 'À propos', contact: 'Contact', help: 'Aide du bureau' };
+const OBJECTS: Record<string, string> = {
+  monitor: 'Écran de gauche', about: 'Écran de droite (À propos)', laptop: 'MacBook', console: 'PS5', mug: 'Tasse (Contact)', 'the-landlord': 'Maison The Landlord', botsitter: 'Robot Bip', 'nightfarer-ledger': 'Tableau Nightreign',
+  'hang-on-kitty': 'Tableau Hang On, Kitty!', 'guess-the-flag': 'Globe', tempora: 'Distributeur TEMPORA!', mousecraft: 'Souris',
+};
+const WAYS: Record<string, string> = { object: 'Un objet du bureau', dock: 'La barre du bas', phone: 'La carte du téléphone', library: 'Mes projets', page: 'Un autre projet', menu: 'Le menu du haut', walls: 'Les fonds d’écran', tools: 'Les boutons du bureau', link: 'Un lien direct', keys: 'Le clavier' };
+const GESTURES: Record<string, string> = { turn: 'Tourner le bureau', zoom: 'Zoomer', sound: 'Activer les sons', search: 'Chercher un projet', beat: 'Jouer au rythme de TEMPORA!' };
+const slugOf = (p: string) => p.match(/^(?:\/(?:projets|projects)\/|studio:sheet:)([^/]+?)\/?$/)?.[1];
 const page = (p: string): [string, string] => {
   const lang = FR_PATHS.test(p) ? 'FR' : 'EN';
   const s = slugOf(p);
-  if (s) return [names[s] ?? s, lang];
+  if (s) return [names[s] ?? s, p.startsWith('studio:') ? 'Studio' : lang];
+  if (p.startsWith('studio:')) return [VIEWS[p.slice(7)] ?? p.slice(7), 'Studio'];
   if (PAGES[p]) return [PAGES[p], lang];
   return [p, ''];
 };
 const APPS: Record<string, string> = {
-  sheet: 'Fiche d’un projet', wallpapers: 'Fonds animés', library: 'Bibliothèque', contact: 'Contact',
   project: 'Fenêtre d’un projet', folder: 'Dossier', computer: 'Poste de travail', drive: 'Disque', viewer: 'Visionneuse d’images', readme: 'Lisez-moi (Bloc-notes)', note: 'Note (Bloc-notes)', notepad: 'Bloc-notes',
   paint: 'Paint', minesweeper: 'Démineur', solitaire: 'Solitaire', pinball: 'Pinball', calc: 'Calculatrice', cmd: 'Invite de commandes', ie: 'Internet Explorer', outlook: 'Outlook Express', msn: 'MSN Messenger',
   chat: 'Messagerie', wmp: 'Lecteur Windows Media', winamp: 'Winamp', wordpad: 'WordPad', control: 'Panneau de configuration', display: 'Affichage', personalize: 'Personnaliser', wallpaper: 'Fond d’écran', saver: 'Écran de veille',
@@ -62,12 +79,15 @@ const APPS: Record<string, string> = {
   photos: 'Photos', tv: 'Apple TV', parallels: 'Parallels', terminal: 'Terminal', remoteplay: 'Remote Play', timemachine: 'Time Machine', spotlight: 'Spotlight', launchpad: 'Launchpad', missioncontrol: 'Mission Control', notif: 'Centre de notifications', cc: 'Centre de contrôle',
   settings: 'Paramètres', users: 'Comptes', datetime: 'Date et heure', sysprops: 'Propriétés système', sounds: 'Sons', lock: 'Verrouiller', logoff: 'Fermer la session', shutdown: 'Arrêter', flip: 'Flip 3D', taskview: 'Vue des tâches',
 };
-const OUTS: Record<string, string> = { email: 'Email', phone: 'Téléphone', whatsapp: 'WhatsApp', linkedin: 'LinkedIn', github: 'GitHub', appstore: 'App Store', playstore: 'Google Play' };
+const OUTS: Record<string, string> = { email: 'Email', mailcopy: 'Email copié', phone: 'Téléphone', whatsapp: 'WhatsApp', linkedin: 'LinkedIn', github: 'GitHub', appstore: 'App Store', playstore: 'Google Play' };
 const out = (k: string) => {
   if (OUTS[k]) return OUTS[k];
   const [kind, file] = k.split(':');
   if (kind === 'cv') return `CV · ${file?.replace(/\.pdf$/, '').replace(/_/g, ' ')}`;
-  if (kind === 'download') return `Téléchargement · ${file}`;
+  const wall = wallNames[wallFiles[file?.toLowerCase() ?? '']] ?? file;
+  if (kind === 'download') return `Téléchargement · ${wall}`;
+  if (kind === 'zipcopy') return `Lien du fond copié · ${wall}`;
+  if (kind === 'share') return `Lien copié · ${names[file] ?? file}`;
   return k;
 };
 const ZONES: Record<string, string> = {
@@ -237,6 +257,26 @@ function projects(cur: Summary) {
   bars($('[data-projects]'), [...by].sort((a, b) => b[1].n - a[1].n).map(([s, r]) => ({ label: names[s] ?? s, n: r.n, extra: dur(r.n ? r.ms / r.n : 0) })), 10);
 }
 
+/** The studio: how far people go, what they use, what they look at. */
+function studio(cur: Summary) {
+  const s = cur.studio, share = (n: number) => pct(s.visits ? n / s.visits : 0), line = $('[data-studio-line]');
+  const median = s.ready.ms ? `${(s.ready.ms / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} s` : '';
+  if (line) line.textContent = s.visits ? `${num(s.visits)} visite${s.visits > 1 ? 's' : ''} · ${num(s.visitors)} visiteur${s.visitors > 1 ? 's' : ''} · ${dur(s.ms / s.visits)} par visite` : '';
+  const left = Math.max(0, s.visits - s.ready.solid - s.ready.flat), some = (rows: { n: number }[]) => (s.visits ? rows : []);
+  const part = (label: string, n: number, sub?: string) => ({ label, sub, n, extra: share(n) });
+  bars($('[data-steps]'), some([
+    part('Arrivés au studio', s.visits), part('Ont ouvert quelque chose', s.steps.open), part('Ont ouvert un projet', s.steps.project), part('Visite guidée, médias, vidéo', s.steps.deeper), part('Mode fun', s.steps.fun), part('Contact, CV, LinkedIn', s.steps.contact),
+  ]) as ReturnType<typeof part>[]);
+  bars($('[data-objects]'), s.objects.map((r) => part(OBJECTS[r.k] ?? r.k, r.n)), 7);
+  bars($('[data-ways]'), s.ways.map((r) => ({ label: WAYS[r.k] ?? r.k, n: r.n })), 7);
+  bars($('[data-views]'), s.views.map((r) => ({ label: VIEWS[r.k] ?? r.k, n: r.n, extra: dur(r.ms / r.n) })), 7);
+  bars($('[data-fun]'), s.fun.map((r) => ({ label: SYS[r.k] ?? r.k, n: r.n, extra: `${dur(r.ms / r.n)} · ${pct(r.back / r.n)} reviennent` })), 7);
+  const got = (id: string) => cur.outs.filter((o) => /^(download|zipcopy):/.test(o.k) && wallFiles[o.k.split(':')[1].toLowerCase()] === id).reduce((n, o) => n + o.n, 0);
+  bars($('[data-walls]'), s.walls.map((r) => ({ label: wallNames[r.k] ?? r.k, n: r.n, extra: `${num(got(r.k))} téléch.` })), 7);
+  bars($('[data-gestures]'), s.gestures.map((r) => part(GESTURES[r.k] ?? r.k, r.n)), 7);
+  bars($('[data-ready]'), some([part('En 3D', s.ready.solid, median && `prêt en ${median}`), part('En image, sans 3D', s.ready.flat), part('Partis avant', left)]).filter((r) => r.n > 0) as ReturnType<typeof part>[]);
+}
+
 function live(cur: Summary) {
   const n = cur.live.length;
   const pill = $('[data-live-pill]');
@@ -267,7 +307,7 @@ function journeys(cur: Summary) {
     const list = all ? cur.journeys : cur.journeys.slice(0, 12);
     el.innerHTML = `<div class="jr">${list.map((j) => {
       const steps = j.path.map((p) => { const [n, l] = page(p); return `<span class="chip" title="${esc(p)}">${esc(n)}${l ? ` · ${l}` : ''}</span>`; }).join('<span class="arrow">→</span>');
-      const acts = j.x.map((x) => { const [n, a] = x.split(':'); const t = n === 'open' ? APPS[a] ?? a : n === 'out' ? out(x.slice(4)) : n === 'switch' ? `→ ${SYS[a] ?? a}` : n === 'profile' ? PROFILE[a] ?? a : n === 'play' ? `▶ ${names[a] ?? a}` : x; return `<span class="chip act">${esc(t)}</span>`; }).join('');
+      const acts = j.x.map(([n, a, b]) => { const t = n === 'open' ? (a === 'tour' || a === 'media' ? `${VIEWS[a]} · ${names[b] ?? b}` : APPS[a] ?? a) : n === 'out' ? out(a) : n === 'switch' ? `→ ${SYS[a] ?? a}` : n === 'profile' ? PROFILE[a] ?? a : n === 'play' ? `▶ ${names[a] ?? a}` : n === 'desk' ? GESTURES[a] ?? a : a; return `<span class="chip act">${esc(t)}</span>`; }).join('');
       return `<article class="j"><div class="j-h"><b>${esc(when(j.t))}</b><span>${j.n ? 'Nouveau' : 'Revenu'} · ${esc(j.d)} · ${esc(j.b)} · ${esc(j.o)}</span><span>${esc(zone(j.tz ?? '?'))} · ${esc(j.src)}</span><span>${esc(PROFILE[j.pr] ?? j.pr)} · ${dur(j.ms)}</span></div>
         <div class="j-p">${j.sys.map((s) => `<span class="chip sys">${esc(SYS[s] ?? s)}</span>`).join('')}${steps}${j.more ? `<span class="arrow">+${j.more}</span>` : ''}</div>${acts ? `<div class="j-p">${acts}</div>` : ''}</article>`;
     }).join('')}</div>${cur.journeys.length > 12 ? `<button class="more" type="button">${all ? 'Moins' : `Voir les ${cur.journeys.length} dernières`}</button>` : ''}`;
@@ -279,7 +319,8 @@ function journeys(cur: Summary) {
 function render(cur: Summary, prev: Summary | null, range: string) {
   kpis(cur, prev);
   series(cur, range);
-  bars($('[data-systems]'), cur.systems.map((s) => ({ label: SYS[s.k] ?? s.k, n: s.visits, extra: dur(s.ms) })));
+  studio(cur);
+  bars($('[data-systems]'), cur.systems.map((s) => ({ label: SYS[s.k] ?? s.k, sub: s.inside ? `dont ${num(s.inside)} dans le studio` : '', n: s.visits, extra: dur(s.ms) })));
   bars($('[data-landing]'), cur.landing.map((r) => ({ label: SYS[r.k] ?? r.k, n: r.n })));
   bars($('[data-switches]'), cur.switches.map((r) => { const [a, b] = r.k.split('>'); return { label: `${SYS[a] ?? (a || '?')} → ${SYS[b] ?? b}`, n: r.n }; }), 6);
   bars($('[data-profiles]'), cur.profiles.map((r) => ({ label: PROFILE[r.k] ?? r.k, n: r.visitors })));
@@ -293,7 +334,7 @@ function render(cur: Summary, prev: Summary | null, range: string) {
   bars($('[data-campaigns]'), cur.campaigns.map((r) => ({ label: r.k, n: r.n })), 5);
   bars($('[data-apps]'), cur.apps.map((r) => { const [sys, a] = r.k.split('|'); return { label: APPS[a] ?? a, sub: SYS[sys] ?? sys, n: r.n, extra: `${r.visitors} vis.` }; }), 10);
   bars($('[data-outs]'), cur.outs.map((r) => ({ label: out(r.k), n: r.n, extra: `${r.visitors} vis.` })));
-  bars($('[data-plays]'), cur.plays.map((r) => ({ label: names[r.k] ?? r.k, n: r.n, extra: `${r.visitors} vis.` })), 6);
+  bars($('[data-plays]'), cur.plays.map((r) => ({ label: names[r.k] ?? r.k, n: r.n, extra: r.trailers ? `${r.trailers} bande${r.trailers > 1 ? 's' : ''}-annonce${r.trailers > 1 ? 's' : ''}` : `${r.visitors} vis.` })), 6);
   heat(cur);
   bars($('[data-devices]'), cur.devices.map((r) => ({ label: r.k, n: r.n })));
   bars($('[data-browsers]'), cur.browsers.map((r) => ({ label: r.k, n: r.n })), 6);

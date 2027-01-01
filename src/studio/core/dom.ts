@@ -59,7 +59,7 @@ export function notice(text: string) {
   timer = window.setTimeout(() => (n.hidden = true), 1800);
 }
 /** The button itself says it is done: a message outside the dialog would stay behind it. */
-export function copyOn(b: HTMLElement, text: string, done: string) {
+export function copyOn(b: HTMLElement, text: string, done: string, then?: () => void) {
   const old = b.innerHTML;
   let back = 0;
   b.onclick = async () => {
@@ -73,6 +73,7 @@ export function copyOn(b: HTMLElement, text: string, done: string) {
       box.remove();
       focusOn(b);
     }
+    if (ok) then?.();
     b.innerHTML = `${icon(ok ? 'check' : 'x')} ${ok ? done : t.copyNo}`;
     b.classList.toggle('done', ok);
     clearTimeout(back);

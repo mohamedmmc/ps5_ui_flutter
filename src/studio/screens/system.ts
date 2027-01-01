@@ -1,6 +1,7 @@
 // A system of the site (the PS5, Windows, macOS) inside a screen of the desk. It is the real page of that system, in a
 // frame: one can use it, switch to another system from it, and come back out by the same screen.
 import { $, D, el, esc, focusOn, icon, link, t } from '../core/dom';
+import { wayIn } from '../core/audience';
 import { phase } from '../core/math';
 import { here, swap, type SystemRoute } from '../core/route';
 import { tone } from '../core/sound';
@@ -52,7 +53,7 @@ function follow(r: Run, doc: Document | null) {
   if (at.v === 'system') swap({ ...at, id: now });
 }
 function launch(r: Run) {
-  stat('switch', r.id);
+  stat('switch', r.id, wayIn());
   const frame = el('iframe', { title: card(r.id).name, allow: 'fullscreen; autoplay; gamepad' });
   r.frame = frame;
   r.launched = true;
@@ -135,6 +136,7 @@ export const system: Door<SystemRoute> = {
     clearTimeout(r.timeout);
     clearTimeout(wayTimer);
     box.classList.remove('active', 'clean', 'told');
+    if (r.answer === 'live') stat('back', r.id);
     // Another door has already opened behind this screen: this one melts into it.
     if (!inside(system)) box.classList.add('fade');
     input(null);

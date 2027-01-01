@@ -9,7 +9,7 @@ projects and pictures come from the same files as the rest of the site.
 | Folder | What it does |
 | --- | --- |
 | `main.ts` | Starts everything, in order, and holds the keys of the desk |
-| `core/` | What every module uses: the page (`dom`), the state, the addresses (`route`), movement (`motion`), maths, drawing, sounds |
+| `core/` | What every module uses: the page (`dom`), the state, the addresses (`route`), movement (`motion`), what the audience measurement hears (`audience`), maths, drawing, sounds |
 | `scene/` | The 3D: `renderer` (WebGL 2, or a flat picture without it), `sky` and `daylight` (the view from the window), `stage` (camera and frame loop), `passage` (from an object to its page), `objects` and `hotspots` (what can be clicked) |
 | `screens/` | What each screen shows, and how to walk into it: see below |
 | `pages/` | The windows over the desk: a project, the library, about, contact, help, a capture in full screen |
@@ -48,6 +48,12 @@ sun really is above Tunis, like the clocks of the studio, and blends the colours
 sunrise or sunset, low sun, day. The same hour tints the light that comes in the room.
 
 To look at another hour: `/?heure=18.5`. To judge all the colours at once: `node design/studio/sky.cjs`.
+
+## What is measured
+
+`core/audience.ts` says which view is open and what it was opened by (an object, the dock, a link…), and a few gestures on
+the desk. `src/scripts/stats.ts` sends it, `deploy/stats/server.mjs` counts it, `/ops/` shows it. A new moment also needs its
+words in the terms (`src/components/LegalPage.astro`), and a new object its name in `src/scripts/ops.ts`.
 
 ## To add…
 

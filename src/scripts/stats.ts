@@ -6,6 +6,8 @@
 // from (the referring site's name only), the time zone, the browser's language and the screen size, how long the page
 // was really looked at (visible, and touched in the last minute), and a few named moments: a system switched to, a
 // program opened in Windows or on the Mac, a profile picked, a trailer played, a link out (email, LinkedIn, résumé…).
+// The studio keeps one address for everything, so it also says which of its views is open and what it was opened by, a few
+// gestures on the desk, and whether the 3D came up and how fast (src/studio/core/audience.ts).
 // The browser keeps a random id for 13 months at most (« mmc-vid »), so a visitor who comes back is not counted twice.
 // Nothing is sent from the owner's devices (« mmc-ops », set by /ops/), from a visitor who said no (« mmc-stats-off »,
 // Settings or the terms) or who sends Global Privacy Control, from automated browsers, or off the real domain.
@@ -54,7 +56,9 @@ function start() {
   alive();
 
   // The studio is above the systems. One of them running inside a screen is a page of its own, and measures itself.
-  const sys = document.documentElement.dataset.page === 'studio' ? 'studio' : currentSystem();
+  const studio = document.documentElement.dataset.page === 'studio';
+  const sys = studio ? 'studio' : currentSystem();
+  const framed = window.top !== window ? 1 : undefined;
   const lang = document.documentElement.lang === 'en' ? 'en' : 'fr';
   const profile = () => get('mmc-visitor') || undefined;
   let path = location.pathname;
@@ -83,10 +87,15 @@ function start() {
   // the time since the last report, and once per page that the visitor has touched it (what makes a visit count)
   const engaged = () => {
     if (acc < 500 && !(touched && !told)) return;
-    queue.push({ k: 'e', p: path, sys, ms: Math.round(acc), i: touched ? 1 : undefined });
+    const [a, b] = zone.split(':');
+    queue.push({ k: 'e', p: path, sys, f: framed, a: a || undefined, b, ms: Math.round(acc), i: touched ? 1 : undefined });
     acc = 0;
     if (touched) told = true;
   };
+  // the view of the studio that is open (« sheet:the-landlord »): its time is told when another one takes its place
+  const open = () => (studio ? document.documentElement.dataset.view ?? '' : '');
+  let zone = open();
+  addEventListener('mmc-view', () => { engaged(); zone = open(); });
   const human = (e: Event) => {
     if (!e.isTrusted) return;
     act = performance.now();
@@ -100,7 +109,7 @@ function start() {
 
   // ---------- pages: this one, then each address a system's window gives the page (Windows, the Mac)
   const view = (first: boolean) => {
-    const e: Ev = { k: 'v', p: path, sys, l: lang, pr: profile() };
+    const e: Ev = { k: 'v', p: path, sys, f: framed, l: lang, pr: profile() };
     if (first) {
       let r: string | undefined;
       try { r = document.referrer ? new URL(document.referrer).hostname : undefined; } catch {}
@@ -131,7 +140,7 @@ function start() {
   }
   addEventListener('popstate', moved_);
 
-  // ---------- named moments, from anywhere: dispatchEvent(new CustomEvent('mmc-stat', { detail: { n, a, b } }))
+  // ---------- named moments, from anywhere: dispatchEvent(new CustomEvent('mmc-stat', { detail: { n, a, b, c } }))
   const out = (href: string): string | null => {
     let u: URL;
     try { u = new URL(href, location.href); } catch { return null; }
@@ -150,16 +159,18 @@ function start() {
     if (/play\.google\.com$/.test(h)) return 'playstore';
     return h.slice(0, 80);
   };
-  const moment = (n: string, a?: string, b?: string) => {
-    // a program counts when the visitor opened it (a click or a key just before), not when a system reopens a window itself
-    if (n === 'open' && performance.now() - press > 1500) return;
+  const moment = (n: string, a?: string, b?: string, c?: string) => {
+    // a program counts when the visitor opened it (a click or a key just before), not when a system reopens a window
+    // itself; a view of the studio also counts when a link led straight to it
+    if (n === 'open' && c !== 'link' && performance.now() - press > 1500) return;
     if (n === 'open' && a === 'url') { const to = b && out(b); if (to) moment('out', to); return; }
     if (!a) return;
-    queue.push({ k: 'x', n, a, b, p: path, sys });
+    queue.push({ k: 'x', n, a, b, c, p: path, sys });
     // a switch reloads the page, a link may leave it: send now
     if (n === 'switch' || n === 'out') { engaged(); flush(); } else soon();
   };
-  addEventListener('mmc-stat', (e) => { const d = (e as CustomEvent).detail || {}; moment(String(d.n || ''), d.a ? String(d.a) : undefined, d.b ? String(d.b) : undefined); });
+  const text = (x: unknown) => (x ? String(x) : undefined);
+  addEventListener('mmc-stat', (e) => { const d = (e as CustomEvent).detail || {}; moment(String(d.n || ''), text(d.a), text(d.b), text(d.c)); });
   const click = (e: MouseEvent) => {
     const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
     const to = a && out(a.href);
