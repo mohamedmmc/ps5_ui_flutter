@@ -31,7 +31,7 @@ const fr = {
 
   // ---------- what the objects of the desk say
   thing: {
-    about: 'À propos de Melek', sounds: 'Les sons du bureau', bip: 'Botsitter · Bip', kitty: 'Oiiai · Hang On, Kitty!', night: 'Elden Ring Nightreign · Nightfarer Ledger',
+    about: 'À propos de Melek', sounds: 'Les sons du bureau', bip: 'Botsitter · Bip', kitty: 'Hang On, Kitty!', night: 'Elden Ring Nightreign · Nightfarer Ledger',
     mac: (name: string) => `Fonds animés pour Mac · ${name}`, ps5: 'Entrer dans la PS5 · HDMI 2',
   },
   discover: 'Découvrir',
@@ -126,7 +126,7 @@ const en: Texts = {
   plain: 'All of Mohamed Melek Chtourou’s projects',
 
   thing: {
-    about: 'About Melek', sounds: 'Desk sounds', bip: 'Botsitter · Bip', kitty: 'Oiiai · Hang On, Kitty!', night: 'Elden Ring Nightreign · Nightfarer Ledger',
+    about: 'About Melek', sounds: 'Desk sounds', bip: 'Botsitter · Bip', kitty: 'Hang On, Kitty!', night: 'Elden Ring Nightreign · Nightfarer Ledger',
     mac: (name) => `Animated wallpapers for Mac · ${name}`, ps5: 'Enter the PS5 · HDMI 2',
   },
   discover: 'Discover',
