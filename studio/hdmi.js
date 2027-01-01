@@ -31,15 +31,9 @@ function driveHDMI(normal,ar,flat,now){
  // The camera waits in front of the monitor until the console has answered, one way or the other.
  else if(s.moving&&!s.answer&&t>.6){t=.6;s.at=now-.6*s.duration}
  s.t=t;
- const k=phase(t,.155,.994),morph=phase(t,.635,.999);
- let camera=normal;
- if(!flat&&k>0){
-  const [eye,at,lens]=D.cams[0],x=view.x+view.px,z=view.z+view.pz;
-  const from=[x,eye[1]+view.zoom*3.44+.032*x*x,eye[2]+z];
-  const look=[x*.137,at[1],at[2]+z*.075];
-  const mix=(a,b)=>a.map((v,j)=>blend(v,b[j],k));
-  camera=matrix(mix(from,[-1.383,-4.849,2.89]),mix(look,[-1.91,.936,2.871]),blend(lens*(1+view.zoom*.07),46,k),ar)
- }
+ // The console stays inside the border of the monitor until the camera has reached it.
+ const k=phase(t,.155,.84),morph=phase(t,.84,.999);
+ const camera=!flat&&k>0?matrix(...toward(facing(D.planes[0],ar),k),ar):normal;
  const bounds=frm.getBoundingClientRect(),W=source.clientWidth,H=source.clientHeight;
  const dest=[[0,0],[W,0],[W,H],[0,H]];
  const points=D.planes[0].slice().reverse().map((pt,i)=>{
@@ -67,7 +61,7 @@ function driveHDMI(normal,ar,flat,now){
  }else if(t<=0){
   tv.replaceChildren();source.hidden=true;source.className='';signal=null;area.inert=false;
   if(!panel.open)$('.ps').focus({preventScroll:true});invalidate();stir();
-  if(here().v==='console')playConsole()
+  if(here().v==='console')playConsole();else if(here().v==='worlds')openWorlds(here())
  }
  return camera
 }
@@ -117,9 +111,9 @@ function startReceiver(s){
  }
 }
 function playConsole(){
- if(signal||!paintDriver)return;
+ if(signal||dive||!paintDriver)return;
  stopPreview();
- closeMenu();tip.hidden=true;active=-1;intro=0;pointers.clear();Object.assign(go,view);
+ closeMenu();tip.hidden=true;active=-1;intro=0;pointers.clear();go.px=go.pz=0;
  signal={moving:true,at:performance.now(),duration:reduced.matches?1:3220,quick:reduced.matches,t:0};
  source.hidden=false;source.className='';changeInput(1);
  tv.style.opacity='0';tv.style.transition='opacity .19s';tv.replaceChildren();
@@ -146,19 +140,19 @@ window.addEventListener('keydown',e=>{
  e.preventDefault();
  if(e.shiftKey||signal.moving||signal.answer!=='live')closeConsole();else signal.receiver?.focus({preventScroll:true})
 });
-// The screens of the desk live on their own: a short, silent extract on the left monitor, a screen saver on the MacBook.
-// One button stops them, and they also stop behind a window, in the PS5, in a hidden tab or out of sight.
+// The screens of the desk live on their own: a silent film on the left monitor, the wallpapers on the MacBook, a picture
+// that changes on the wall. One button stops them, and they also stop behind a window, in the PS5, in a hidden tab or out of sight.
 const store='studio:ecrans';
 let screensOn=(()=>{try{return localStorage.getItem(store)??(reduced.matches?'0':'1')}catch{return reduced.matches?'0':'1'}})()==='1';
 let inView=true,ticking=0,tickAt=0,lastTick=0,pace=16;
-const playing=()=>screensOn&&inView&&!document.hidden&&!panel.open&&!signal&&!!paintDriver&&!paintDriver.flat;
+const playing=()=>screensOn&&inView&&!document.hidden&&!panel.open&&!signal&&!dive&&!!paintDriver&&!paintDriver.flat;
 function tick(now){
- if(!playing()){ticking=0;return}
+ if(!playing()){ticking=0;laptop.rest();return}
  ticking=requestAnimationFrame(tick);
  // Thirty pictures a second, or fifteen on a computer that has trouble keeping up.
  pace+=(Math.min(now-lastTick,120)-pace)*.04;lastTick=now;
  const dt=now-tickAt;if(dt<(pace>27?64:31))return;
- tickAt=now;laptop.step(Math.min(dt,400));paintDriver.screen(2);reel?.draw?.();invalidate()
+ tickAt=now;laptop.step(Math.min(dt,400));paintDriver.screen(2);wall.step(Math.min(dt,400));reel?.draw?.();invalidate()
 }
 function stir(){
  if(!playing())return;
@@ -171,7 +165,7 @@ function nameScreens(){
 }
 $$('[data-screens]').forEach(b=>b.onclick=()=>{
  screensOn=!screensOn;try{localStorage.setItem(store,screensOn?'1':'0')}catch{}
- nameScreens();if(screensOn)stir();else stopPreview()
+ nameScreens();if(screensOn)stir();else{stopPreview();laptop.rest()}
 });
 nameScreens();
 let previewTimer=0,reel=null;
@@ -191,7 +185,7 @@ function cuePreview(i){
  if(!(hosted||loop?.startsWith('data:'))||!(loop||p.video.length)||navigator.connection?.saveData)return;
  previewTimer=setTimeout(async()=>{
   if(!playing())return;
-  const media=loop?null:p.video[({0:2,1:2,2:2,3:1,4:1,5:1,13:1,17:1,22:3,23:2,27:2})[i]??0];
+  const media=loop?null:p.video[({1:2,2:2,3:1,4:1,5:1,13:1,17:1,22:3,23:2,27:2})[i]??0];
   if(!loop&&!media)return;
   const token=photoToken,video=el('video'),r=reel={video,token};
   const title=loop&&p.over?await loadPic(at(p.over)).catch(()=>null):null;
@@ -199,6 +193,9 @@ function cuePreview(i){
   video.muted=true;video.playsInline=true;video.preload='auto';video.loop=!!loop;video.src=loop?at(loop):contentURL(media.url);
   video.onerror=()=>{if(reel===r)stopPreview()};
   try{
+   // The trailer waits behind its logo until enough of it is there to play to the end in one go.
+   if(i===0&&video.readyState<4)await new Promise(go=>{video.addEventListener('canplaythrough',go,{once:true});setTimeout(go,20000)});
+   if(reel!==r)return;
    await video.play();
    if(reel!==r)return;
    const art=r.art=el('canvas');art.width=1440;art.height=810;
@@ -227,8 +224,9 @@ function cuePreview(i){
     }else{
      c.fillStyle='#060718';c.fillRect(0,0,1440,810);
      c.drawImage(video,(1440-W)/2,(810-H)/2,W,H);
+     // Hang On, Kitty! keeps its title above the swing. The trailer of The Landlord needs none.
      if(title)c.drawImage(title,0,0,1440,810);
-     else{
+     else if(!loop){
       c.fillStyle=gradient(c,0,585,0,810,'#04051200','#040512f1');c.fillRect(0,585,1440,225);
       label(c,p.n,60,742,59,'#fff',555,-1.4);arrow(c,1320,692,45,'#fff')
      }
@@ -239,8 +237,8 @@ function cuePreview(i){
  },730)
 }
 panel.addEventListener('close',()=>{if(!panel.open)stir()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview();else stir()});
-new IntersectionObserver(([e])=>{inView=e.isIntersecting;if(inView)stir();else stopPreview()},{threshold:.05}).observe(frm);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPreview();laptop.rest()}else stir()});
+new IntersectionObserver(([e])=>{inView=e.isIntersecting;if(inView)stir();else{stopPreview();laptop.rest()}},{threshold:.05}).observe(frm);
 
 
 launchStudio()

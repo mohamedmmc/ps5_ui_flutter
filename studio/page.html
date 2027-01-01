@@ -11,6 +11,7 @@
 <style>@@look.css@@
 @@cinema.css@@
 @@hdmi.css@@
+@@worlds.css@@
 </style>
 </head>
 <body>
@@ -44,7 +45,7 @@
 </svg>
 <main id="studio">
  <div id="frame">
-  <canvas id="space" aria-label="Studio en 3D, MacBook Pro à gauche, PS5 à gauche, deux moniteurs, globe de Guess the Flag, logo The Landlord, tableau de Nightreign et borne TEMPORA à droite."></canvas>
+  <canvas id="space" aria-label="Studio en 3D : à gauche le travail, logo The Landlord, MacBook Pro, Botsitter et tableau de Workiversary ; au centre deux moniteurs ; à droite les jeux, globe de Guess the Flag, borne TEMPORA, PS5 et tableau de Hang On, Kitty!."></canvas>
   <div id="hot" aria-label="Objets interactifs"></div>
  </div>
  <div id="shade"></div>
@@ -101,16 +102,32 @@
  <button id="desk" title="Retour au studio" aria-label="Retour au studio"><svg class="left"><use href="#arr"/></svg><span>Studio</span></button>
  <div id="wayBack" role="status">Retour au studio<span> · Maj + Échap</span></div>
 </div>
+<div id="worlds" role="region" aria-label="Fonds animés pour Mac" hidden>
+ <div id="wDark"></div>
+ <div id="wFilm"></div>
+ <div id="wShade"></div>
+ <div id="wUi">
+  <button type="button" id="wLeave" class="outline"><svg class="left"><use href="#arr"/></svg>Studio</button>
+  <div id="wClock" aria-hidden="true"><span id="wDay"></span><b id="wTime"><canvas id="wGlass"></canvas><span id="wHour"></span></b></div>
+  <button type="button" id="wPrev" class="icon step" aria-label="Fond précédent"><svg class="left"><use href="#chevron"/></svg></button>
+  <button type="button" id="wNext" class="icon step" aria-label="Fond suivant"><svg><use href="#chevron"/></svg></button>
+  <section id="wInfo"><p class="label">Fond animé pour Mac <span id="wCount"></span></p><h2 id="wName" tabindex="-1"></h2><p id="wText"></p><p id="wNote"></p><button type="button" id="wGet" class="primary"></button></section>
+  <div id="wNav"><button type="button" id="wStill" class="icon"></button><div id="wRail" role="group" aria-label="Choisir un fond"></div></div>
+  <p id="wSaid" role="status"></p>
+ </div>
+ <aside id="wHow" role="dialog" aria-labelledby="wHowTitle" hidden><div id="wHowIn"></div><button type="button" id="wHowClose" class="icon" aria-label="Fermer"><svg><use href="#x"/></svg></button></aside>
+</div>
 <script>
 'use strict';
 const D=@@asset@@;
+@@shared.js@@
 @@renderer.js@@
 @@route.js@@
 @@site.js@@
 @@lens.js@@
 @@beat.js@@
 @@cinema.js@@
-@@savers.js@@
+@@worlds.js@@
 @@hdmi.js@@
 </script>
 </body></html>

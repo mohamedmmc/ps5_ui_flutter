@@ -1,6 +1,5 @@
 const fs=require('fs'),{createCanvas,loadImage,GlobalFonts}=require('/Users/macbook/Desktop/The-Landlord-Manager/node_modules/@napi-rs/canvas');
 process.chdir(__dirname);const root='../';
-const D=JSON.parse(fs.readFileSync('dist/assets.json'));
 GlobalFonts.registerFromPath(root+'node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2','Outfit');
 GlobalFonts.registerFromPath('/Users/macbook/Desktop/oiiai/public/fonts/bangers.woff2','Bangers');
 const screen=(w=1440,h=810)=>createCanvas(w,h).getContext('2d');
@@ -43,12 +42,4 @@ function save(c,i){fs.writeFileSync('glass'+i+'.jpg',c.canvas.toBuffer('image/jp
  rect(c,632,428,26,26,14,'#ffac77');
  text(c,'Développeur full-stack & game dev',81,552,49,'#ffeadd',1.3);
  act(c,611,'À propos',321,'#ffddbc');save(c,1);
- c=screen(1120,698);let sky=await loadImage('gold.jpg');c.drawImage(sky,-55,0,1347,698);fade(c,220,0,861,773,'#250c58d5','#17032970','#090825bb');
- rect(c,0,0,1120,61,0,'#170c31af');text(c,'MMC    /    Studio',36,41,30,'#fff7ff',1);text(c,'MacBook Pro',900,41,30);
- c.textAlign='center';text(c,'Mes projets',560,231,102,'#fffbfc',6,'Outfit',-4);
- for(const [j,id] of [24,22,27,0,13,18,26,14,15,28].entries()){
-  const img=await loadImage(Buffer.from(D.items[id].icon.split(',')[1],'base64')),x=153+170*(j%5),y=306+Math.floor(j/5)*160;
-  c.save();c.beginPath();c.roundRect(x,y,129,129,31);c.clip();c.drawImage(img,x,y,129,129);c.restore()
- }
- rect(c,517,638,58,9,5,'#fff');rect(c,588,638,14,9,5,'#ffffff80');save(c,2);
 })()

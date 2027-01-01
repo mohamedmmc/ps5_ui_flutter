@@ -12,7 +12,7 @@ def console():
  size=Vector(max(v[j] for v in bounds)-min(v[j] for v in bounds) for j in range(3))
  factor=Vector((.104,.26,.39))*6.125
  dims=Matrix.Diagonal([factor[j]/size[j] for j in range(3)]+[1])
- p=group('PS5 • Unconid',(-5.123,.384,.007),-.007)
+ p=group('PS5 • Unconid',(4.98,.3,.007),-.12)
  p['Source']='https://sketchfab.com/3d-models/playstation-5-8d8b7fcfe5bb4278984fea6a386f09d6'
  p['Licence']='Unconid · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · Édition standard, proportions et éclairage adaptés.'
  low=min((o.matrix_world@Vector(a)).z for o in active for a in o.bound_box)
@@ -29,12 +29,12 @@ def console():
   if ma.users==0 and ma.name in ('PS5_Digital','Mat.2','ps5_light'):b.data.materials.remove(ma)
  for im in list(b.data.images):
   if im.users==0 and im.source=='FILE':b.data.images.remove(im)
- lamp((-5.55,-1.04,2.291),'9bcaff',33,.85)
+ lamp((5.6,-1.04,2.291),'9bcaff',33,.85)
 def landlord():
- p=group('The Landlord',(3.038,-.621,.011),-.27);p.scale=(.91,)*3
+ p=group('The Landlord',(-4.79,-.56,.011),.22);p.scale=(.87,)*3
  box(p,(0,0,.101),(1.457,.533,.199),black,.064)
  box(p,(0,0,.215),(1.37,.467,.033),metal,.012)
- txt(p,'THE LANDLORD',(0,-.271,.099),1.043,glowing('c6fdf7',1.7))
+ txt(p,'THE LANDLORD',(0,-.271,.099),1,glowing('c6fdf7',1.7))
  m=mat('1fcf9d',.32,.24,.57)
  pts=[(-.174,.279),(-.588,.279),(-.588,.875),(-.03,1.286),(.534,.875),(.534,.279),(.045,.279),(.045,.875),(.612,1.298)]
  for a,q in zip(pts,pts[1:]):
@@ -42,7 +42,7 @@ def landlord():
  for x,z in pts:cyl(p,(x,0,z),.0445,.169,m,'y',edge=.009,n=18)
  box(p,(.289,.025,.624),(.522,.065,.687),mat('1a4651',.36,.19),.029)
  cyl(p,(.414,-.056,.586),.04,.08,glowing('e7fff0',2),'y',edge=.01)
- lamp((3.09,-1.08,.925),'2fffea',3,.4)
+ lamp((-4.7,-1.02,.925),'2fffea',3,.4)
 def skin(name,v,f,uvs,file,light,rough,base,p):
  """A curved surface with a picture on it."""
  mesh=geo(name,v,f)
@@ -57,7 +57,7 @@ def skin(name,v,f,uvs,file,light,rough,base,p):
 def base_path(file):return base/(file+'.jpg')
 def globe():
  # Guess the Flag: the Earth on its stand, with the yellow flag of the game planted on it. Tunis faces the room.
- p=group('Guess the Flag',(-1.18,.05,.018),.06);R=.415;up=.575
+ p=group('Guess the Flag',(1.36,.03,.018),.02);R=.415;up=.575
  brass=mat('d9a24c',.82,.24)
  cyl(p,(0,0,.035),.3,.07,mat('54301f',.1,.3),edge=.022,n=48);cyl(p,(0,0,.078),.255,.018,brass,edge=.006,n=48)
  cyl(p,(0,0,.115),.05,.09,brass,edge=.012)

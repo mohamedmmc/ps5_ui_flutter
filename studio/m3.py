@@ -3,24 +3,27 @@ base=Path(__file__).resolve().parent
 src=(base/'room.py').read_text()
 def chunk(a,z):return src[src.index(a):src.index(z,src.index(a))]
 exec(src[:src.index('def desk():')].replace("str(root/(file+'.jpg'))","str(root/(file+'.jpg') if (root/(file+'.jpg')).exists() else root.parent/'studio'/(file+'.jpg'))").replace('segments=24,ring_count=12','segments=18,ring_count=10').replace('width,steps=4','width,steps=3'))
-src=src.replace('1.574,glowing','1.093,glowing').replace('1.323,glowing','.681,glowing').replace('.332,\'fb9671\'','.238,\'fb9671\'')
-exec(chunk('def robot','robot(-.119')+chunk('def plant','plant(None')+chunk('def cans():','\ncans()').replace("(3.88,.32,.023),-.34)","(4.88,.47,.023),-.43);p.scale=(.702,)*3")+chr(10)+chunk('def house():','\nhouse()').replace('(-2.789,-1.141,.005),.227);p.scale=(.95,.95,.95)','(-4.757,-.183,.005),.34);p.scale=(.442,)*3'))
+src=src.replace('1.574,glowing','.883,glowing').replace('1.323,glowing','.681,glowing').replace('.332,\'fb9671\'','.189,\'fb9671\'')
+exec(chunk('def robot','robot(-.119')+chunk('def plant','plant(None')+chunk('def cans():','\ncans()').replace("(3.88,.32,.023),-.34)","(3.13,-.27,.023),-.17);p.scale=(.565,)*3")+chr(10)+chunk('def house():','\nhouse()').replace('(-2.789,-1.141,.005),.227);p.scale=(.95,.95,.95)','(-4.757,-.183,.005),.34);p.scale=(.442,)*3'))
 coal=mat('20202c',.62,.31);titan=mat('767480',.7,.36);graph=mat('42434b',.52,.29);brick=mat('b83030',.31,.4);signal=glowing('68ffd6',2)
 def beam(p,a,b,w,h,m,bev=.02):
  v=Vector(b)-Vector(a);o=box(p,(Vector(a)+Vector(b))/2,(w,h,v.length),m,bev)
  o.rotation_euler=v.to_track_quat('Z','Y').to_euler();return o
-def framed_print(x,z,name,file,trim,led):
- w=2.098;h=w*9/16
- p=group(name,(x,2.227,z),.085 if x<0 else -.085)
- box(p,(0,0,0),(w+.183,.153,h+.183),mat('181421',.51,.26),.035)
- box(p,(0,-.077,0),(w+.092,.021,h+.092),mat(trim,.67,.24),.009)
- box(p,(0,-.092,0),(w+.064,.015,h+.064),black,.006)
- image(p,(0,-.103,0),w,h,file,.95 if x<0 else 1.5)
+def framed_print(x,name,file,slot):
+ """A framed picture standing on its ledge: the frame holds the mat, the mat holds the picture, each set back from the other."""
+ w,h=1.36,1.02;W,H=w+.25,h+.25
+ p=group(name,(x,2.322,2.757),.05 if x<0 else -.05);p.rotation_euler.x=-.085
+ q=group(name+' cadre',(0,0,H/2),0,p)
+ oak=mat('3a211c',.05,.42);inner=mat('c08a4c',.75,.3)
+ box(q,(0,.012,0),(W-.04,.03,H-.04),mat('efe7da',0,.93),0)
  for side in (-1,1):
-  box(p,(side*(w/2+.07),-.08,0),(.017,.016,h+.146),coal,.007)
-  box(p,(0,-.08,side*(h/2+.07)),(w+.14,.016,.017),coal,.006)
-  box(p,(side*.66,-.004,-.723),(.118,.221,.204),coal,.008)
- lamp((x,1.905,z-.609),led,4,.55)
+  box(q,(side*(W/2-.028),-.012,0),(.056,.088,H),oak,.01);box(q,(0,-.012,side*(H/2-.028)),(W,.088,.056),oak,.01)
+  box(q,(side*(w/2+.006),-.006,0),(.012,.014,h+.024),inner,.003);box(q,(0,-.006,side*(h/2+.006)),(w+.024,.014,.012),inner,.003)
+ o=image(q,(0,-.009,0),w,h,file,.42);o.name='display'+str(slot)
+ # A small brass lamp above each picture.
+ box(q,(0,-.03,H/2+.07),(.05,.05,.12),inner,.012);wire(q,[(0,-.03,H/2+.12),(0,-.12,H/2+.17),(0,-.23,H/2+.13)],.014,inner)
+ cyl(q,(0,-.245,H/2+.115),.036,.62,inner,'x',edge=.01);box(q,(0,-.245,H/2+.082),(.56,.03,.012),glowing('ffd9a3',5),.004)
+ lamp((x,1.92,4.14),'ffc88e',11,.3,(x,2.36,3.35))
 def environment():
  box(None,(0,.065,-.14),(18,5.9,.28),wood,.071)
  box(None,(0,.08,-1.675),(16,.26,3.2),'272540',.018)
@@ -41,20 +44,19 @@ def environment():
  for z in [1.38,6.56]:box(None,(0,2.292,z),(9.86,.61,.176),wood,.036)
  for x in (-4.5,4.49):
   for i in range(3):
-   box(None,(x+i*.12-.12,2.191,3.67),(.203,.44,4.6),'453551',.1)
+   box(None,(x+i*.12-.12,2.191,4.67),(.203,.44,6.6),'453551',.1)
  for x in (-5.84,5.84):
-  box(None,(x,2.086,2.68),(2.344,.956,.112),wood,.033)
-  box(None,(x,1.614,2.611),(2.207,.055,.047),sunny,.009)
- framed_print(-5.808,3.556,'Hang On, Kitty!','kittyprint','f8ac60','ff7720')
- framed_print(5.808,3.556,'Nightfarer Ledger','nightprint','c6b886','668aff')
+  box(None,(x*1.018,2.33,2.712),(1.76,.47,.082),wood,.02)
+  box(None,(x*1.018,2.125,2.656),(1.62,.03,.03),sunny,.009)
+ framed_print(-5.945,'Workiversary','frame-work',3)
+ framed_print(5.945,'Hang On, Kitty! • Nightreign','frame-kitty',4)
  box(None,(0,-.844,.033),(4.141,2.53,.066),mat('122036',.19,.62),.031)
  box(None,(0,-.844,.065),(4.095,2.482,.024),mat('1e2238',.07,.67),.011)
  # glow strip at the back of the desk
  box(None,(0,2.113,.039),(11,.04,.068),glowing('ff6036',2.13),.016)
 environment()
-task2=sys.argv[-1]=="pack"
 def screen(p,xyz,w,h,slot):
- o=image(p,xyz,w,h,('glass'+str(slot)) if task2 else ('glass'+str(slot)),1.03)
+ o=image(p,xyz,w,h,('glass-landlord','glass1','glass-veille')[slot],1.03)
  o.name='display'+str(slot)
 def monitors():
  p=group('Double support',(0,.769,.001))
@@ -65,11 +67,14 @@ def monitors():
  box(p,(0,.057,.588),(.11,.057,.311),brick,.028);box(p,(0,.023,.59),(.072,.03,.25),black,.015)
  box(p,(0,.55,2.33),(4.617,.199,.207),dark,.051)
  for sign in (-1,1):
-  k=group('Écran',(1.919*sign,1.032,2.837),-.091*sign)
+  k=group('Écran',(2.018*sign,1.032,2.905),-.091*sign);k.scale=(1.05,)*3
   box(k,(0,0,0),(3.841,.152,2.24),graph,.044)
   box(k,(0,-.056,.019),(3.837,.073,2.171),black,.035)
+  # A true border all around: the picture stops well before the edge, and sits a hair below it.
+  for side in (-1,1):box(k,(side*1.873,-.094,.04),(.07,.018,2.13),black,.006)
+  box(k,(0,-.094,1.083),(3.81,.018,.046),black,.006)
   box(k,(0,-.092,-1.063),(3.8,.042,.109),coal,.011)
-  screen(k,(0,-.096,.034),3.761,2.103,0 if sign<0 else 1)
+  screen(k,(0,-.0945,.034),3.666,2.062,0 if sign<0 else 1)
   for j in range(4):orb(k,(1.482+.077*j,-.114,-1.066),.009,'8b8991')
   orb(k,(1.812,-.119,-1.066),.012,signal)
   wire(p,[(sign*1.682,.431,2.117),(sign*.279,.568,2.11),(sign*.22,.568,.17),(sign*.357,1.57,.048)],.026,black)
@@ -85,7 +90,7 @@ def monitors():
   box(q,(sign*.528,0,.503),(.061,.143,.21),metal,.02)
 monitors()
 def mac():
- p=group('MacBook Pro M3',(-2.775,-1.262,.051),.31)
+ p=group('MacBook Pro M3',(-2.62,-1.2,.051),.25)
  box(p,(0,0,.033),(2.217,1.492,.088),titan,.044)
  box(p,(0,0,.069),(2.215,1.491,.039),graph,.019)
  box(p,(0,-.746,.065),(.454,.026,.023),dark,.011)
@@ -101,7 +106,7 @@ def mac():
  q=group('Retina',(0,.708,.085),0,p);q.rotation_euler.x=-.206
  box(q,(0,0,.721),(2.223,.052,1.451),titan,.026)
  box(q,(0,-.011,.721),(2.197,.044,1.422),black,.022)
- screen(q,(0,-.037,.738),2.135,1.33,2)
+ screen(q,(0,-.037,.729),2.102,1.31,2)
  box(q,(0,-.049,1.379),(.244,.026,.072),black,.01)
  cyl(q,(0,-.063,1.385),.014,.008,graph,'y',edge=.002)
  for i in range(2):
@@ -109,9 +114,9 @@ def mac():
 mac()
 exec("def kbd():\n"+chunk(" k=group('clavier'","\nmonitor()").replace("(-.22,-1.13,.086),-.07","(-.209,-1.368,.081),.013").replace("'e7d2b5'","'363343'").replace("'76669b'","'424052'").replace("'fff3c4'","'262639'").replace("1.54,-1.09","1.478,-1.31").replace("1.54,-.936","1.48,-1.147").replace("(1.54,-.75","(1.49,-.95"))
 kbd()
-robot(1.663,-.242,.106,.677,-.235)
+robot(-1.03,-.1,.106,.711,.2)
 cans()
-exec(chunk('def clutter():',' for i,matl').replace("2.51,-1.39","4.31,-1.618"))
+exec(chunk('def clutter():',' for i,matl').replace("2.51,-1.39","3.7,-1.58"))
 clutter()
 exec((base/'pieces.py').read_text())
 # Sky-lit workroom
@@ -122,13 +127,13 @@ lamp((-4.72,-1.93,3.11),'6592ff',126,3.7,(-3,0,.43))
 lamp((.1,1.811,1.6),'576aff',42,.77)
 lamp((-.985,.31,1.41),'655aff',21,.72)
 lamp((1.617,.19,1.61),'46abff',25,.72)
-lamp((3.651,-.92,1.394),'ff7036',18,.73)
+lamp((2.2,-.92,1.394),'ff7036',16,.73)
 lamp((-4.23,.135,2.521),'ff922e',8,.513)
-lamp((-4.527,-.83,.494),'00bbff',1,.27)
+lamp((4.3,-.83,.494),'00bbff',1,.27)
 lamp((-.132,.01,.463),'ff5538',5,.23)
 for x in (-5.6,5.6):lamp((x,1.551,2.314),'ffb363',12,.43)
 cam=b.data.cameras.new('Caméra');s.camera=obj('Caméra',cam,(0,-11,4))
-views=[((0,-13.98,3.91),(0,.2,1.904),40),((-3.2,-13.13,3.81),(-.46,0,1.85),36),((3.2,-13.13,3.81),(.46,0,1.85),36),((.4,-12.08,6.31),(0,0,1.59),34)]
+views=[((0,-13.98,3.91),(0,.2,1.99),42),((-3.2,-13.13,3.81),(-.46,0,1.85),36),((3.2,-13.13,3.81),(.46,0,1.85),36),((.4,-12.08,6.31),(0,0,1.59),34)]
 def position(i):
  loc,target,lens=views[i];s.camera.location=loc
  s.camera.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
@@ -141,7 +146,7 @@ task=sys.argv[-1]
 if task=='test':render(0,1280,5,'draft',1.777)
 elif task=='globe':
  s.render.use_border=s.render.use_crop_to_border=True
- s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=.32,.56,.22,.53
+ s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=.5,.72,.2,.55
  render(0,2496,13,'draft',1.51)
 elif task=='full':
  for i in range(4):render(i,2496 if i==0 else 1232,13 if i==0 else 6,'beauty'+str(i),1.51)
@@ -155,7 +160,8 @@ if task in ('pack','mesh'):
   if not me or not len(me.vertices):continue
   me.calc_loop_triangles()
   tag=0
-  if o.name.startswith('display'):tag=1+int(o.name[-1])
+  # 1 to 3: the two monitors and the MacBook. 8 and 9: the pictures on the wall.
+  if o.name.startswith('display'):tag=(1,2,3,8,9)[int(o.name[-1])]
   if o.name=='gold':tag=4
   if o.parent and o.parent.name=='Bip':
    tag=5 if o.location.y<-.4 else 6
@@ -167,7 +173,7 @@ if task in ('pack','mesh'):
   start=count
   for k,v in enumerate(me.vertices):
    p=obj2.matrix_world@v.co
-   R,G,B=color if tag not in (1,2,3) else [(0,0,0),(255,0,0),(255,255,0),(0,255,0)][k]
+   R,G,B=color if tag not in (1,2,3,8,9) else [(0,0,0),(255,0,0),(255,255,0),(0,255,0)][k]
    verts.extend(struct.pack('<hhhBBBB',*[round(x*2500) for x in p],R,G,B,tag));count+=1
   for t in me.loop_triangles:indices.extend(struct.pack('<III',*[start+i for i in t.vertices]))
   obj2.to_mesh_clear()

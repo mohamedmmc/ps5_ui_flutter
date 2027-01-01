@@ -1,0 +1,89 @@
+/* ---------- The wallpapers of the MacBook, in the whole window */
+#worlds{position:fixed;inset:0;z-index:10;overflow:hidden;isolation:isolate;touch-action:pan-y}
+#wDark,#wShade{position:absolute;inset:0;pointer-events:none}
+#wDark{background:#03040c;opacity:0}
+#wFilm{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background-color:#05060d;will-change:transform}
+/* The names of the engine of « Médias » (src/scripts/media/worlds.ts): its videos, and the canvas of its switches */
+#wFilm{background-size:cover;background-position:center}
+.mw-vid,.mw-gl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0}
+.mw-vid.on,.mw-gl.on{opacity:1}.mw-vid.top{z-index:1;transition:opacity .65s ease}.mw-gl{z-index:2}
+.backstage{position:fixed;inset:0;overflow:hidden;visibility:hidden;pointer-events:none;contain:strict}
+.backstage canvas{position:absolute;left:0;top:0;width:640px;height:401px}
+#wShade{opacity:0;transition:opacity .5s;background:linear-gradient(180deg,#02030a8c,transparent 34%,transparent 52%,#02030ad9),radial-gradient(ellipse 62% 62% at 0 100%,#02030ab8,transparent)}
+#wUi{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;gap:18px 32px;padding:max(22px,env(safe-area-inset-top)) var(--pad) max(30px,env(safe-area-inset-bottom))}
+.there :is(#wUi,#wShade){opacity:1;visibility:visible}
+#wUi>*{transition:opacity .6s}
+.idle{cursor:none}.idle #wUi>*:not(#wClock){opacity:0}.idle #wShade{opacity:.55}
+#wLeave{justify-self:start;min-height:44px;background:#0b0c1aa8}
+#wNav{grid-column:2;grid-row:3;align-self:end;display:grid;gap:13px;justify-items:end}
+#wStill{width:44px;height:44px;background:#0b0c1aa8;border:1px solid #ffffff4a;backdrop-filter:blur(16px)}
+#wClock{position:absolute;left:50%;top:max(20px,3.6vh);transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 24px #0006;white-space:nowrap}
+#wDay{display:block;font-size:clamp(15px,1.5vw,22px);font-weight:520}
+#wTime{--h:clamp(84px,min(13vw,22vh),220px);display:block;position:relative;width:calc(var(--h)*3.1);height:var(--h);margin:-2px auto 0}
+#wTime canvas{position:absolute;inset:0;width:100%;height:100%;display:none}
+.glass #wTime canvas{display:block}.glass #wHour{visibility:hidden}
+#wHour{display:block;font-size:calc(var(--h)*.82);line-height:var(--h);font-weight:640;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#ffffffd6}
+#wInfo{grid-column:1;grid-row:3;align-self:end;display:grid;justify-items:start;gap:9px;max-width:590px}
+#wInfo,#wInfo>*{transition:opacity .4s,transform .5s,filter .4s}.turning #wInfo>:not(#wGet){opacity:0;transform:translateY(12px);filter:blur(5px)}
+#wCount{margin-left:9px;color:#ffffffa8;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+#wInfo .label,#wHow .label{font-size:12px;font-weight:560;letter-spacing:.14em;color:var(--peach);text-transform:uppercase}
+#worlds :is(h2,p){margin:0}
+#worlds :is(p,li,summary){user-select:text;-webkit-user-select:text}
+#wName{font-size:clamp(38px,4.6vw,78px);font-weight:600;letter-spacing:-.045em;line-height:1;outline:none}
+#wText{font-size:16px;line-height:1.48;color:#eeedf5;text-wrap:pretty;text-shadow:0 1px 10px #000a}
+#wNote{font-size:13px;color:#c9c8d8}#wNote:empty{display:none}
+#wGet{margin-top:9px;min-height:50px;padding:0 20px;font-size:16px;font-weight:580}
+#wGet small{font-size:14px;font-weight:450;opacity:.75;margin-left:2px}
+#wRail{display:flex;gap:12px}
+#wRail button{position:relative;display:block;width:clamp(112px,10.2vw,180px);aspect-ratio:1.6;padding:0;border-radius:15px;overflow:hidden;background:#0b0d14;opacity:.66;transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+#wRail img{width:100%;height:100%;object-fit:cover;display:block}
+#wRail button:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#000a,transparent 62%)}
+.nm{position:absolute;z-index:1;left:11px;right:8px;bottom:10px;text-align:left;font-size:13px;font-weight:540;white-space:nowrap;text-shadow:0 1px 9px #000c}
+.bar{position:absolute;z-index:1;left:0;bottom:0;width:100%;height:3px;background:#fff;transform-origin:left;transform:scaleX(var(--pos,0));opacity:0;transition:opacity .3s}
+#wRail button:hover{opacity:1}
+#wRail [aria-current=true]{opacity:1;transform:translateY(-6px);box-shadow:0 0 0 2.5px #fff,0 18px 40px #0009}
+#wRail [aria-current=true] .bar{opacity:1}
+.auto #wRail [aria-current=true] .bar{animation:fill 12s linear forwards}.held #wRail .bar{animation-play-state:paused!important}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.step{position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;background:#0b0c1a80;border:1px solid #ffffff3d;backdrop-filter:blur(14px)}
+#wPrev{left:calc(var(--pad)*.45)}#wNext{right:calc(var(--pad)*.45)}
+#wSaid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.how #wUi{opacity:.25}
+#wHow{position:absolute;right:0;top:0;bottom:0;width:min(520px,100%);background:#11121df2;border-left:1px solid var(--line);backdrop-filter:blur(26px);box-shadow:-20px 0 70px #0008;animation:aside .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes aside{from{transform:translateX(40px);opacity:0}}
+#wHowIn{height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:34px 34px 40px;display:grid;gap:16px;align-content:start}
+#wHow h2{font-size:clamp(27px,3vw,38px);font-weight:560;letter-spacing:-.04em;line-height:1.06;outline:none;padding-right:44px}
+#wHow p{font-size:16px;line-height:1.5;color:#d9d8e4}
+#wHow .said{color:#fff}
+#wHow .needs{display:flex;flex-wrap:wrap;gap:7px;list-style:none;margin:0;padding:0}
+#wHow .needs li{font-size:13px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:#ffffff0a}
+#wHow .row>*{min-height:48px}
+#wHow ol{margin:4px 0 0;padding:0;list-style:none;counter-reset:n;display:grid;gap:15px}
+#wHow ol li{counter-increment:n;position:relative;padding-left:43px;min-height:30px;display:grid;gap:3px}
+#wHow ol li:before{content:counter(n);position:absolute;left:0;top:-3px;width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#ffe4cd;color:#1c1620;font-weight:620;font-size:14px;font-variant-numeric:tabular-nums}
+#wHow li b{font-weight:560;font-size:16px}#wHow li span{font-size:15px;line-height:1.42;color:#c9c8d8}
+.keys{display:flex;gap:5px;padding-top:4px}
+.keys kbd{font:560 13px Outfit,sans-serif;padding:4px 9px;border-radius:7px;background:#ffffff17;border:1px solid #ffffff2b;border-bottom-width:2px;color:#fff}
+#wHow details{border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+#wHow summary{cursor:pointer;font-weight:540;padding:4px 0}
+#wHow details ul{margin:8px 0 0;padding-left:19px;display:grid;gap:8px;line-height:1.45;color:#c9c8d8}
+#wHow .credit{font-size:13px;color:#b9b8c9}#wHow .credit a{display:inline;color:#ffd0b0;text-decoration:underline;text-underline-offset:2px}
+#wHowClose{position:absolute;right:22px;top:24px;background:#22222ce6;border:1px solid var(--line)}
+@media(max-height:620px) and (min-width:700px){
+ #wText{display:none}#wTime{--h:clamp(56px,20vh,110px)}#wUi{padding-block:14px 16px}#wRail button{width:96px}.nm{font-size:11px;left:8px;bottom:8px}#wName{font-size:clamp(30px,8vh,46px)}
+}
+@media(max-width:900px) and (min-height:621px),(max-width:699px){
+ #wUi{grid-template-columns:minmax(0,1fr) auto;--pad:18px;gap:14px}
+ #wInfo{grid-column:1/-1;grid-row:3}#wNav{grid-column:1/-1;grid-row:4;justify-self:stretch;justify-items:stretch;gap:0}#wStill{position:absolute;right:var(--pad);top:max(22px,env(safe-area-inset-top))}
+ #wUi{grid-template-rows:auto 1fr auto auto}
+ #wRail{gap:9px}#wRail button{flex:1 1 0;min-width:0;width:auto;border-radius:12px}#wRail [aria-current=true]{transform:translateY(-3px)}
+ .nm{font-size:clamp(8.5px,2.7vw,14px);letter-spacing:-.02em;left:6px;right:2px;bottom:8px}
+ #wClock{top:calc(max(22px,env(safe-area-inset-top)) + 58px)}#wTime{--h:clamp(84px,25vw,150px)}
+ #wText{font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .step{display:none}#wGet{justify-self:stretch}
+ #wHow{top:auto;width:100%;height:min(88svh,820px);border-left:0;border-top:1px solid var(--line);border-radius:26px 26px 0 0;overflow:hidden}
+ #wHowIn{padding:26px 20px max(30px,env(safe-area-inset-bottom))}#wHowClose{right:15px;top:17px}
+ @keyframes aside{from{transform:translateY(60px);opacity:0}}
+}
+@media(max-height:480px){#wDay{display:none}#wClock{top:8px}#wTime{--h:62px}#wNote{display:none}.step{display:none}}
+@media(prefers-reduced-motion:reduce){#wInfo>*,#wRail button,#wUi,#wUi>*,#wShade{transition:none}#wHow{animation:none}}

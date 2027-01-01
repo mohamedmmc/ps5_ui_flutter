@@ -33,7 +33,7 @@ in vec3 color;
 flat in int kind;
 out vec4 outColor;
 uniform mat4 pose[4];
-uniform sampler2D tex0,tex1,tex2,tex3,z0,z1,z2,z3,display0,display1,display2;
+uniform sampler2D tex0,tex1,tex2,tex3,z0,z1,z2,z3,display0,display1,display2,display3,display4;
 uniform float uTime;
 uniform float motion;
 uniform float hoverID;
@@ -60,6 +60,13 @@ void main(){
   c+=.023*smoothstep(.2,.81,uv.y-uv.x*.55);
   c+=.016*pow(1.-uv.y,9.);
   if(abs(hoverID-float(kind))<.1)c+=.037;
+  // The pictures on the wall are paper: no light of their own, the brass lamp above them, a little shade from the frame.
+ }else if(kind>7){
+  vec2 uv=color.xy;
+  c=kind==8?texture(display3,uv).rgb:texture(display4,uv).rgb;
+  vec2 edge=smoothstep(vec2(0.),vec2(.018,.03),uv)*smoothstep(vec2(0.),vec2(.018,.05),1.-uv);
+  c=(c*.9+.025)*mix(vec3(.74,.69,.76),vec3(1.17,1.06,.92),smoothstep(-.1,1.,uv.y-.5*abs(uv.x-.5)))*(.55+.45*edge.x*edge.y);
+  if(abs(hoverID-float(kind+4))<.1)c+=.05;
  }else{
   vec4 a=look(tex0,z0,pose[0]);
   c=a.rgb;
@@ -138,7 +145,7 @@ async function setupGL(scene,canv,photos,screens) {
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  gl.useProgram(shader);gl.uniformMatrix4fv(loc('pose[0]'),false,new Float32Array(ref.flatMap(m=>Array.from(m))));
  screens.forEach((s,i)=>{tex(8+i);fill(8+i,s)});
- ['tex0','tex1','tex2','tex3','z0','z1','z2','z3','display0','display1','display2'].forEach((name,i)=>gl.uniform1i(loc(name),i));
+ ['tex0','tex1','tex2','tex3','z0','z1','z2','z3','display0','display1','display2','display3','display4'].forEach((name,i)=>gl.uniform1i(loc(name),i));
  gl.clearColor(.041,.034,.063,1);
  const motion=loc('motion'),vp=loc('vp'),time=loc('uTime'),hover=loc('hoverID'),calm=loc('calm');
  return {screen:i=>fill(8+i,screens[i]),paint(m,t,active,reduce){
@@ -151,7 +158,7 @@ function flatView(data,canv,photo,screens){
  function render(m){
   const w=canv.width,h=canv.height,ratio=photo.width/photo.height;
   ctx.drawImage(photo,0,(h-w/ratio)/2,w,w/ratio);
-  for(let i=0;i<3;i++){
+  for(let i=0;i<data.planes.length;i++){
    const [d,c,b,a]=data.planes[i].map(p=>project(m,p)).map(([x,y])=>[x*w,y*h]);
    const pic=screens[i];
    ctx.save();

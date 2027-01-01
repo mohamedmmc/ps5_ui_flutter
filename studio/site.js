@@ -1,18 +1,23 @@
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s)),el=tag=>document.createElement(tag);
 const icon=(name,cls='')=>'<svg aria-hidden="true" class="'+cls+'"><use href="#'+name+'"/></svg>';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const initial=[24,22,27,0,13,18,26,14,15,28,8,19,20,21,16,17,1,2,3,4,5,12,11,9,10,7,6,23,25],featured=[24,22,27];
+const initial=[0,24,22,27,13,18,26,14,15,28,8,19,20,21,16,17,1,2,3,4,5,12,11,9,10,7,6,23,25],featured=[0,24,22];
 // A picture is inside the page (data:), beside it (media/) or in the site.
 const at=url=>/^(data:|media\/)/.test(url)?url:contentURL(url);
 const picture=(shot,size)=>shot.url||at(shot[size]);
 
 const frm=$('#frame'),area=$('#studio'),panel=$('#panel'),body=$('#inside'),tip=$('#bubble');
 const reduced=window.matchMedia('(prefers-reduced-motion:reduce)'),upright=window.matchMedia('(max-aspect-ratio:11/10)'),coarse=window.matchMedia('(pointer:coarse)');
-const screens=[el('canvas'),el('canvas'),el('canvas')];
-screens.forEach((c,i)=>{c.width=i===2?1120:1440;c.height=i===2?698:810});
-let chosen=24,filter=0,query='',sound=false,context,artist,clock=0;
+// The two monitors, the MacBook, and the two pictures on the wall.
+const screens=[[1440,810],[1440,810],[1120,698],[1040,780],[1040,780]].map(([w,h])=>Object.assign(el('canvas'),{width:w,height:h}));
+let chosen=0,filter=0,query='',sound=false,context,artist,clock=0;
 let canvas=$('#space'),paintDriver,shots,icons=[],photos=[],photoToken=0;
-const loadPic=async src=>{const i=new Image();i.src=src;await i.decode();return i};
+// A browser does not decode the pictures of a tab that it does not show: once the file is there, this does not wait for it.
+const loadPic=async src=>{
+ const i=new Image();i.src=src;
+ const there=new Promise((ok,no)=>{i.onload=()=>setTimeout(ok,400);i.onerror=()=>no(new Error('Image absente : '+src.slice(0,90)))});
+ await Promise.race([i.decode(),there]);return i
+};
 const face=new FontFace('Outfit','url('+at(D.fonts)+')',{weight:'100 900',display:'swap'});document.fonts.add(face);
 function round(c,x,y,w,h,r,fill,stroke,sw=1){
  c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}
@@ -37,7 +42,7 @@ function drawProject(index,imgs){
  const button=(x,y,w,bg='#fff9ed')=>{
   round(c,x,y,w,104,55,bg);label(c,'Découvrir',x+45,y+68,47,'#151325',570,-.7);arrow(c,x+w-77,y+37,32,'#151325')
  };
- if(index===24||index===22){
+ if([0,22,24].includes(index)){
   fit(c,main,0,0,1440,810);
  }else if(index===27){
   fit(c,main,0,0,1440,810);
@@ -215,7 +220,7 @@ const focusIcon=()=>dock.querySelector('[data-icon="'+chosen+'"]')?.focus({preve
 const spot=$('#spot');
 featured.forEach(n=>{
  const b=el('button'),p=D.items[n];b.type='button';b.dataset.pick=n;
- b.innerHTML='<img alt="" src="'+p.icon+'"><span>'+(n===27?'Nightreign':p.title)+'</span>';
+ b.innerHTML='<img alt="" src="'+p.icon+'"><span>'+p.title+'</span>';
  b.onclick=()=>choose(n);$('#trio').append(b)
 });
 $('#spotOpen').onclick=$('#spotArt').onclick=()=>detail(chosen);
@@ -265,8 +270,8 @@ panel.addEventListener('cancel',e=>{if(e.target===panel){e.preventDefault();up()
 panel.onclose=()=>{
  if(panel.open)return;
  body.replaceChildren();tone(291);invalidate();
- if(!['desk','console'].includes(here().v))up('desk');
- if(!signal&&(document.activeElement===document.body||dock.contains(document.activeElement)))focusIcon()
+ if(!['desk','console','worlds'].includes(here().v))up('desk');
+ if(!signal&&!dive&&(document.activeElement===document.body||dock.contains(document.activeElement)))focusIcon()
 };
 // The button itself says it is done: a message outside the dialog would stay behind it.
 function copyOn(b,text,done){
@@ -348,7 +353,7 @@ function contact(){
 }
 function help(){
  const line=(a,b)=>'<span>'+a+'<small>'+b+'</small></span>';
- show('tiny helpBox','<div class="stack"><h2 id="panelTitle">Dans le studio</h2><div class="lines">'+(paintDriver?.flat?'':line('Changer de point de vue','Glisser')+line('Zoomer','Molette ou pincement')+line('Revenir à la vue de départ','Bouton Recentrer'))+line('Changer de projet','← &nbsp; →')+line('Ouvrir la fiche','Entrée')+line('Bibliothèque','G')+line('Revenir d’un niveau','Échap')+line('Quitter la PS5','Maj + Échap, ou bouton Studio')+'</div><p>Survole une icône : le projet s’affiche à gauche et y reste. Un extrait se lance tout seul, sans le son : clique pour ouvrir la fiche. Le bouton pause arrête les vidéos et l’écran de veille du MacBook. Dans la PS5, Échap ouvre le menu rapide de la console. Le haut-parleur ne règle que les sons du bureau.</p></div>')
+ show('tiny helpBox','<div class="stack"><h2 id="panelTitle">Dans le studio</h2><div class="lines">'+(paintDriver?.flat?'':line('Changer de point de vue','Glisser')+line('Zoomer','Molette ou pincement')+line('Revenir à la vue de départ','Bouton Recentrer'))+line('Changer de projet','← &nbsp; →')+line('Ouvrir la fiche','Entrée')+line('Bibliothèque','G')+line('Revenir d’un niveau','Échap')+line('Quitter la PS5','Maj + Échap, ou bouton Studio')+'</div><p>Survole une icône : le projet s’affiche à gauche et y reste. Sa vidéo se lance toute seule, sans le son : clique pour ouvrir la fiche. Le MacBook montre mes fonds animés pour Mac : clique dessus pour les voir en grand et les télécharger. Le bouton pause arrête tous les écrans. Dans la PS5, Échap ouvre le menu rapide de la console. Le haut-parleur ne règle que les sons du bureau.</p></div>')
 }
 $$('[data-help]').forEach(b=>b.onclick=()=>enter({v:'help'}));
 $$('[data-contact]').forEach(b=>b.onclick=()=>enter({v:'contact'}));$$('[data-about]').forEach(b=>b.onclick=()=>enter({v:'about'}));$$('[data-grid]').forEach(b=>b.onclick=openLibrary);
@@ -371,29 +376,38 @@ function freeZone(){
  if(upright.matches){const r=frm.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}}
  return {left:0,right:innerWidth,top:$('header').getBoundingClientRect().bottom,bottom:$('#dock').getBoundingClientRect().top}
 }
-function hotspot(label,center,w,h,action,tag=0){
- const b=el('button');b.type='button';b.setAttribute('aria-label',label);b.onclick=e=>{if(!moved||e.detail===0)action()};
+// `name` is a text, or a function when what the object shows changes.
+function hotspot(name,center,w,h,action,tag=0){
+ const label=typeof name==='string'?()=>name:name;
+ const b=el('button');b.type='button';b.setAttribute('aria-label',typeof name==='string'?name:'');b.onclick=e=>{if(!moved||e.detail===0)action()};
  $('#hot').append(b);
  const point={b,center,w,h,tag,mid:[0,0],real:[0,0],box:[0,0,0,0]};
- const enterSpot=()=>{if(!pointers.size&&!intro){if(tag===3)laptop.hold(true);active=tag;tip.textContent=label;tip.hidden=false;placeTip();invalidate()}};
+ const enterSpot=()=>{if(!pointers.size&&!intro){if(tag===3)laptop.hold(true);if(tag===13)wall.held=true;active=tag;tip.textContent=label();tip.hidden=false;placeTip();invalidate()}};
  b.onpointerenter=e=>{if(e.pointerType==='mouse'&&performance.now()-lastFilter>280&&menu.hidden&&!panel.open)enterSpot()};
  b.onfocus=()=>{if(b.matches(':focus-visible')){bring(point);enterSpot()}};
- b.onpointerleave=b.onblur=()=>{if(tag===3)laptop.hold(false);active=-1;tip.hidden=true;invalidate()};
- points.push(point)
+ b.onpointerleave=b.onblur=()=>{if(tag===3)laptop.hold(false);if(tag===13)wall.held=false;active=-1;tip.hidden=true;invalidate()};
+ points.push(point);
+ return ()=>{b.setAttribute('aria-label',label());if(active===tag&&!tip.hidden){tip.textContent=label();placeTip()}}
 }
-hotspot('Voir le projet',[-1.91,.922,2.87],3.69,2.06,()=>detail(chosen),1);
-hotspot('À propos de Melek',[1.91,.922,2.87],3.68,2.06,()=>enter({v:'about'}),2);
-hotspot('Tous les projets',[-2.97,-.44,.817],2.12,1.46,()=>openLibrary(),3);
+// The place of a screen or of a picture, read from the geometry.
+function around(k,more=0){
+ const q=D.planes[k],mid=[0,1,2].map(j=>q.reduce((s,p)=>s+p[j],0)/4);
+ return [mid,q[1][0]-q[0][0]+more,q[2][2]-q[0][2]+more]
+}
+hotspot('Voir le projet',...around(0),()=>detail(chosen),1);
+hotspot('À propos de Melek',...around(1),()=>enter({v:'about'}),2);
+const nameMac=hotspot(()=>'Fonds animés pour Mac · '+worlds[laptop.now].name,[-2.82,-.38,.817],2.12,1.46,()=>enter({v:'worlds',i:laptop.now}),3);
+$('#hot').lastChild.dataset.mac='';
 hotspot('Les sons du bureau',[0,.704,.55],1.15,.914,toggleSound,8);
-hotspot('Botsitter · Bip',[1.655,-.324,.49],.94,.72,()=>detail(13),6);
-hotspot('TEMPORA!',[4.71,-.113,1.249],1.46,2.26,()=>detail(22),7);
-hotspot('The Landlord',[3.045,-.61,.627],1.263,1.17,()=>detail(0),9);
-hotspot('Me contacter',[4.313,-1.613,.372],.721,.616,()=>enter({v:'contact'}),10);
-hotspot('Atlas · Guess the Flag',[-1.13,.02,.79],1.06,1.56,()=>detail(26),11);
-hotspot('Elden Ring Nightreign · Nightfarer Ledger',[5.808,2.124,3.556],2.19,1.34,()=>detail(27),12);
-hotspot('Oiiai · Hang On, Kitty!',[-5.808,2.124,3.556],2.19,1.34,()=>detail(24),13);
+hotspot('Botsitter · Bip',[-1.04,-.18,.5],.99,.76,()=>detail(13),6);
+hotspot('TEMPORA!',[3.03,-.73,1.01],1.19,1.84,()=>detail(22),7);
+hotspot('The Landlord',[-4.79,-.55,.6],1.27,1.16,()=>detail(0),9);
+hotspot('Me contacter',[3.77,-1.58,.34],.8,.66,()=>enter({v:'contact'}),10);
+hotspot('Atlas · Guess the Flag',[1.43,0,.79],1.06,1.56,()=>detail(26),11);
+hotspot('Workiversary',...around(3,.26),()=>detail(20),12);
+const nameWall=hotspot(()=>wall.night?'Elden Ring Nightreign · Nightfarer Ledger':'Oiiai · Hang On, Kitty!',...around(4,.26),()=>detail(wall.night?27:24),13);
 hotspot('MouseCraft',[1.456,-1.325,.193],.493,.359,()=>detail(15),14);
-hotspot('Entrer dans la PS5 · HDMI 2',[-5.148,.333,1.221],1.073,2.391,()=>enter({v:'console'}),15);
+hotspot('Entrer dans la PS5 · HDMI 2',[4.96,.25,1.221],1.073,2.391,()=>enter({v:'console'}),15);
 function measure(p,m,W,H){
  const [x,y]=project(m,p.center),[u]=project(m,[p.center[0]+p.w*.5,p.center[1],p.center[2]]),[,v]=project(m,[p.center[0],p.center[1],p.center[2]+p.h*.5]);
  return [x*W,y*H,Math.abs(u-x)*W,Math.abs(v-y)*H]
@@ -464,13 +478,13 @@ function frame(ms){
  const light=paintDriver.flat,ratio=canvas.width/canvas.height;
  frameDirty=false;
  let m=camera(light?{x:0,z:0,zoom:0,px:0,pz:0}:view,ratio);
- if(signal)m=driveHDMI(m,ratio,light,ms);
+ if(signal)m=driveHDMI(m,ratio,light,ms);else if(dive)m=driveWorlds(m,ratio,light,ms);
  paintDriver.paint(m,ms*.001,active,reduced.matches);
  // The clickable zones only follow the camera and the window, not the lights of the room.
  if(!sameView(m)){seen=m;updateSpots(m)}
  clearTimeout(restTimer);
- if(anim||intro||signal?.moving||frameDirty)wake();
- else if(!light&&!reduced.matches&&!panel.open&&!signal)restTimer=setTimeout(wake,1000/12)
+ if(anim||intro||signal?.moving||dive?.moving||frameDirty)wake();
+ else if(!light&&!reduced.matches&&!panel.open&&!signal&&!dive)restTimer=setTimeout(wake,1000/12)
 }
 function home(){
  intro=0;
@@ -478,8 +492,8 @@ function home(){
  mark();invalidate()
 }
 $$('[data-home]').forEach(b=>b.onclick=()=>{home();if(upright.matches)area.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'})});
-// From the top of the two pictures on the wall to the front of the mug, as a share of the width of the picture.
-const above=.185,below=.182;
+// From the lamps of the two pictures on the wall to the front of the mug, as a share of the width of the picture.
+const above=.184,below=.217;
 function frameDesk(){
  const s=frm.style;
  if(upright.matches){s.width=s.height=s.top='';frm.classList.remove('soft','narrow');return}
@@ -499,6 +513,7 @@ window.addEventListener('resize',resize);
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||signal)return;
  if(!menu.hidden){menuKeys(e);return}
+ if(dive)return;
  if(panel.open){
   if(e.key==='Escape'){e.preventDefault();up()}
   else if(panel.classList.contains('project'))sheetKeys(e);
@@ -558,12 +573,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnim
 reduced.addEventListener('change',()=>{home();invalidate()});
 async function begin(){
  const then=firstRoute();
+ nameMac();nameWall();
  resize();render();
  const open=$('#loading');
- const [rooms3D,signature,tiles]=await Promise.all([Promise.all(D.maps.map(u=>loadPic(at(u)))),loadPic(at(D.signature)),Promise.all(D.items.map(p=>loadPic(p.icon))),face.load().catch(()=>{}),loadArt(chosen).sharp]);
+ const [rooms3D,signature,tiles]=await Promise.all([Promise.all(D.maps.map(u=>loadPic(at(u)))),loadPic(at(D.signature)),Promise.all(D.items.map(p=>loadPic(p.icon))),face.load().catch(()=>{}),loadArt(chosen).sharp,wall.load(),laptop.ready()]);
  shots=rooms3D;icons=tiles;
  screens[1].getContext('2d').drawImage(signature,0,0,1440,810);
- laptop.step(0);
  await screenPreview(chosen);
  const fallback=()=>{
   const next=el('canvas');next.id='space';next.setAttribute('aria-label','Studio de Melek');canvas.replaceWith(next);canvas=next;
@@ -578,7 +593,7 @@ async function begin(){
  }catch(e){console.warn(e);fallback()}
  invalidate();
  open.style.opacity=0;open.style.pointerEvents='none';setTimeout(()=>open.hidden=true,430);
- then?.();stir();laptop.ready();
+ then?.();stir();wall.more();
  // Then the pictures of the icons in the dock, so they are sharp before the pointer gets there.
  (window.requestIdleCallback||setTimeout)(()=>{if(!navigator.connection?.saveData)[...dock.children].forEach(b=>loadArt(Number(b.dataset.icon)))})
 }
