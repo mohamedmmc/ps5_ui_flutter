@@ -1,5 +1,6 @@
 // On a phone the monitor is too small to read: the chosen project is shown again under the desk, in large.
 import { $, $$, D, el, esc, t, upright } from '../core/dom';
+import { arrive, depart } from '../core/motion';
 import { openProject } from '../core/route';
 import { state } from '../core/state';
 import { choose } from './dock';
@@ -10,12 +11,15 @@ export function paintSpot() {
   const n = state.chosen, k = featured.indexOf(n), p = D.items[n];
   $$('#trio button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pick) === n)));
   if (!upright.matches || shown === n) return;
+  const art = $<HTMLImageElement>('#spotArt img'), x = shown < 0 ? 0 : Math.sign(n - shown) * 46;
+  if (shown >= 0) depart(art, { x: -x, ms: 420 });
   shown = n;
   spot.style.setProperty('--tint', p.accent);
   $('#spotHead').textContent = k < 0 ? t.spotLast : t.spot;
   $('#spotCount').innerHTML = k < 0 ? '' : `0${k + 1}<i>/</i>0${featured.length}`;
   spot.classList.toggle('phone', p.shots[0].ar < 0.8);
-  $<HTMLImageElement>('#spotArt img').src = p.shots[0].mid;
+  art.src = p.shots[0].mid;
+  if (x) { arrive(art, { x }); arrive($$('#spotKind,#spotName'), { x: x / 2, wait: 60 }); }
   const [kind, detail] = p.card ?? [p.genre, p.year];
   $('#spotKind').innerHTML = `${esc(kind)}<i>/</i>${esc(detail)}`;
   $('#spotName').textContent = p.name;

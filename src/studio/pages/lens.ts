@@ -2,10 +2,12 @@
 import type { Shot } from '../types';
 import { el, focusOn, icon, reduced, sharpen, t } from '../core/dom';
 import { clamp } from '../core/math';
+import { arrive, depart, still } from '../core/motion';
 import { up } from '../core/route';
 
-export interface Lens { key(e: KeyboardEvent): void; close(): void }
-export function openLens(host: HTMLElement, shots: Shot[], first: number): Lens {
+/** `close`: back into the picture it came out of, when there is one. */
+export interface Lens { key(e: KeyboardEvent): void; close(into?: HTMLElement | null): void }
+export function openLens(host: HTMLElement, shots: Shot[], first: number, from: HTMLElement | null): Lens {
   const box = el('section', { id: 'lens' }), many = shots.length > 1, s = t.lens;
   const tool = (id: string, say: string, glyph: string, cls = '') => `<button type="button" id="${id}" class="icon" aria-label="${say}" title="${say}">${icon(glyph, cls)}</button>`;
   box.setAttribute('aria-label', s.title);
@@ -37,7 +39,15 @@ export function openLens(host: HTMLElement, shots: Shot[], first: number): Lens 
     k = next;
     place(glide);
   }
-  function show(n: number) {
+  /** The large picture, laid on the small one of the page. */
+  function on(small: HTMLElement | null | undefined) {
+    const r = (small?.querySelector('img') ?? small)?.getBoundingClientRect(), ar = shots[at].ar;
+    if (!r?.width) return { opacity: 0, scale: '.94' };
+    const w = Math.min(innerWidth, innerHeight * ar), s = Math.max(r.width / w, (r.height * ar) / w);
+    return { opacity: 0.2, translate: `${r.x + r.width / 2 - innerWidth / 2}px ${r.y + r.height / 2 - innerHeight / 2}px`, scale: String(s) };
+  }
+  function show(n: number, d = 0) {
+    if (d) depart(image, { x: -d * 120 });
     at = (n + shots.length) % shots.length;
     k = 1;
     x = y = 0;
@@ -45,6 +55,7 @@ export function openLens(host: HTMLElement, shots: Shot[], first: number): Lens 
     sharpen(image, g, () => image.isConnected && shots[at] === g);
     q('#lensName').textContent = g.title + (many ? s.of(at + 1, shots.length) : '');
     place();
+    if (d) arrive(image, { x: d * 160 });
   }
   const middle = () => { const [a, b] = [...fingers.values()]; return [(a.x + b.x) / 2, (a.y + b.y) / 2, Math.hypot(a.x - b.x, a.y - b.y)]; };
   glass.onpointerdown = (e) => {
@@ -67,26 +78,43 @@ export function openLens(host: HTMLElement, shots: Shot[], first: number): Lens 
   glass.onpointerup = glass.onpointercancel = (e) => {
     if (!fingers.delete(e.pointerId) || fingers.size || e.type !== 'pointerup') return;
     const dx = e.clientX - startX, dy = e.clientY - startY;
-    if (slid) { if (k <= 1.01 && e.pointerType !== 'mouse' && Math.abs(dx) > 54 && Math.abs(dx) > 1.5 * Math.abs(dy) && many) show(at + (dx < 0 ? 1 : -1)); return; }
+    if (slid) { if (k <= 1.01 && e.pointerType !== 'mouse' && Math.abs(dx) > 54 && Math.abs(dx) > 1.5 * Math.abs(dy) && many) show(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); return; }
     if (e.timeStamp - last < 330 && Math.hypot(e.clientX - lastX, e.clientY - lastY) < 34) { last = 0; zoomTo(k > 1.01 ? 1 : Math.min(limit(), 2.5), e.clientX, e.clientY); } else { last = e.timeStamp; lastX = e.clientX; lastY = e.clientY; }
   };
   glass.addEventListener('wheel', (e) => { e.preventDefault(); zoomTo(k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0022)), e.clientX, e.clientY, false); }, { passive: false });
   less.onclick = () => zoomTo(k / 1.6);
   more.onclick = () => zoomTo(k * 1.6);
-  if (many) { q('#lensPrev').onclick = () => show(at - 1); q('#lensNext').onclick = () => show(at + 1); }
+  if (many) { q('#lensPrev').onclick = () => show(at - 1, -1); q('#lensNext').onclick = () => show(at + 1, 1); }
   q('#lensClose').onclick = () => up();
   const fitAgain = () => place();
   addEventListener('resize', fitAgain);
   show(first);
   focusOn(q('#lensClose'));
+  if (!still()) {
+    box.animate([{ offset: 0, backgroundColor: '#03040a00' }], { duration: 380 });
+    image.animate([{ offset: 0, ...on(from) }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    arrive(box.querySelectorAll(':scope>:not(.glass)'), { wait: 220, ms: 300, step: 0 });
+  }
   return {
     key(e) {
       const d = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
       if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomTo(k * 1.6); } else if (e.key === '-') { e.preventDefault(); zoomTo(k / 1.6); } else if (d) {
         e.preventDefault();
-        if (k > 1.01) { x += d[0] * 90; y += d[1] * 90; place(true); } else if (d[0] && many) show(at - d[0]);
+        if (k > 1.01) { x += d[0] * 90; y += d[1] * 90; place(true); } else if (d[0] && many) show(at - d[0], -d[0]);
       }
     },
-    close() { removeEventListener('resize', fitAgain); box.remove(); },
+    close(into) {
+      removeEventListener('resize', fitAgain);
+      if (still() || into === undefined) { box.remove(); return; }
+      box.inert = true;
+      box.classList.add('gone');
+      k = 1;
+      x = y = 0;
+      place(true);
+      box.querySelectorAll(':scope>:not(.glass)').forEach((e) => e.animate([{ offset: 1, opacity: 0 }], { duration: 160, fill: 'forwards' }));
+      box.animate([{ offset: 1, backgroundColor: '#03040a00' }], { duration: 340, fill: 'forwards' });
+      image.animate([{ offset: 0.55, opacity: 1 }, { offset: 1, ...on(into), opacity: 0 }], { duration: 340, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+      setTimeout(() => box.remove(), 340);
+    },
   };
 }

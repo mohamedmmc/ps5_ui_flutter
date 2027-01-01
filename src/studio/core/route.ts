@@ -2,7 +2,7 @@
 // browser's history, so its Back button goes up one level and never leaves the studio by mistake.
 import { stat, type SystemId } from '../../systems/registry';
 import { TEXTS } from '../texts';
-import { area, D, panel, t } from './dom';
+import { area, D, t } from './dom';
 import { go, leave } from '../screens/portal';
 import { system } from '../screens/system';
 import { wallpapers } from '../screens/wallpapers';
@@ -10,6 +10,7 @@ import { library, openLibrary } from '../pages/library';
 import { about } from '../pages/about';
 import { contact } from '../pages/contact';
 import { help } from '../pages/help';
+import { hide } from '../pages/dialog';
 import { sheet } from '../pages/sheet';
 
 export type Tab = 'home' | 'tour' | 'cinema';
@@ -103,18 +104,24 @@ function tell(r: Route) {
   if (r.v !== 'desk' && r.v !== 'system') stat('open', a, b);
 }
 
+/** The view that shows comes after going up, not after opening one more level. */
+let depth = 1, rising = false;
+export const goingBack = () => rising;
+
 const pages = { library, about, contact, help };
 /** Shows what the address says. Everything that opens or closes in the studio comes through here. */
 export function render() {
   const r = here(), key = JSON.stringify(r);
   if (key === shown) return;
   shown = key;
+  rising = trail.length < depth;
+  depth = trail.length;
   tell(r);
   const title = r.v === 'desk' ? '' : r.v === 'sheet' ? D.items[r.i].name : r.v === 'system' ? D.systems.find((s) => s.id === r.id)!.name : t.titles[r.v];
   document.title = title ? `${title} · ${name}` : base;
-  if (r.v === 'system' || r.v === 'wallpapers') { if (panel.open) panel.close(); intoScreen(r); return; }
+  if (r.v === 'system' || r.v === 'wallpapers') { hide(); intoScreen(r); return; }
   leave();
-  if (r.v === 'desk') { if (panel.open) panel.close(); } else if (r.v === 'sheet') sheet(r);
+  if (r.v === 'desk') hide(); else if (r.v === 'sheet') sheet(r);
   else pages[r.v]();
 }
 function intoScreen(r: SystemRoute | WallpapersRoute) { if (r.v === 'system') go(system, r); else go(wallpapers, r); }

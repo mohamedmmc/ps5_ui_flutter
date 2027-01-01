@@ -1,5 +1,6 @@
 // A video of a project. It remembers its volume from one video to the next, and from one visit to the next.
 import type { Clip } from '../types';
+import { depart } from '../core/motion';
 import { el, esc, focusOn, icon, remember, t } from '../core/dom';
 
 const KEY = 'studio:lecteur';
@@ -14,6 +15,7 @@ export function player(stage: HTMLElement, clip: Clip, play: boolean, instead: (
   start.setAttribute('aria-label', `${t.sheet.read} · ${clip.title}`);
   const launch = () => {
     const had = document.activeElement === start;
+    depart(start, { scale: 1.25 });
     start.remove();
     video.controls = true;
     if (had) focusOn(video);

@@ -1,5 +1,6 @@
 // « Mes projets »: every project, by category, with a search. It comes back as it was left when a project was opened from it.
 import { $, D, el, esc, focusOn, icon, t } from '../core/dom';
+import { arrive, rearrange } from '../core/motion';
 import { enter, openProject } from '../core/route';
 import { state } from '../core/state';
 import { facets, results, setFilter } from '../ui/filters';
@@ -10,21 +11,23 @@ export function openLibrary() { state.query = ''; left.card = -1; left.top = 0; 
 
 export function library() {
   const back = left.card;
-  show('library', `<div class="shelfTop"><div class="gridTop"><h2 id="panelTitle">${t.mine}</h2><label>${icon('search')}<input id="term" type="search" aria-label="${t.search}" placeholder="${t.searchHint}" autocomplete="off" enterkeyhint="search"></label><button type="button" id="foldFilters" aria-expanded="false" aria-controls="facets">${icon('funnel')}<span></span></button></div><div class="filters" id="facets" role="group" aria-label="${t.categories}"></div><p id="found" role="status"></p></div><div id="cards"></div>`);
+  const wait = show('library', `<div class="shelfTop"><div class="gridTop"><h2 id="panelTitle">${t.mine}</h2><label>${icon('search')}<input id="term" type="search" aria-label="${t.search}" placeholder="${t.searchHint}" autocomplete="off" enterkeyhint="search"></label><button type="button" id="foldFilters" aria-expanded="false" aria-controls="facets">${icon('funnel')}<span></span></button></div><div class="filters" id="facets" role="group" aria-label="${t.categories}"></div><p id="found" role="status"></p></div><div id="cards"></div>`);
   const cards = $('#cards'), term = $<HTMLInputElement>('#term'), row = $('#facets'), fold = $('#foldFilters');
   const where = () => (state.filter ? facets[state.filter].name : '');
   const wipe = () => { state.query = term.value = ''; draw(); focusOn(term); };
   /** Another category, without losing the search. */
   const category = (f: number) => { const q = state.query; setFilter(f); state.query = q; draw(); };
-  function draw() {
+  /** Coming back from a project, everything is where it was; otherwise the projects take their places. */
+  function draw(wait = 0) {
     const list = results(), q = state.query.trim();
     cards.scrollTop = 0;
-    cards.replaceChildren(...list.map((i) => {
+    const fill = () => cards.replaceChildren(...list.map((i) => {
       const p = D.items[i], b = el('button', { type: 'button', innerHTML: `<img alt="" src="${p.icon}"><span>${esc(p.title)}<small>${p.year} · ${esc(p.name === p.title ? p.genre : p.name)}</small></span>` });
       b.dataset.card = String(i);
       b.onclick = () => { left.card = i; left.top = cards.scrollTop; openProject(i, 'library'); };
       return b;
     }));
+    if (wait < 0) fill(); else rearrange(cards, 'card', fill, wait);
     $('#found').textContent = t.found(list.length, q, where());
     if (!list.length) {
       const all = results(0).length;
@@ -50,6 +53,7 @@ export function library() {
   fold.onclick = () => {
     const on = row.classList.toggle('unfolded');
     fold.setAttribute('aria-expanded', String(on));
+    if (on) arrive(row.children, { x: 18, step: 24 });
     if (on) row.children[state.filter].scrollIntoView({ block: 'nearest', inline: 'center' });
   };
   term.value = state.query;
@@ -58,7 +62,7 @@ export function library() {
     if (e.key === 'Escape' && term.value) { e.preventDefault(); e.stopPropagation(); wipe(); }
     if (e.key === 'ArrowDown') { e.preventDefault(); cards.querySelector('button')?.focus(); }
   };
-  draw();
+  draw(back < 0 ? wait : -1);
   if (back < 0) return;
   cards.scrollTop = left.top;
   const card = $(`[data-card="${results().includes(state.chosen) ? state.chosen : back}"]`, cards);

@@ -19,19 +19,19 @@ const project = (slug: string, at: DeskObject['at'], more: Partial<DeskObject> =
   placeOf(slug) < 0 ? [] : [{ id: slug, name: D.items[placeOf(slug)].name, at, open: () => openProject(placeOf(slug)), ...more }];
 
 const things = (): DeskObject[] => [
-  { id: 'monitor', name: t.seeProject, at: around(MONITOR), open: () => openProject(state.chosen), lit: 1, large: true },
-  { id: 'about', name: t.thing.about, at: around(ABOUT), open: () => enter({ v: 'about' }), lit: 2, large: true },
+  { id: 'monitor', name: t.seeProject, at: around(MONITOR), plane: MONITOR, open: () => openProject(state.chosen), lit: 1, large: true },
+  { id: 'about', name: t.thing.about, at: around(ABOUT), plane: ABOUT, open: () => enter({ v: 'about' }), lit: 2, large: true },
   { id: 'laptop', name: () => t.thing.mac(D.worlds[laptop.now].name), at: [[-2.82, -0.38, 0.817], 2.12, 1.46], open: () => enter({ v: 'wallpapers', i: laptop.now }), lit: 3, hover: (on) => laptop.hold(on) },
   { id: 'headphones', name: t.thing.sounds, at: [[0, 0.704, 0.55], 1.15, 0.914], open: toggleSound },
   // ---------- on the left: the work, under the picture of Nightreign
   ...project('the-landlord', [[-4.79, -0.55, 0.6], 1.27, 1.16]),
   ...project('botsitter', [[-1.04, -0.18, 0.5], 0.99, 0.76], { name: t.thing.bip }),
-  ...project('nightfarer-ledger', around(WALL_LEFT, 0.26), { name: t.thing.night, lit: 12 }),
+  ...project('nightfarer-ledger', around(WALL_LEFT, 0.26), { name: t.thing.night, plane: WALL_LEFT, lit: 12 }),
   ...project('mousecraft', [[1.456, -1.325, 0.193], 0.493, 0.359]),
   // ---------- on the right: the games
   ...project('tempora', [[3.03, -0.73, 1.01], 1.19, 1.84]),
   ...project('guess-the-flag', [[1.43, 0, 0.79], 1.06, 1.56]),
-  ...project('hang-on-kitty', around(WALL_RIGHT, 0.26), { name: t.thing.kitty, lit: 13 }),
+  ...project('hang-on-kitty', around(WALL_RIGHT, 0.26), { name: t.thing.kitty, plane: WALL_RIGHT, lit: 13 }),
   { id: 'console', name: t.thing.ps5, at: [[4.96, 0.25, 1.221], 1.073, 2.391], open: () => enter({ v: 'system', id: 'console' }) },
   { id: 'mug', name: t.contactMe, at: [[3.77, -1.58, 0.34], 0.8, 0.66], open: () => enter({ v: 'contact' }) },
 ];

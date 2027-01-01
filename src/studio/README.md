@@ -9,8 +9,8 @@ projects and pictures come from the same files as the rest of the site.
 | Folder | What it does |
 | --- | --- |
 | `main.ts` | Starts everything, in order, and holds the keys of the desk |
-| `core/` | What every module uses: the page (`dom`), the state, the addresses (`route`), maths, drawing, sounds |
-| `scene/` | The 3D: `renderer` (WebGL 2, or a flat picture without it), `stage` (camera and frame loop), `objects` and `hotspots` (what can be clicked) |
+| `core/` | What every module uses: the page (`dom`), the state, the addresses (`route`), movement (`motion`), maths, drawing, sounds |
+| `scene/` | The 3D: `renderer` (WebGL 2, or a flat picture without it), `stage` (camera and frame loop), `passage` (from an object to its page), `objects` and `hotspots` (what can be clicked) |
 | `screens/` | What each screen shows, and how to walk into it: see below |
 | `pages/` | The windows over the desk: a project, the library, about, contact, help, a capture in full screen |
 | `ui/` | The header, the dock, the filters, the menus, the spot of the phone |
@@ -26,6 +26,19 @@ The data: `src/data/studio.ts` holds the choices made for the studio only (order
 portal moves the camera, spreads the page over the window, and remembers the screen. Whatever happens inside, one comes
 back out of the screen one came in by. Two doors exist: `system.ts` and `wallpapers.ts`. Going from one to the other behind
 the same screen (the wallpapers, then macOS) does not move the camera.
+
+## How things move
+
+Nothing appears or goes at once. Three files share the work, and everything else calls them:
+
+- `scene/passage.ts`: a page of the desk comes out of what was clicked (an object, a screen, a button) while the camera
+  walks up to it, and goes back into it when it is closed. `pages/dialog.ts` is the only one that opens and closes pages.
+- `core/motion.ts`: inside a page, `arrive` brings things in, `depart` leaves a fading picture of what goes, `rearrange`
+  makes a list glide, `say` changes a text.
+- `screens/monitor.ts`: the left monitor melts from one project into the next.
+
+What leaves is only a picture of the page (class `gone`): the real page is already the next one, so quick clicks, the keys
+and the browser's Back button never wait for a movement. With reduced motion, none of this plays.
 
 ## To add…
 

@@ -15,7 +15,7 @@
 #source.switched #osd{border-color:#68c4ff}
 #source.clean #osd{opacity:0;translate:0 -22%}
 #studio>:is(header,footer,#mobile,#shade){transition:opacity .38s}
-#studio.engaged>:is(header,footer,#mobile,#shade){opacity:0}
+#studio:is(.engaged,.away)>:is(header,footer,#mobile,#shade){opacity:0}
 #tv .bridge{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;background:radial-gradient(ellipse at center,#0e3168,#030814);gap:12px;padding:24px;font-size:17px}
 #tv .bridge>svg{width:66px;height:66px;stroke-width:1}
 #tv .bridge.wait>svg{animation:spin 3s ease-in-out infinite;opacity:.6}

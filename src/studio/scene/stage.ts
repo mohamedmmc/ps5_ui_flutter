@@ -1,11 +1,13 @@
 // The camera of the desk and the loop that draws it: turning and zooming with a pointer, two fingers, the wheel, and
 // the size of the desk between the header and the dock. It only draws when something moved.
-import type { Pose, Vec } from '../types';
+import type { Pose } from '../types';
 import { $, $$, area, D, frm, panel, reduced, smooth, upright } from '../core/dom';
-import { clamp, matrix } from '../core/math';
+import { clamp, matrix, mix } from '../core/math';
 import { state } from '../core/state';
 import { drive, visiting } from '../screens/portal';
 import { hideTip, litScreen, placeSpots } from './hotspots';
+import { carry, standing } from './passage';
+import type { Glow } from './renderer';
 import { paintDock } from '../ui/dock';
 
 type View = { x: number; z: number; zoom: number; px: number; pz: number };
@@ -28,10 +30,8 @@ function pose(v: View): Pose {
   const [eye, to, lens] = D.cams[0], x = v.x + v.px, z = v.z + v.pz;
   return [[x, eye[1] + v.zoom * 3.44 + x * x * 0.032, eye[2] + z], [x * 0.137, to[1], to[2] + z * 0.075], lens * (1 + v.zoom * 0.07)];
 }
-export function towards(end: Pose, k: number): Pose {
-  const [eye, to, lens] = pose(view), mix = (a: Vec, b: Vec) => a.map((v, j) => v + (b[j] - v) * k) as Vec;
-  return [mix(eye, end[0]), mix(to, end[1]), lens * (1 - k) + end[2] * k];
-}
+export const deskPose = () => pose(view);
+export const towards = (end: Pose, k: number) => mix(standing(deskPose()), end, k);
 export const cameraAt = (v: Partial<View>) => matrix(pose({ x: 0, z: 0, zoom: 0, px: 0, pz: 0, ...v }), ratio());
 export const aimed = (): Readonly<View> => aim;
 export function aimAt(v: Partial<View>) { Object.assign(aim, v); intro = 0; mark(); invalidate(); }
@@ -39,12 +39,22 @@ export function aimAt(v: Partial<View>) { Object.assign(aim, v); intro = 0; mark
 export function wake() { if (!queued && !document.hidden) { queued = true; frameId = requestAnimationFrame(frame); } }
 export function invalidate() { dirty = true; wake(); }
 
+/** The light of a screen under the pointer comes and goes softly. */
+const glow: Glow = [-1, 0, -1, 0];
+function light(dt: number) {
+  const id = litScreen(), step = reduced.matches ? 1 : dt / 0.17;
+  if (id !== glow[0]) { glow[2] = glow[0]; glow[3] = glow[1]; glow[0] = id; glow[1] = 0; }
+  const moving = glow[1] < 1 || glow[3] > 0;
+  glow[1] = Math.min(1, glow[1] + step);
+  glow[3] = Math.max(0, glow[3] - step);
+  return moving;
+}
 const same = (m: Float32Array) => !!seen && m.every((v, i) => v === seen![i]);
 function frame(ms: number) {
   queued = false;
   const driver = state.driver;
   if (!driver || document.hidden) return;
-  const dt = clamp((ms - last) * 0.001, 0, 0.034);
+  const gap = (ms - last) * 0.001, dt = clamp(gap, 0, 0.034);
   last = ms;
   if (intro && !driver.flat) {
     const u = clamp((ms - intro - 80) / 1550);
@@ -58,9 +68,11 @@ function frame(ms: number) {
     if (Math.abs(d) > 0.00025) { view[k] += d * (reduced.matches ? 1 : 1 - Math.exp(-dt * (pointers.size ? 26 : 10))); moving = true; } else view[k] = aim[k];
   }
   dirty = false;
-  const still = driver.flat ? cameraAt({}) : cameraAt(view);
+  const still = driver.flat ? cameraAt({}) : matrix(standing(deskPose()), ratio());
   const m = visiting() ? drive(still, ms) : still;
-  driver.paint(m, ms * 0.001, litScreen(), reduced.matches, Math.abs(view.x) * 2 + Math.abs(view.z) * 4 + view.zoom);
+  if (light(dt)) moving = true;
+  driver.paint(m, ms * 0.001, glow, reduced.matches, Math.abs(view.x) * 2 + Math.abs(view.z) * 4 + view.zoom);
+  if (carry(m, gap)) moving = true;
   // The clickable zones only follow the camera and the window, not the lights of the room.
   if (!same(m)) { seen = m; placeSpots(m); }
   clearTimeout(rest);

@@ -1,5 +1,6 @@
 // The dock: the projects of a category, a few at a time. The one under the pointer shows on the left monitor.
 import { $, D, el, focusOn, panel, t } from '../core/dom';
+import { arrive, depart, say } from '../core/motion';
 import { openProject } from '../core/route';
 import { tone } from '../core/sound';
 import { state } from '../core/state';
@@ -36,10 +37,16 @@ export function paintDock() {
   const first = stay ? list.indexOf(page[0]) : Math.max(0, Math.min(Math.floor(list.indexOf(state.chosen) / limit) * limit, list.length - limit));
   const now = list.slice(first, first + limit);
   pageOf = state.filter;
-  if (now.join() !== page.join()) { page = now; dock.replaceChildren(...page.map(button)); }
+  if (now.join() !== page.join()) {
+    const x = page.length ? 26 * (list.indexOf(page[0]) < 0 ? 0 : Math.sign(first - list.indexOf(page[0]))) : 0, known = page.length;
+    if (known) depart(dock, { x: -x, scale: 0.97, ms: 220 });
+    page = now;
+    dock.replaceChildren(...page.map(button));
+    if (known) arrive(dock.children, { x, y: x ? 0 : 10, step: 26, wait: 60 });
+  }
   [...dock.children].forEach((b, i) => b.setAttribute('aria-current', String(page[i] === state.chosen)));
   paintFilters(list.length);
-  $('#readTitle span').textContent = D.items[state.chosen].title;
+  say($('#readTitle span'), D.items[state.chosen].title);
   paintSpot();
 }
 export const inDock = () => page;

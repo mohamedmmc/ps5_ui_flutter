@@ -51,8 +51,7 @@
 #wPrev{left:calc(var(--pad)*.45)}#wNext{right:calc(var(--pad)*.45)}
 #wSaid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .how #wUi{opacity:.25}
-#wHow{position:absolute;right:0;top:0;bottom:0;width:min(520px,100%);background:#11121df2;border-left:1px solid var(--line);backdrop-filter:blur(26px);box-shadow:-20px 0 70px #0008;animation:aside .3s cubic-bezier(.2,.8,.3,1)}
-@keyframes aside{from{transform:translateX(40px);opacity:0}}
+#wHow{position:absolute;right:0;top:0;bottom:0;width:min(520px,100%);background:#11121df2;border-left:1px solid var(--line);backdrop-filter:blur(26px);box-shadow:-20px 0 70px #0008}#wHow[hidden]{translate:60px 0}
 #wHowIn{height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:34px 34px 40px;display:grid;gap:16px;align-content:start}
 #wHow h2{font-size:clamp(27px,3vw,38px);font-weight:560;letter-spacing:-.04em;line-height:1.06;outline:none;padding-right:44px}
 #wHow p{font-size:16px;line-height:1.5;color:#d9d8e4}
@@ -85,7 +84,7 @@
  .step{display:none}#wCalls{justify-self:stretch}#wCalls>*{flex:1}
  #wHow{top:auto;width:100%;height:min(88svh,820px);border-left:0;border-top:1px solid var(--line);border-radius:26px 26px 0 0;overflow:hidden}
  #wHowIn{padding:26px 20px max(30px,env(safe-area-inset-bottom))}#wHowClose{right:15px;top:17px}
- @keyframes aside{from{transform:translateY(60px);opacity:0}}
+ #wHow[hidden]{translate:0 90px}
 }
 @media(max-height:480px){#wDay{display:none}#wClock{top:8px}#wTime{--h:62px}#wNote{display:none}.step{display:none}}
-@media(prefers-reduced-motion:reduce){#wInfo>*,#wRail button,#wUi,#wUi>*,#wShade{transition:none}#wHow{animation:none}}
+@media(prefers-reduced-motion:reduce){#wInfo>*,#wRail button,#wUi,#wUi>*,#wShade{transition:none}}

@@ -15,6 +15,8 @@ export interface DeskObject {
   /** Its centre, its width and its height, in the scene. */
   at: [Vec, number, number];
   open: () => void;
+  /** Its surface among the live ones (screens/canvases.ts): a page comes out of it exactly. */
+  plane?: number;
   /** Its number in the shader: a screen or a picture that lights up under the pointer. */
   lit?: number;
   /** A monitor: the small objects in front of it do not share its space. */
@@ -28,6 +30,9 @@ const spots: Spot[] = [];
 let active: Spot | null = null;
 export const litScreen = () => active?.lit ?? -1;
 export const objectButton = (id: string) => spots.find((s) => s.id === id)?.button ?? null;
+
+/** The object of this button, or of this name. */
+export const objectOf = (x: Element | string) => spots.find((s) => s.button === x || s.id === x);
 
 export function addObject(o: DeskObject) {
   const button = el('button', { type: 'button' });

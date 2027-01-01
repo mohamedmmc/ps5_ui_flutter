@@ -3,13 +3,15 @@
 import type { Pose, Quad } from '../types';
 import { clamp, matrix, project, type Point } from '../core/math';
 
+export type Glow = [number, number, number, number];
 export interface Driver {
   /** Without WebGL: the front render, with the same live screens. */
   flat: boolean;
   /** Takes what a screen has just drawn. */
   screen(i: number): void;
-  /** `turn`: how far the camera is from the first view. `lit`: the screen or the picture under the pointer. */
-  paint(m: Float32Array, seconds: number, lit: number, calm: boolean, turn: number): void;
+  /** `turn`: how far the camera is from the first view. `lit`: the screen or the picture under the pointer and how much it
+   *  is lit, then the same for the one it has just left. */
+  paint(m: Float32Array, seconds: number, lit: Glow, calm: boolean, turn: number): void;
 }
 export interface Scene { desk: string; cams: Pose[]; planes: Quad[] }
 
@@ -37,7 +39,8 @@ uniform mat4 pose[4];
 uniform sampler2D tex0,tex1,tex2,tex3,z0,z1,z2,z3,display0,display1,display2,display3,display4;
 uniform float uTime;
 uniform float motion;
-uniform float hoverID;
+uniform vec4 hovers;
+float glow(float id){return (abs(hovers.x-id)<.1?hovers.y:0.)+(abs(hovers.z-id)<.1?hovers.w:0.);}
 uniform float calm;
 vec4 look(sampler2D pic,sampler2D zmap,mat4 ref){
  vec4 q=ref*vec4(world,1.);
@@ -60,14 +63,14 @@ void main(){
   c=c*.953+vec3(.016,.023,.046);
   c+=.023*smoothstep(.2,.81,uv.y-uv.x*.55);
   c+=.016*pow(1.-uv.y,9.);
-  if(abs(hoverID-float(kind))<.1)c+=.037;
+  c+=.037*glow(float(kind));
   // The pictures on the wall are paper: no light of their own, the brass lamp above them, a little shade from the frame.
  }else if(kind>7){
   vec2 uv=color.xy;
   c=kind==8?texture(display3,uv).rgb:texture(display4,uv).rgb;
   vec2 edge=smoothstep(vec2(0.),vec2(.018,.03),uv)*smoothstep(vec2(0.),vec2(.018,.05),1.-uv);
   c=(c*.9+.025)*mix(vec3(.74,.69,.76),vec3(1.17,1.06,.92),smoothstep(-.1,1.,uv.y-.5*abs(uv.x-.5)))*(.55+.45*edge.x*edge.y);
-  if(abs(hoverID-float(kind+4))<.1)c+=.05;
+  c+=.05*glow(float(kind+4));
  }else{
   vec4 a=look(tex0,z0,pose[0]);
   c=a.rgb;
@@ -172,7 +175,7 @@ export async function solid(scene: Scene, canvas: HTMLCanvasElement, renders: HT
   screens.forEach((s, i) => { texture(8 + i); fill(8 + i, s); });
   ['tex0', 'tex1', 'tex2', 'tex3', 'z0', 'z1', 'z2', 'z3', 'display0', 'display1', 'display2', 'display3', 'display4'].forEach((name, i) => gl.uniform1i(at(name), i));
   gl.clearColor(0.041, 0.034, 0.063, 1);
-  const motion = at('motion'), vp = at('vp'), time = at('uTime'), hover = at('hoverID'), life = at('calm');
+  const motion = at('motion'), vp = at('vp'), time = at('uTime'), hover = at('hovers'), life = at('calm');
   return {
     flat: false,
     screen: (i) => fill(8 + i, screens[i]),
@@ -181,7 +184,7 @@ export async function solid(scene: Scene, canvas: HTMLCanvasElement, renders: HT
       gl.uniformMatrix4fv(vp, false, m);
       gl.uniform1f(time, seconds);
       gl.uniform1f(motion, clamp(turn));
-      gl.uniform1f(hover, lit);
+      gl.uniform4f(hover, ...lit);
       gl.uniform1f(life, calm ? 0 : 1);
       draw();
     },

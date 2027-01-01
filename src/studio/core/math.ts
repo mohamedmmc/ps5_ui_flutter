@@ -30,6 +30,12 @@ export function facing(plane: Quad, ratio: number, lens = 46): Pose {
   const far = (Math.min(Math.hypot(...u), Math.hypot(...v) * ratio) * 0.49 * lens) / 18;
   return [mid.map((a, k) => a + n[k] * far) as Vec, mid, lens];
 }
+export const mix = (a: Pose, b: Pose, k: number): Pose => [a[0].map((v, j) => blend(v, b[0][j], k)) as Vec, a[1].map((v, j) => blend(v, b[1][j], k)) as Vec, blend(a[2], b[2], k)];
+/** Closer to an object, straight from where one stands, until it takes a good part of the picture. */
+export function closer([eye, , lens]: Pose, mid: Vec, w: number, h: number, ratio: number): Pose {
+  const far = (Math.max(w, h * ratio) * 0.8 * lens) / 18, d = Math.hypot(...mid.map((v, k) => v - eye[k])), k = Math.min(0.86, far / d);
+  return [mid.map((v, j) => blend(v, eye[j], k)) as Vec, mid, lens];
+}
 /** The CSS transform that lays a surface of W × H on four points of the page (from the top left, turning right). */
 export function laid(points: Point[], W: number, H: number) {
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = points;

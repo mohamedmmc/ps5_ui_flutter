@@ -1,7 +1,8 @@
 // The left monitor: the project of the dock. Its picture first, composed for this screen, then a silent film of it.
 import type { Item } from '../types';
 import { $, D, el, loadPic, t, thrifty } from '../core/dom';
-import { clamp } from '../core/math';
+import { clamp, ease } from '../core/math';
+import { say, still } from '../core/motion';
 import { arrow, cover, glow, gradient, label, round } from '../core/paint';
 import { state } from '../core/state';
 import { playing } from './alive';
@@ -10,7 +11,7 @@ import { brush, canvases, MONITOR, show } from './canvases';
 type Pics = HTMLImageElement[];
 type Art = { icon: Promise<HTMLImageElement | null>; tiny: Promise<Pics> | null; sharp: Promise<Pics | null> };
 const arts = new Map<number, Art>();
-let turn = 0;
+let turn = 0, side = 0, last = -1;
 
 /** The pictures of a project for this screen: very small at once, then sharp. Fetched once. */
 export function artOf(n: number): Art {
@@ -18,17 +19,51 @@ export function artOf(n: number): Art {
   if (!arts.has(n)) arts.set(n, { icon: loadPic(p.icon).catch(() => null), tiny: p.tiny.length ? all(p.tiny).catch(() => []) : null, sharp: all(p.art).catch(() => null) });
   return arts.get(n)!;
 }
+
+// This screen never jumps either: what it shows slides away under what comes, from the side of the dock it comes from.
+const under = el('canvas', { width: 1440, height: 810 }), over = el('canvas', { width: 1440, height: 810 });
+let melting = 0, born = 0;
+const settled = () => !melting;
+/** `same`: the same picture, sharper. It takes the place of the first one without starting again. */
+function melt(draw: (c: CanvasRenderingContext2D) => void, same = false, slide = 0) {
+  const c = brush(MONITOR);
+  // `near`: how much larger than the screen, so that a picture can slide without uncovering its edge.
+  const put = (pic: HTMLCanvasElement, alpha = 1, near = 0, way = 0) => {
+    const w = 1440 * (1 + near), h = 810 * (1 + near);
+    c.globalAlpha = alpha;
+    c.drawImage(pic, (1440 - w) * 0.5 * (1 - way), (810 - h) / 2, w, h);
+    c.globalAlpha = 1;
+  };
+  draw(over.getContext('2d')!);
+  if (still() || last < 0) { put(over); show(MONITOR); return; }
+  if (same && melting) return;
+  under.getContext('2d')!.drawImage(canvases[MONITOR], 0, 0);
+  cancelAnimationFrame(melting);
+  born = performance.now();
+  const step = () => {
+    const k = ease(clamp((performance.now() - born) / 460)), far = slide ? 0.13 : 0;
+    put(under, 1, far * k, -slide);
+    put(over, k, far * (1 - k), slide);
+    show(MONITOR);
+    melting = k < 1 ? requestAnimationFrame(step) : 0;
+  };
+  step();
+}
 /** Shows a project, then its film. */
 export async function preview(n: number) {
   stopFilm(false);
   const mine = ++turn, art = artOf(n), logo = D.items[n].screen ? null : await art.icon;
-  $('#readTitle span').textContent = D.items[n].title;
-  let done = false;
+  if (mine !== turn) return;
+  say($('#readTitle span'), D.items[n].title);
+  if (n !== last) side = last < 0 ? 0 : Math.sign(n - last);
+  let done = false, seen = false;
   const put = (pics: Pics | null, sharp: boolean) => {
     if (!pics?.length || done || mine !== turn) return;
     done = sharp;
-    compose(D.items[n], pics, logo);
-    show(MONITOR);
+    melt((c) => compose(c, D.items[n], pics, logo), seen, seen ? 0 : side);
+    seen = true;
+    last = n;
+    side = 0;
   };
   art.tiny?.then((pics) => put(pics, false));
   put(await art.sharp, true);
@@ -36,8 +71,7 @@ export async function preview(n: number) {
 }
 
 const INK = '#151325';
-function compose(p: Item, [main, second]: Pics, logo: HTMLImageElement | null) {
-  const c = brush(MONITOR);
+function compose(c: CanvasRenderingContext2D, p: Item, [main, second]: Pics, logo: HTMLImageElement | null) {
   c.save();
   c.fillStyle = '#0d111e';
   c.fillRect(0, 0, 1440, 810);
@@ -130,7 +164,7 @@ export function stopFilm(restore = true) {
   f.video.pause();
   f.video.removeAttribute('src');
   f.video.load();
-  if (restore && f.picture && f.turn === turn) { brush(MONITOR).drawImage(f.picture, 0, 0); show(MONITOR); }
+  if (restore && f.picture && f.turn === turn) { const { picture } = f; melt((c) => c.drawImage(picture, 0, 0)); }
 }
 /** The film starts a moment after the picture: a pointer that only passes over the dock starts nothing. */
 function cue(n: number) {
@@ -147,10 +181,12 @@ async function start(p: Item) {
   // Behind its logo, until enough of it is there to play to the end in one go.
   if (p.whole && video.readyState < 4) await new Promise<void>((go) => { video.addEventListener('canplaythrough', () => go(), { once: true }); setTimeout(go, 20000); });
   if (film !== f) return;
+  while (!settled()) await new Promise((go) => setTimeout(go, 60));
+  if (film !== f) return;
   await video.play();
   if (film !== f) return;
   const picture = (f.picture = el('canvas', { width: 1440, height: 810 }));
-  picture.getContext('2d')!.drawImage(canvases[MONITOR], 0, 0);
+  picture.getContext('2d')!.drawImage(over, 0, 0);
   f.draw = p.loop ? loop(video, picture, title) : extract(video, picture, p);
 }
 /** A loop made for this screen: it covers it, and may keep the title of the project above it. */
