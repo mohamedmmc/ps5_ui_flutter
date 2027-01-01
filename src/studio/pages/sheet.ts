@@ -144,8 +144,9 @@ export function sheet(r: SheetRoute) {
   copyOn($('#share'), location.href.split('#')[0] + hashOf(route('home')), s.shared);
   if (p.play === 'beat') beatTry($('#beat'));
 
-  // ---------- the background: the project's loop, and a slight lean under the pointer
-  if (p.loop && !reduced.matches && !thrifty()) {
+  // ---------- the background: the loop of a game (the trailer of a product has words, which would fight with the text),
+  // and a slight lean under the pointer
+  if (p.loop && ed.classList.contains('scenic') && !reduced.matches && !thrifty()) {
     const swing = el('video', { muted: true, loop: true, playsInline: true, src: p.loop });
     swing.setAttribute('aria-hidden', 'true');
     swing.oncanplay = () => swing.classList.add('on');
