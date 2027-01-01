@@ -48,8 +48,8 @@ def environment():
  for x in (-5.84,5.84):
   box(None,(x*1.018,2.33,2.712),(1.76,.47,.082),wood,.02)
   box(None,(x*1.018,2.125,2.656),(1.62,.03,.03),sunny,.009)
- framed_print(-5.945,'Workiversary','frame-work',3)
- framed_print(5.945,'Hang On, Kitty! • Nightreign','frame-kitty',4)
+ framed_print(-5.945,'Elden Ring Nightreign','frame-night',3)
+ framed_print(5.945,'Hang On, Kitty!','frame-kitty',4)
  box(None,(0,-.844,.033),(4.141,2.53,.066),mat('122036',.19,.62),.031)
  box(None,(0,-.844,.065),(4.095,2.482,.024),mat('1e2238',.07,.67),.011)
  # glow strip at the back of the desk

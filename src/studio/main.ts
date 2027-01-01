@@ -15,7 +15,7 @@ import { artOf, preview } from './screens/monitor';
 import { visiting } from './screens/portal';
 import { initSystem } from './screens/system';
 import { initWallpapers } from './screens/wallpapers';
-import { wall } from './screens/wall';
+import { hangPictures } from './screens/wall';
 import { initDialog } from './pages/dialog';
 import { openLibrary } from './pages/library';
 import { sheetKeys } from './pages/sheet';
@@ -47,7 +47,7 @@ async function begin() {
   resize();
   render();
   const [renders] = await Promise.all([
-    Promise.all(D.files.rooms.map(loadPic)), document.fonts.load('500 40px Outfit').catch(() => {}).then(drawAbout), artOf(state.chosen).sharp, wall.ready(), laptop.ready(),
+    Promise.all(D.files.rooms.map(loadPic)), document.fonts.load('500 40px Outfit').catch(() => {}).then(drawAbout), artOf(state.chosen).sharp, hangPictures(), laptop.ready(),
   ]);
   await preview(state.chosen);
   const plain = () => { state.driver = flat(scene, renewSurface(t.canvasFlat), renders[0], canvases); area.dataset.mode = 'image'; invalidate(); };
@@ -64,7 +64,6 @@ async function begin() {
   setTimeout(() => (cover.hidden = true), 430);
   then?.();
   stir();
-  wall.more();
   // Then the pictures of the icons in the dock, so they are sharp before the pointer gets there.
   (window.requestIdleCallback ?? setTimeout)(() => { if (!thrifty()) inDock().forEach(artOf); });
 }

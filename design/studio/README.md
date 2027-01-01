@@ -20,8 +20,11 @@ After a change in the scene, from `design/studio/`:
     python3 planes.py                                # planes.json, the corners of the screens
     python3 prepare.py images                        # the pictures; without « images », the three films too
 
-`glass.cjs`, `logo.cjs`, `frames.cjs` and `globe.cjs` use `@napi-rs/canvas` from The-Landlord-Manager, the font of the oiiai
-project and the logo of Workiversary, all on this Mac.
+`glass.cjs`, `logo.cjs`, `frames.cjs` and `globe.cjs` use `@napi-rs/canvas` from The-Landlord-Manager and the font of the
+oiiai project, both on this Mac.
+
+The pictures on the wall are drawn live over the renders: changing one needs no new render. The renders and the `.blend`
+kept here still show Workiversary in the left frame, where Nightreign hangs now; the next `full` and `mesh` put that right.
 
 ## Credits
 

@@ -9,7 +9,7 @@ const fr = {
   titles: { library: 'Mes projets', about: 'À propos', contact: 'Contact', help: 'Aide', wallpapers: 'Fonds animés' },
 
   // ---------- around the desk
-  canvas: 'Studio en 3D : à gauche le travail, logo The Landlord, MacBook Pro, Botsitter et tableau de Workiversary ; au centre deux moniteurs ; à droite les jeux, globe de Guess the Flag, borne TEMPORA!, PS5 et tableau de Hang On, Kitty!.',
+  canvas: 'Studio en 3D : à gauche le travail, logo The Landlord, MacBook Pro, Botsitter et tableau d’Elden Ring Nightreign ; au centre deux moniteurs ; à droite les jeux, globe de Guess the Flag, borne TEMPORA!, PS5 et tableau de Hang On, Kitty!.',
   canvasFlat: 'Studio de Mohamed Melek Chtourou',
   objects: 'Objets interactifs',
   first: 'Revenir à la vue initiale',
@@ -105,7 +105,7 @@ const en: Texts = {
   tabs: { home: '', tour: 'details', cinema: 'media' },
   titles: { library: 'My projects', about: 'About', contact: 'Contact', help: 'Help', wallpapers: 'Animated wallpapers' },
 
-  canvas: '3D studio: work on the left, with The Landlord logo, a MacBook Pro, Botsitter and the Workiversary picture; two monitors in the middle; games on the right, with the Guess the Flag globe, the TEMPORA! machine, a PS5 and the Hang On, Kitty! picture.',
+  canvas: '3D studio: work on the left, with The Landlord logo, a MacBook Pro, Botsitter and the Elden Ring Nightreign picture; two monitors in the middle; games on the right, with the Guess the Flag globe, the TEMPORA! machine, a PS5 and the Hang On, Kitty! picture.',
   canvasFlat: 'Mohamed Melek Chtourou’s studio',
   objects: 'Interactive objects',
   first: 'Back to the first view',

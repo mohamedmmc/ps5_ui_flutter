@@ -58,7 +58,7 @@ export interface StudioData {
     steps: { t: string; d: string; keys?: string[] }[]; good: string; goodItems: string[]; notMac: string; copy: string; copied: string; close: string;
   };
   systems: SystemCard[];
-  files: { font: string; desk: string; rooms: string[]; portrait: string; wallpapers: string; walls: { work: string; kitty: string; night: string } };
+  files: { font: string; desk: string; rooms: string[]; portrait: string; wallpapers: string; walls: { left: string; right: string } };
   cams: Pose[];
   planes: Quad[];
 }

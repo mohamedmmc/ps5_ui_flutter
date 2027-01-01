@@ -1,12 +1,10 @@
-// The screens of the desk live on their own: a silent film on the left monitor, the wallpapers on the MacBook, a picture
-// that changes on the wall. One button stops them, and they also stop behind a window, inside a screen, in a hidden tab
-// or out of sight.
+// The screens of the desk live on their own: a silent film on the left monitor, the wallpapers on the MacBook. One button
+// stops them, and they also stop behind a window, inside a screen, in a hidden tab or out of sight.
 import { $$, frm, icon, panel, reduced, remember, t } from '../core/dom';
 import { state } from '../core/state';
 import { laptop } from './laptop';
 import { monitor } from './monitor';
 import { visiting } from './portal';
-import { wall } from './wall';
 
 /** A screen that moves: it takes one step about thirty times a second, and rests when nobody looks. */
 export interface Living { step(dt: number): void; rest(): void }
@@ -41,7 +39,7 @@ function nameIt() {
   $$('[data-screens]').forEach((b) => { b.innerHTML = icon(on ? 'pause' : 'play'); b.title = say; b.setAttribute('aria-label', say); });
 }
 export function initScreens() {
-  living.push(laptop, wall, monitor);
+  living.push(laptop, monitor);
   $$('[data-screens]').forEach((b) => (b.onclick = () => {
     on = !on;
     remember.set(KEY, on ? '1' : '0');
