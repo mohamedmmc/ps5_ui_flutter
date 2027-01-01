@@ -49,13 +49,19 @@ const address = (r: Route) => location.pathname + location.search + hashOf(r);
 function save(way: 'pushState' | 'replaceState') {
   try { history[way]({ trail }, '', address(here())); } catch {}
 }
-/** The browser's history may miss a view: it drops some when it is full, and an address typed while the page loads takes
- *  the place of the last one. Going back by a number would then leave the studio: this looks first at what is there. */
+interface Place { key: string; url: string | null; index: number }
+interface Places { entries(): Place[]; currentEntry: Place | null; traverseTo(key: string): { committed: Promise<unknown>; finished: Promise<unknown> } }
+/** Back to a view of the studio, never by a blind number: the browser drops views when its history is full, and an
+ *  address typed while the page loads takes the place of the last one. Where the view cannot be found for sure, the
+ *  address is corrected on the spot. */
 function back(steps: number) {
-  const nav = (window as { navigation?: { entries(): { url: string | null }[]; currentEntry: { index: number } | null } }).navigation;
-  const goal = nav?.currentEntry && (nav.entries()[nav.currentEntry.index - steps]?.url ?? '');
-  if (goal === undefined || goal === null || goal === new URL(address(here()), location.href).href) history.go(-steps);
-  else save('replaceState');
+  const nav = (window as { navigation?: Places }).navigation, now = nav?.currentEntry;
+  if (!nav || !now) { history.go(-steps); return; }
+  const goal = nav.entries()[now.index - steps];
+  if (goal?.url !== new URL(address(here()), location.href).href) { save('replaceState'); return; }
+  const way = nav.traverseTo(goal.key);
+  way.committed.catch(() => {});
+  way.finished.catch(() => {});
 }
 export function enter(r: Route) { trail = [...trail, r]; save('pushState'); render(); }
 export function swap(r: Route) { trail = [...trail.slice(0, -1), r]; save('replaceState'); render(); }
@@ -120,6 +126,10 @@ export function initRoute() {
     if (e.state?.trail) trail = e.state.trail;
     else { trail = [...trail, parse(location.hash) ?? first]; save('replaceState'); }
     render();
+    // The tab takes the title this view had when it was put in the history: say the right one again.
+    const title = document.title;
+    document.title = '';
+    document.title = title;
   });
   area.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-go]');
