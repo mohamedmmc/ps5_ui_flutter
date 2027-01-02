@@ -6,7 +6,7 @@ import { enter, firstRoute, here, initRoute, openProject, render, up } from './c
 import { state } from './core/state';
 import { initStage, home, invalidate, open, renewSurface, resize, surface } from './scene/stage';
 import { initObjects } from './scene/objects';
-import { flat, solid } from './scene/renderer';
+import { card, flat, solid } from './scene/renderer';
 import { initScreens, stir } from './screens/alive';
 import { drawAbout } from './screens/about';
 import { canvases } from './screens/canvases';
@@ -47,18 +47,20 @@ async function begin() {
   const then = firstRoute();
   resize();
   render();
+  // Without a graphics card, only the front render is needed.
+  const canvas = surface(), gl = card(canvas);
   const [renders, inlet] = await Promise.all([
-    Promise.all(D.files.rooms.map(loadPic)), loadPic(D.files.inlet), document.fonts.load('500 40px Outfit').catch(() => {}).then(drawAbout), artOf(state.chosen).sharp, hangPictures(), laptop.ready(),
+    Promise.all(D.files.rooms.slice(0, gl ? undefined : 1).map(loadPic)), gl && loadPic(D.files.inlet), document.fonts.load('500 40px Outfit').catch(() => {}).then(drawAbout), artOf(state.chosen).sharp, hangPictures(), laptop.ready(),
   ]);
   await preview(state.chosen);
   const plain = () => { state.driver = flat(scene, renewSurface(t.canvasFlat), renders[0], canvases); area.dataset.mode = 'image'; invalidate(); };
-  try {
-    const canvas = surface();
-    state.driver = await solid(scene, canvas, renders, inlet, canvases);
+  if (gl && inlet) try {
+    state.driver = await solid(scene, gl, renders, inlet, canvases);
     canvas.addEventListener('webglcontextlost', plain, { once: true });
     area.dataset.mode = '3d';
     open(!panel.open);
   } catch (e) { console.warn(e); plain(); }
+  else plain();
   const cover = $('#loading');
   cover.style.opacity = '0';
   cover.style.pointerEvents = 'none';

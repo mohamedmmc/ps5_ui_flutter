@@ -10,7 +10,7 @@ projects and pictures come from the same files as the rest of the site.
 | --- | --- |
 | `main.ts` | Starts everything, in order, and holds the keys of the desk |
 | `core/` | What every module uses: the page (`dom`), the state, the addresses (`route`), movement (`motion`), what the audience measurement hears (`audience`), maths, drawing, sounds |
-| `scene/` | The 3D: `renderer` (WebGL 2, or a flat picture without it), `sky` and `daylight` (the view from the window), `stage` (camera and frame loop), `passage` (from an object to its page), `objects` and `hotspots` (what can be clicked) |
+| `scene/` | The 3D: `renderer` (WebGL 2, or a flat picture without a graphics card: old computers, and the robots of the search engines), `sky` and `daylight` (the view from the window), `stage` (camera and frame loop), `passage` (from an object to its page), `objects` and `hotspots` (what can be clicked) |
 | `screens/` | What each screen shows, and how to walk into it: see below |
 | `pages/` | The windows over the desk: a project, the library, about, contact, help, a capture in full screen |
 | `ui/` | The header, the dock, the filters, the menus, the spot of the phone |

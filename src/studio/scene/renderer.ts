@@ -9,7 +9,7 @@ import { SKY, eyeOf } from './sky';
 
 export type Glow = [number, number, number, number];
 export interface Driver {
-  /** Without WebGL: the front render, with the same live screens. */
+  /** Without a graphics card: the front render, with the same live screens. */
   flat: boolean;
   /** Takes what a screen has just drawn. */
   screen(i: number): void;
@@ -113,10 +113,15 @@ function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   return program;
 }
 
+/** The graphics card, or nothing. Without one the processor would draw the desk by hand, seconds for each picture, and the
+ *  page would freeze: the front render is shown instead. The robots that read the page for the search engines are in that case. */
+export const card = (canvas: HTMLCanvasElement) => (window.DecompressionStream
+  ? canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true, failIfMajorPerformanceCaveat: true })
+  : null);
+
 /** The mesh: two counts, then 10 bytes a vertex (place in 1/2500, colour or place in the screen, kind), then the triangles. */
-export async function solid(scene: Scene, canvas: HTMLCanvasElement, renders: HTMLImageElement[], inlet: HTMLImageElement, screens: HTMLCanvasElement[]): Promise<Driver> {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-  if (!gl || !window.DecompressionStream) throw new Error('Mode léger');
+export async function solid(scene: Scene, gl: WebGL2RenderingContext, renders: HTMLImageElement[], inlet: HTMLImageElement, screens: HTMLCanvasElement[]): Promise<Driver> {
+  const { canvas } = gl;
   const packed = await fetch(scene.desk);
   if (!packed.ok || !packed.body) throw new Error('Maillage absent');
   const bytes = await new Response(packed.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -137,20 +142,20 @@ export async function solid(scene: Scene, canvas: HTMLCanvasElement, renders: HT
   const shader = compile(gl, VERTEX, FRAGMENT), depth = compile(gl, VERTEX, '#version 300 es\nprecision highp float; void main(){}');
   const at = (name: string) => gl.getUniformLocation(shader, name);
   function texture(i: number, sharp = false) {
-    const made = gl!.createTexture();
-    gl!.activeTexture(gl!.TEXTURE0 + i);
-    gl!.bindTexture(gl!.TEXTURE_2D, made);
-    const set = (k: number, v: number) => gl!.texParameteri(gl!.TEXTURE_2D, k, v);
-    set(gl!.TEXTURE_WRAP_S, gl!.CLAMP_TO_EDGE);
-    set(gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE);
-    set(gl!.TEXTURE_MAG_FILTER, sharp ? gl!.NEAREST : gl!.LINEAR);
-    set(gl!.TEXTURE_MIN_FILTER, sharp ? gl!.NEAREST : gl!.LINEAR_MIPMAP_LINEAR);
+    const made = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.bindTexture(gl.TEXTURE_2D, made);
+    const set = (k: number, v: number) => gl.texParameteri(gl.TEXTURE_2D, k, v);
+    set(gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    set(gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    set(gl.TEXTURE_MAG_FILTER, sharp ? gl.NEAREST : gl.LINEAR);
+    set(gl.TEXTURE_MIN_FILTER, sharp ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR);
     return made;
   }
   function fill(i: number, image: TexImageSource) {
-    gl!.activeTexture(gl!.TEXTURE0 + i);
-    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, image);
-    gl!.generateMipmap(gl!.TEXTURE_2D);
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    gl.generateMipmap(gl.TEXTURE_2D);
   }
   const draw = () => { gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.drawElements(gl.TRIANGLES, indices, gl.UNSIGNED_INT, 0); };
 
@@ -188,10 +193,10 @@ export async function solid(scene: Scene, canvas: HTMLCanvasElement, renders: HT
     if (now === seen) return;
     seen = now;
     const light = daylight(moment());
-    gl!.uniform3fv(hues, light.hues);
-    gl!.uniform4f(sun, ...light.sun);
-    gl!.uniform4f(dark, ...light.night);
-    gl!.uniform3f(entering, ...light.room);
+    gl.uniform3fv(hues, light.hues);
+    gl.uniform4f(sun, ...light.sun);
+    gl.uniform4f(dark, ...light.night);
+    gl.uniform3f(entering, ...light.room);
     area.style.setProperty('--day', light.day.toFixed(2));
   }
   return {
@@ -211,7 +216,7 @@ export async function solid(scene: Scene, canvas: HTMLCanvasElement, renders: HT
   };
 }
 
-/** For browsers without WebGL: the same live screens over the front render. */
+/** For computers without a graphics card: the same live screens over the front render. */
 export function flat(scene: Scene, canvas: HTMLCanvasElement, front: HTMLImageElement, screens: HTMLCanvasElement[]): Driver {
   const c = canvas.getContext('2d')!;
   return {
